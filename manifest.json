@@ -2,16 +2,22 @@
   "name": "AL-MUBAROK | Sistem Distribusi",
   "short_name": "Al-Mubarok",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#DCE6F2",
   "theme_color": "#193066",
-  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "./logo.png",
+      "src": "logo.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.png?v=2",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
