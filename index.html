@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Al-Mubarok">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <style>
@@ -760,33 +760,34 @@
       width: 100%;
       max-width: 300px;
       margin: 0 auto;
-      padding-top: 34px;
+      padding-top: 42px;
       padding-bottom: 14px;
       overflow: hidden;
       background: transparent;
     }
-    /* Tulisan Arab Tipis Bersambung Melintas Halus di Atas Truk */
+    /* Kaligrafi Bismillah Tebal & Elegan Senada Tema Navy */
     .bismillah-marquee {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 32px;
+      height: 40px;
       overflow: hidden;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
     }
     .bismillah-pass {
       display: inline-block;
       white-space: nowrap;
       font-family: 'Amiri', 'Traditional Arabic', serif;
-      font-weight: 400;
-      font-size: 19px;
-      line-height: 30px;
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 38px;
       letter-spacing: 0 !important;
-      color: #475569;
+      color: #193066;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(25, 48, 102, 0.16);
       direction: rtl;
-      animation: bismillahGlide 5.2s linear infinite;
+      animation: bismillahGlide 5.6s linear infinite;
     }
     @keyframes bismillahGlide {
       0%   { transform: translateX(135%); opacity: 0; }
