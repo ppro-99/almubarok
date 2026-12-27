@@ -1401,7 +1401,7 @@
                     </button>
                     <button type="button" id="mAlurBtn_GC" onclick="setMuatAlur_('GUDANG_CUSTOMER')" class="wiz-choice">
                       <div class="font-extrabold text-xs text-slate-900">Gudang → Customer</div>
-                      <div class="text-[11px] text-slate-600 mt-0.5">Kirim stok lot gudang ke pembeli.</div>
+                      <div class="text-[11px] text-slate-600 mt-0.5">Kirim stok gudang (per jenis) ke pembeli.</div>
                     </button>
                   </div>
                 </div>
@@ -2409,6 +2409,10 @@
         </div>
 
         <div id="korHargaBaruWrap" class="hidden space-y-2">
+          <div id="korCustEditWrap" class="hidden">
+            <label for="korCustBaru" class="block font-bold text-slate-700 mb-1">Nama Customer / Pembeli</label>
+            <input type="text" id="korCustBaru" list="dbMitraOptions" oninput="updatePreviewKoreksiHarga()" placeholder="Pilih atau ketik nama Customer yang benar" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold">
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label for="korBeratBaru" id="korBeratLbl" class="block font-bold text-slate-700 mb-1">Berat Baru (Kg)</label>
@@ -2908,6 +2912,7 @@
         'EDIT_LOT_GUDANG': 'Ubah Data Lot Gudang',
         'BATAL_LOT_GUDANG': 'Batal / Hapus Lot Gudang',
         'UBAH_ALUR_LOT': 'Pindah Lot Gudang ke Kirim Langsung'
+        'PINDAH_CUSTOMER_SORTIR': 'Pindah Nama Customer (Sortir)'
       };
       return m[aksi] || aksi;
     }
@@ -3968,7 +3973,7 @@
       const nEstafet = (appData.estafetList || []).length;
       const nBelumSortir = belumSortirList.length;
       const nPendingJual = (appData.pendingHargaList || []).length;
-      const nPendingBeli = (appData.pendingBeliList || []).length;
+      const nPendingBeli = (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length;
       const kasGantung = Number(appData.kasGantungTotal || 0);
       const isOwner = currentUser.role === 'OWNER';
 
@@ -4025,6 +4030,9 @@
       });
       (appData.pendingBeliList || []).slice(0, 3).forEach(b => {
         tasks.push({ badge: 'b-ok', tag: 'Harga Beli', title: `${b.supplier} · ${b.komoditas} ${b.grade} ${b.berat} kg`, sub: `Pembeli: ${b.customer} · ${b.idMuatan}`, action: `openShortcut('PENDING_BELI','${escHtml(b.idSortir)}')`, btn: 'Isi Beli' });
+      });
+      (appData.pendingMasukGudangList || []).slice(0, 3).forEach(g => {
+        tasks.push({ badge: 'b-ok', tag: 'Masuk Gudang', title: `${g.pemasok} · ${g.komoditas} ${g.netto} kg`, sub: `Belum diakui Grade & Harga Beli · ${g.idMuatan}`, action: `openShortcut('SORTIR','${escHtml(g.idMuatan)}')`, btn: 'Akui' });
       });
 
       const totalTasks = nEstafet + nBelumSortir + nPendingJual + nPendingBeli + (isOwner ? (appData.redFlags || []).length : 0);
@@ -6293,18 +6301,25 @@
                     const milikAdmin = currentUser.role === 'ADMIN'
                       && String(s.inputBy || '').trim().toLowerCase() === String(currentUser.nama || '').trim().toLowerCase()
                       && (!s.tglMs || (Date.now() - s.tglMs) <= (48 * 3600000));
-                    const isStokGudang = String(s.customer || '').trim().toUpperCase() === 'GUDANG SENDIRI';
+                    const cUp = String(s.customer || '').trim().toUpperCase();
+                    const isStokGudang = cUp === 'GUDANG SENDIRI';
+                    const isBsPemRow = cUp === 'BS PEMASOK';
+                    const isMgRow = cUp === 'MASUK GUDANG';
                     const isBsRow = String(s.grade || '').toUpperCase().includes('BS');
                     const canVoid = !isVoid && (currentUser.role === 'OWNER' || milikAdmin || (currentUser.role === 'ADMIN' && isBsRow));
                     const canEditRow = !isVoid && ['OWNER', 'ADMIN'].includes(currentUser.role);
+                    const hrgVal = isMgRow ? Number(s.hargaBeli || 0) : Number(s.harga || 0);
+                    const subVal = isMgRow ? Number(s.subtotalBeli || 0) : Number(s.subtotal || 0);
+                    const hrgHtml = isStokGudang ? 'Stok' : (isBsPemRow ? '<span class="badge b-neutral">Rp 0 (BS)</span>' : (hrgVal > 0 ? formatRp(hrgVal) : '<span class="badge b-warn">Menyusul</span>'));
+                    const editLbl = (isStokGudang || isBsPemRow) ? 'Ubah Berat' : (isMgRow ? 'Ubah Berat/Harga Beli' : 'Ubah Customer/Berat/Harga');
                     return `
                     <tr class="${isVoid ? 'opacity-50 line-through bg-slate-50' : ''}">
                       <td class="p-2">
                         <div class="font-bold text-slate-900">${escHtml(s.customer)} ${isVoid ? '<span class="badge b-neutral ml-1">BATAL</span>' : ''}</div>
-                        <div class="text-[11px] text-slate-500">${escHtml(s.grade)} · ${escHtml(s.tgl)}${!isSupirView && s.foto && String(s.foto).startsWith('http') ? ` · <button type="button" data-url="${escHtml(s.foto)}" data-title="Nota Sortir · ${escHtml(s.customer)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="text-[#1E40AF] font-bold underline">Nota</button>` : ''}${canEditRow ? ` · <button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${Number(s.harga || 0)}" data-subtotal="${Number(s.subtotal || 0)}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="text-[#1E3A8A] font-bold underline">${isStokGudang ? 'Ubah Berat' : 'Ubah Berat/Harga'}</button>` : ''}${canVoid ? ` · <button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-info="${escHtml(s.customer)} · ${escHtml(s.grade)} ${s.berat} kg" onclick="bukaModalKoreksi('VOID_SORTIR', this.dataset)" class="text-red-700 font-bold underline">Batal</button>` : ''}</div>
+                        <div class="text-[11px] text-slate-500">${escHtml(s.grade)} · ${escHtml(s.tgl)}${!isSupirView && s.foto && String(s.foto).startsWith('http') ? ` · <button type="button" data-url="${escHtml(s.foto)}" data-title="Nota Sortir · ${escHtml(s.customer)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="text-[#1E40AF] font-bold underline">Nota</button>` : ''}${canEditRow ? ` · <button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${hrgVal}" data-subtotal="${subVal}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="text-[#1E3A8A] font-bold underline">${editLbl}</button>` : ''}${canVoid ? ` · <button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-info="${escHtml(s.customer)} · ${escHtml(s.grade)} ${s.berat} kg" onclick="bukaModalKoreksi('VOID_SORTIR', this.dataset)" class="text-red-700 font-bold underline">Batal</button>` : ''}</div>
                       </td>
                       <td class="p-2 text-right num font-bold">${s.berat} kg</td>
-                      ${isSupirView ? '' : `<td class="p-2 text-right num">${s.harga > 0 ? formatRp(s.harga) : (isStokGudang ? 'Stok' : '<span class="badge b-warn">Menyusul</span>')}</td><td class="p-2 text-right num font-bold">${s.subtotal > 0 ? formatRp(s.subtotal) : '-'}</td>`}
+                      ${isSupirView ? '' : `<td class="p-2 text-right num">${hrgHtml}</td><td class="p-2 text-right num font-bold">${subVal > 0 ? formatRp(subVal) : '-'}</td>`}
                     </tr>
                     `;
                   }).join('')}
@@ -6318,10 +6333,17 @@
                 const milikAdmin = currentUser.role === 'ADMIN'
                   && String(s.inputBy || '').trim().toLowerCase() === String(currentUser.nama || '').trim().toLowerCase()
                   && (!s.tglMs || (Date.now() - s.tglMs) <= (48 * 3600000));
-                const isStokGudang = String(s.customer || '').trim().toUpperCase() === 'GUDANG SENDIRI';
+                const cUp = String(s.customer || '').trim().toUpperCase();
+                const isStokGudang = cUp === 'GUDANG SENDIRI';
+                const isBsPemRow = cUp === 'BS PEMASOK';
+                const isMgRow = cUp === 'MASUK GUDANG';
                 const isBsRow = String(s.grade || '').toUpperCase().includes('BS');
                 const canVoid = !isVoid && (currentUser.role === 'OWNER' || milikAdmin || (currentUser.role === 'ADMIN' && isBsRow));
                 const canEditRow = !isVoid && ['OWNER', 'ADMIN'].includes(currentUser.role);
+                const hrgVal = isMgRow ? Number(s.hargaBeli || 0) : Number(s.harga || 0);
+                const subVal = isMgRow ? Number(s.subtotalBeli || 0) : Number(s.subtotal || 0);
+                const hrgHtml = isStokGudang ? 'Stok Gudang' : (isBsPemRow ? '<span class="badge b-neutral">Rp 0 (BS)</span>' : (hrgVal > 0 ? '@ ' + formatRp(hrgVal) : '<span class="badge b-warn">Harga Menyusul</span>'));
+                const editLbl = (isStokGudang || isBsPemRow) ? 'Ubah Berat' : (isMgRow ? 'Ubah Berat/Harga Beli' : 'Ubah Customer/Berat/Harga');
                 return `
                 <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1.5 ${isVoid ? 'opacity-50 line-through bg-slate-50' : ''}">
                   <div class="flex justify-between items-start gap-2">
@@ -6333,12 +6355,12 @@
                   </div>
                   ${isSupirView ? '' : `
                   <div class="flex justify-between items-center pt-1.5 border-t border-slate-100 text-xs num">
-                    <span class="text-slate-600">${s.harga > 0 ? '@ ' + formatRp(s.harga) : (isStokGudang ? 'Stok Gudang' : '<span class="badge b-warn">Harga Menyusul</span>')}</span>
-                    <b class="text-slate-900">${s.subtotal > 0 ? formatRp(s.subtotal) : '-'}</b>
+                    <span class="text-slate-600">${hrgHtml}</span>
+                    <b class="text-slate-900">${subVal > 0 ? formatRp(subVal) : '-'}</b>
                   </div>
                   <div class="flex flex-wrap gap-2 pt-1">
                     ${s.foto && String(s.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(s.foto)}" data-title="Nota Sortir · ${escHtml(s.customer)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-[#1E40AF] text-[11px] font-bold">Foto Nota</button>` : ''}
-                    ${canEditRow ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${Number(s.harga || 0)}" data-subtotal="${Number(s.subtotal || 0)}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="min-h-[34px] px-2.5 rounded-lg bg-blue-50 text-[#1E3A8A] text-[11px] font-bold">${isStokGudang ? 'Ubah Berat' : 'Ubah Berat/Harga'}</button>` : ''}
+                    ${canEditRow ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${hrgVal}" data-subtotal="${subVal}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="min-h-[34px] px-2.5 rounded-lg bg-blue-50 text-[#1E3A8A] text-[11px] font-bold">${editLbl}</button>` : ''}
                     ${canVoid ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-info="${escHtml(s.customer)} · ${escHtml(s.grade)} ${s.berat} kg" onclick="bukaModalKoreksi('VOID_SORTIR', this.dataset)" class="min-h-[34px] px-2.5 rounded-lg bg-red-50 text-red-700 text-[11px] font-bold">Batal</button>` : ''}
                   </div>
                   `}
@@ -6412,10 +6434,9 @@
                 <div class="text-[11px] font-bold text-slate-600">Pembelian Pemasok</div>
                 <div class="text-base font-extrabold text-slate-900 num">${m.totalBeli > 0 ? formatRp(Math.max(0, m.totalBeli - Number(sum.totalPotonganBs || 0))) : (isGudangAsal ? 'Stok Gudang' : 'Belum Ada Harga')}</div>
                 ${m.hargaBeli > 0 ? `<div class="text-[10px] text-slate-500 num">@ ${formatRp(m.hargaBeli)} / kg${Number(sum.totalPotonganBs || 0) > 0 ? ` · <span class="text-red-700 font-bold">Pot. BS -${formatRp(sum.totalPotonganBs)}</span>` : ''}</div>` : (Number(sum.totalBeratPotPem || 0) > 0 ? `<div class="text-[10px] text-amber-800 font-bold num">Pot. BS Pemasok: ${sum.totalBeratPotPem} kg (menunggu harga beli)</div>` : '')}
-                ${!isGudangAsal ? `
+                ${!isGudangAsal && m.totalBeli > 0 ? `
                   <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
-                    <button type="button" data-id="${escHtml(m.id)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(m.asal)}" data-info="${escHtml(m.komoditas)}" data-berat="${Number(m.netto || 0)}" data-harga="${Number(m.hargaBeli || 0)}" data-subtotal="${Number(m.totalBeli || 0)}" onclick="bukaModalKoreksi('EDIT_HARGA_BELI', this.dataset)" class="text-[11px] font-bold text-[#1E3A8A] underline">${m.totalBeli > 0 ? 'Ubah Berat/Harga' : 'Tetapkan Harga / Berat'}</button>
-                    ${m.totalBeli > 0 ? `<button type="button" data-id="${escHtml(m.id)}" data-info="${escHtml(m.asal)} · ${formatRp(m.totalBeli)}" onclick="bukaModalKoreksi('RESET_BELI', this.dataset)" class="text-[11px] font-bold text-red-700 underline">Reset Harga Beli</button>` : ''}
+                    <button type="button" data-id="${escHtml(m.id)}" data-info="${escHtml(m.asal)} · ${formatRp(m.totalBeli)}" onclick="bukaModalKoreksi('RESET_BELI', this.dataset)" class="text-[11px] font-bold text-red-700 underline">Reset Harga Beli</button>
                   </div>
                 ` : ''}
               </div>
@@ -6436,7 +6457,7 @@
             <!-- RINGKASAN ATAS (SELALU TAMPIL) -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
               <div class="min-w-0">
-                <div class="text-sm font-extrabold text-slate-900">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(Object.assign({}, m, { pembeliList: [...new Set((res.sortirList || []).filter(s => !String(s.idSortir).startsWith('VOID-') && String(s.customer || '').trim().toUpperCase() !== 'GUDANG SENDIRI').map(s => String(s.customer).trim()))].sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' })) }))}</div>
+                <div class="text-sm font-extrabold text-slate-900">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(Object.assign({}, m, { pembeliList: [...new Set((res.sortirList || []).filter(s => !String(s.idSortir).startsWith('VOID-') && !['GUDANG SENDIRI', 'BS PEMASOK', 'MASUK GUDANG'].includes(String(s.customer || '').trim().toUpperCase())).map(s => String(s.customer).trim()))].sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' })) }))}</div>
                 <div class="text-[11px] text-slate-500 num">Berangkat ${escHtml(m.tgl)} · Dicatat oleh ${escHtml(m.inputBy)}${m.infoEkspedisi ? ` · <span class="text-[#1E3A8A] font-bold">Ekspedisi: ${escHtml(m.infoEkspedisi)}</span>` : ''}</div>
               </div>
               ${badgeStatusMuatan(m.status, m.flag)}
@@ -6665,14 +6686,22 @@
         setKoreksiMode('SELESAI_FLAG');
       } else if (tipe === 'EDIT_HARGA_JUAL' || tipe === 'EDIT_HARGA_BELI') {
         const isJual = tipe === 'EDIT_HARGA_JUAL';
-        const isGudang = isJual && String(ds.pihak || '').trim().toUpperCase() === 'GUDANG SENDIRI';
+        const pUp = String(ds.pihak || '').trim().toUpperCase();
+        const isGudang = isJual && (pUp === 'GUDANG SENDIRI' || pUp === 'BS PEMASOK');
+        const isMasukGdgRow = isJual && pUp === 'MASUK GUDANG';
+        const canEditCust = isJual && !isGudang && !isMasukGdgRow;
         activeKoreksi.isGudang = isGudang;
+        activeKoreksi.canEditCust = canEditCust;
         modeWrap.classList.add('hidden');
         document.getElementById('korTitle').innerText = isGudang
-          ? 'Ubah Berat Stok Gudang'
-          : (isJual ? 'Ubah Berat & Harga Jual' : 'Ubah Berat & Harga Beli Pemasok');
+          ? 'Ubah Berat'
+          : (isMasukGdgRow ? 'Ubah Berat & Harga Beli Gudang' : (isJual ? 'Ubah Customer, Berat & Harga' : 'Ubah Berat & Harga Beli Pemasok'));
         document.getElementById('korBeratLbl').innerText = isJual ? 'Berat Sortir Baru (Kg)' : 'Berat Bersih Baru (Kg)';
         document.getElementById('korHargaInputCol').classList.toggle('hidden', isGudang);
+        document.getElementById('korCustEditWrap')?.classList.toggle('hidden', !canEditCust);
+        if (document.getElementById('korCustBaru')) {
+          document.getElementById('korCustBaru').value = canEditCust ? (ds.pihak || '') : '';
+        }
 
         const noteEl = document.getElementById('korBeratNote');
         if (!isJual) {
@@ -6754,8 +6783,13 @@
       const selisih = subBaru - subLama;
       const deltaKg = Number((beratBaru - beratLama).toFixed(2));
 
+      const custBaruPrev = activeKoreksi.canEditCust ? (document.getElementById('korCustBaru')?.value || '').trim() : activeKoreksi.pihak;
+      const custGantiPrev = activeKoreksi.canEditCust && custBaruPrev && custBaruPrev.toLowerCase() !== String(activeKoreksi.pihak || '').trim().toLowerCase();
+
       let dampakTxt = '<span class="text-slate-600">Data baru sama dengan data saat ini.</span>';
-      if (selisih > 0) {
+      if (custGantiPrev) {
+        dampakTxt = `<span class="text-[#1E3A8A] font-bold">Piutang dipindah dari ${escHtml(activeKoreksi.pihak)} → ${escHtml(custBaruPrev)} (${formatRp(subBaru)})</span>`;
+      } else if (selisih > 0) {
         dampakTxt = isJual
           ? `<span class="text-[#1E3A8A] font-bold">Tagihan ke ${escHtml(activeKoreksi.pihak)} bertambah ${formatRp(selisih)}</span>`
           : `<span class="text-[#1E3A8A] font-bold">Hak tagihan ${escHtml(activeKoreksi.pihak)} bertambah ${formatRp(selisih)}</span>`;
@@ -6809,6 +6843,9 @@
       const mitraBaru = document.getElementById('korMitraBaru').value.trim();
       const beratBaru = Number(document.getElementById('korBeratBaru').value);
       const isGudang = !!activeKoreksi.isGudang;
+      const canEditCust = !!activeKoreksi.canEditCust && mode === 'EDIT_HARGA_JUAL';
+      let customerBaru = canEditCust ? (document.getElementById('korCustBaru')?.value || '').trim() : activeKoreksi.pihak;
+      const custBerubah = canEditCust && customerBaru.toLowerCase() !== String(activeKoreksi.pihak || '').trim().toLowerCase();
       const hargaBaru = isGudang ? 0 : parseRibuan(document.getElementById('korHargaBaru').value);
       const isEditHarga = mode === 'EDIT_HARGA_JUAL' || mode === 'EDIT_HARGA_BELI';
       const beratLama = Number(activeKoreksi.berat || 0);
@@ -6821,16 +6858,27 @@
           return showToast('warn', 'Nama Mitra tujuan sama dengan mitra sebelumnya. Pilih nama mitra lain.');
         }
       }
+      if (canEditCust) {
+        if (!customerBaru) return showToast('warn', 'Nama Customer wajib diisi.');
+        if (['GUDANG SENDIRI', 'BS PEMASOK', 'MASUK GUDANG'].includes(customerBaru.toUpperCase())) {
+          return showToast('warn', 'Nama Customer tidak boleh memakai nama sistem.');
+        }
+      }
       if (isEditHarga && (isNaN(beratBaru) || beratBaru <= 0)) {
         return showToast('warn', 'Berat baru wajib diisi angka lebih dari 0 kg (tidak boleh kosong atau minus).');
       }
       if (isEditHarga && !isGudang && hargaLama > 0 && hargaBaru <= 0) {
         return showToast('warn', 'Harga satuan yang sudah ditetapkan tidak bisa diubah menjadi Rp 0.');
       }
-      if (isEditHarga && beratBaru === beratLama && hargaBaru === hargaLama) {
-        return showToast('warn', 'Berat dan harga baru sama dengan data saat ini. Ubah salah satu angkanya terlebih dahulu.');
+      if (isEditHarga && !custBerubah && beratBaru === beratLama && hargaBaru === hargaLama) {
+        return showToast('warn', 'Customer, berat, dan harga baru sama dengan data saat ini. Ubah salah satunya terlebih dahulu.');
       }
       if (!alasan) return showToast('warn', 'Alasan perubahan wajib diisi agar tercatat jelas di Catatan Aktivitas.');
+      if (custBerubah) {
+        const cValid = await resolveMitraGuard_(customerBaru, 'Customer Baru', document.getElementById('korCustBaru'));
+        if (!cValid) return;
+        customerBaru = cValid;
+      }
 
       const isDestructive = ['VOID_KEU', 'VOID_SORTIR', 'RESET_BELI', 'BATAL_POT_BS', 'BATAL_SEMUA_BS'].includes(mode);
       const confRows = [
@@ -6863,7 +6911,7 @@
         VOID_SORTIR: ['voidSortir', [{ idSortir: targetId, alasan: alasan }, currentUser.token], 'Baris sortir dibatalkan & susut dihitung ulang.'],
         RESET_BELI: ['resetHargaBeliSupplier', [{ idMuatan: targetId, alasan: alasan }, currentUser.token], 'Harga beli dibuka kembali & masuk antrean Harga Beli Pemasok.'],
         SELESAI_FLAG: ['selesaikanRedFlagMuatan', [{ idMuatan: targetId, catatan: alasan }, currentUser.token], 'Peringatan kiriman ditandai selesai & tercatat di Catatan Aktivitas.'],
-        EDIT_HARGA_JUAL: ['editHargaSortirOwner', [{ idSortir: targetId, beratBaru: beratBaru, hargaBaru: hargaBaru, alasan: alasan }, currentUser.token], isGudang ? `Berat stok gudang diubah ke ${beratBaru} kg.` : `Sortir diperbarui (${beratBaru} kg @ ${hargaBaru > 0 ? formatRp(hargaBaru) + '/kg' : 'Menyusul'}).`],
+        EDIT_HARGA_JUAL: ['editHargaSortirOwner', [{ idSortir: targetId, customerBaru: canEditCust ? customerBaru : '', beratBaru: beratBaru, hargaBaru: hargaBaru, alasan: alasan }, currentUser.token], custBerubah ? `Customer dipindah ke ${customerBaru} & Buku Saldo diperbarui.` : (isGudang ? `Berat diubah ke ${beratBaru} kg.` : `Sortir diperbarui (${beratBaru} kg @ ${hargaBaru > 0 ? formatRp(hargaBaru) + '/kg' : 'Menyusul'}).`)],
         EDIT_HARGA_BELI: ['editHargaBeliOwner', [{ idMuatan: targetId, beratBaru: beratBaru, hargaBaru: hargaBaru, alasan: alasan }, currentUser.token], `Pembelian diperbarui (${beratBaru} kg @ ${hargaBaru > 0 ? formatRp(hargaBaru) + '/kg' : 'Menyusul'}).`],
         BATAL_POT_BS: ['batalPotonganBsOwner', [{ idPotongan: targetId, alasan: alasan }, currentUser.token], 'Potongan BS pemasok dibatalkan & saldo dikembalikan.'],
         BATAL_SEMUA_BS: ['batalSemuaBsKiriman', [{ idMuatan: targetId, alasan: alasan }, currentUser.token], 'Seluruh pembagian BS kiriman ini dibatalkan, saldo & susut dihitung ulang.']
@@ -8766,6 +8814,54 @@
     let savedModalScrollY = 0;
     const APP_MODAL_IDS = ['detailMuatanModal', 'modalMutasiMitra', 'fotoPreviewModal', 'koreksiModal', 'potBsModal', 'ticketPickerModal', 'docShareModal', 'editMuatanModal', 'confirmModal'];
 
+    function bukaModalEditMuatan() {
+      if (!lastDetailMuatan || !currentUser || !['OWNER', 'ADMIN'].includes(currentUser.role)) return;
+      const m = lastDetailMuatan.muatan;
+      const hasSortir = !!lastDetailMuatan.hasActiveSortir;
+      const hasLink = !!lastDetailMuatan.hasActiveLinked;
+      const tipeCur = m.tipeAlur || 'LANGSUNG';
+
+      document.getElementById('emIdMuatan').value = m.id;
+      document.getElementById('emSubId').innerText = `${m.id} · ${tipeCur === 'PEMASOK_GUDANG' ? 'Pemasok → Gudang' : (tipeCur === 'GUDANG_CUSTOMER' ? 'Gudang → Customer' : 'Pemasok → Customer')}`;
+      document.getElementById('emUbahAlur').value = tipeCur;
+      document.getElementById('emAlurWrap').classList.toggle('hidden', hasLink);
+      document.getElementById('emAsal').value = m.asal || '';
+      document.getElementById('emTujuan').value = m.tujuan || '';
+      document.getElementById('emKomoditas').innerHTML = getKomoditasOptionsHtml_(m.komoditas);
+      document.getElementById('emKemasan').value = m.kemasan || 'Karung';
+      document.getElementById('emBruto').value = m.bruto || 0;
+      document.getElementById('emColi').value = m.coli || 0;
+      document.getElementById('emPot').value = m.potongan || 0;
+      document.getElementById('emHargaBeli').value = m.hargaBeliAcuan > 0 ? Math.round(m.hargaBeliAcuan).toLocaleString('id-ID') : '';
+      document.getElementById('emHargaJual').value = m.hargaJualAcuan > 0 ? Math.round(m.hargaJualAcuan).toLocaleString('id-ID') : '';
+      document.getElementById('emInfoEksp').value = m.infoEkspedisi || '';
+      document.getElementById('emAlasan').value = '';
+
+      const st = String(m.status || '');
+      const jVal = st.includes('OTW') ? 'ESTAFET' : (st.includes('EKSPEDISI') || m.infoEkspedisi ? 'EKSPEDISI' : 'AMBIL_LANGSUNG');
+      document.getElementById('emJalur').value = jVal;
+      document.getElementById('emEkspWrap').classList.toggle('hidden', jVal !== 'EKSPEDISI');
+
+      const lockEl = document.getElementById('emLockBanner');
+      if (hasLink) {
+        lockEl.classList.remove('hidden');
+        lockEl.innerText = hasSortir
+          ? 'Kiriman sudah memiliki Hasil Sortir. Untuk menghapus atau pindah alur, batalkan baris sortir (dan BS/bayar terkait) terlebih dahulu.'
+          : 'Kiriman sudah memiliki catatan BS/Pembayaran. Untuk menghapus atau pindah alur, batalkan catatan terkait terlebih dahulu.';
+      } else {
+        lockEl.classList.add('hidden');
+      }
+
+      ['emAsal', 'emKomoditas', 'emBruto', 'emKemasan', 'emColi', 'emPot', 'emJalur'].forEach(id => {
+        document.getElementById(id).disabled = hasSortir;
+      });
+      document.getElementById('btnVoidMuatan').classList.toggle('hidden', hasLink);
+
+      toggleEmAlur_();
+      hitungPreviewEditMuatan_();
+      document.getElementById('editMuatanModal').classList.remove('hidden');
+    }
+
     function toggleEmAlur_() {
       const al = document.getElementById('emUbahAlur')?.value || 'LANGSUNG';
       const isPG = al === 'PEMASOK_GUDANG';
@@ -8793,12 +8889,18 @@
       const ubahAlurKe = document.getElementById('emUbahAlur').value;
       const alasan = document.getElementById('emAlasan').value.trim();
       if (!alasan) return showToast('warn', 'Alasan perubahan wajib diisi.');
+      let tujuanAwal = document.getElementById('emTujuan').value.trim();
+      if (ubahAlurKe !== 'PEMASOK_GUDANG' && lastDetailMuatan && lastDetailMuatan.hasActiveSortir && tujuanAwal && tujuanAwal.toLowerCase() !== String(lastDetailMuatan.muatan.tujuan || '').trim().toLowerCase()) {
+        const tValid = await resolveMitraGuard_(tujuanAwal, 'Customer Baru', document.getElementById('emTujuan'));
+        if (!tValid) return;
+        tujuanAwal = tValid;
+      }
       const payload = {
         idMuatan, ubahAlurKe, alasan,
         jalur: document.getElementById('emJalur').value,
         infoEkspedisi: document.getElementById('emInfoEksp').value.trim(),
         asalPetani: document.getElementById('emAsal').value.trim(),
-        tujuanAwal: document.getElementById('emTujuan').value.trim(),
+        tujuanAwal: tujuanAwal,
         komoditas: document.getElementById('emKomoditas').value,
         kemasan: document.getElementById('emKemasan').value,
         bruto: Number(document.getElementById('emBruto').value),
@@ -8844,30 +8946,6 @@
           showToast(res.warning ? 'warn' : 'success', `Kiriman ${idMuatan} dibatalkan.${res.warning || ''}`);
         }
       });
-    }
-
-    function bukaModalEditLot(idLot) {
-      const lot = (appData.lotGudangList || []).find(l => l.idLot === idLot);
-      if (!lot) return showToast('warn', 'Data Lot tidak ditemukan.');
-      document.getElementById('elIdLot').value = lot.idLot;
-      document.getElementById('elSubId').innerText = `${lot.idLot} · ${lot.tgl}`;
-      document.getElementById('elPemasok').value = lot.pemasok || '';
-      document.getElementById('elKomoditas').innerHTML = getKomoditasOptionsHtml_(lot.komoditas);
-      document.getElementById('elKemasan').value = lot.kemasan || 'Karung';
-      document.getElementById('elBruto').value = lot.bruto || 0;
-      document.getElementById('elColi').value = lot.coli || 0;
-      document.getElementById('elPot').value = lot.potongan || 0;
-      document.getElementById('elHargaBeli').value = lot.hargaBeliAcuan > 0 ? Math.round(lot.hargaBeliAcuan).toLocaleString('id-ID') : '';
-      document.getElementById('elUbahAlur').value = 'PEMASOK_GUDANG';
-      document.getElementById('elTujuanBaru').value = '';
-      document.getElementById('elJalurBaru').value = 'AMBIL_LANGSUNG';
-      document.getElementById('elInfoEksp').value = '';
-      document.getElementById('elHargaJual').value = '';
-      document.getElementById('elEkspWrap').classList.add('hidden');
-      toggleElPindahTujuan_();
-      document.getElementById('elAlasan').value = '';
-      hitungPreviewEditLot_();
-      document.getElementById('editLotModal').classList.remove('hidden');
     }
 
     function syncModalViewportLock_() {
