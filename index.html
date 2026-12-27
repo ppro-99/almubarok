@@ -94,11 +94,19 @@
       border-bottom: 2px solid #0E1B3D !important;
     }
     #appView > aside .brand-logo-slot {
-      background: #F8FAFC !important;
-      border: 1.5px solid #0E1B3D !important;
-      box-shadow: 0 2px 0 #0E1B3D;
-      border-radius: 11px !important;
-      padding: 4px !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      width: auto !important;
+      height: auto !important;
+    }
+    #loginView .brand-logo-slot img,
+    #loginView .brand-logo-slot svg {
+      height: 88px;
+      max-width: 240px;
+      margin: 0 auto;
     }
     #appView > aside .brand-name-txt {
       color: #FFFFFF !important;
@@ -929,11 +937,13 @@
   <!-- LOGIN VIEW -->
   <div id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#334155]">
     <div class="bg-white p-7 rounded-2xl shadow-2xl w-full max-w-sm border border-slate-200 border-t-4 border-t-[#DC2626]">
-      <div class="flex items-center gap-3 mb-4">
-        <div data-bg="light" class="brand-logo-slot w-16 h-16 rounded-xl bg-[#1E3A8A] text-white flex items-center justify-center font-black text-lg tracking-tight shrink-0 overflow-hidden border border-blue-700/20">AM</div>
-        <div class="min-w-0">
-          <h1 class="brand-name-txt text-base font-extrabold text-slate-900 leading-tight truncate">DISTRIBUTOR AL-MUBAROK</h1>
-          <p class="brand-tag-txt text-xs text-slate-600 truncate">Sistem Distribusi & Pembukuan</p>
+      <div class="flex flex-col items-center text-center mb-5">
+        <div data-bg="light" class="brand-logo-slot mb-2.5 flex items-center justify-center">
+          <img src="./logo.png" alt="AL-MUBAROK" class="brand-logo-img brand-logo-on-light">
+        </div>
+        <div class="min-w-0 w-full">
+          <h1 class="brand-name-txt text-lg font-extrabold text-slate-900 leading-tight">DISTRIBUTOR AL-MUBAROK</h1>
+          <p class="brand-tag-txt text-xs text-slate-600 mt-0.5">Sistem Distribusi & Pembukuan</p>
         </div>
       </div>
       <div class="space-y-3">
@@ -2501,14 +2511,11 @@
       document.querySelectorAll('.brand-name-txt').forEach(el => { el.innerText = companyProfile.nama; });
       document.querySelectorAll('.brand-tag-txt').forEach(el => { el.innerText = companyProfile.tagline; });
       document.querySelectorAll('.brand-logo-slot').forEach(el => {
-        if (companyProfile.logoDataUrl) {
-          el.classList.remove('bg-[#1E3A8A]', 'bg-white/15', 'border', 'border-blue-700/20', 'border-white/20', 'rounded-xl', 'rounded-lg', 'overflow-hidden');
-          el.classList.add('bg-transparent', 'border-0');
-          const cls = el.dataset.bg === 'dark' ? 'brand-logo-img brand-logo-on-dark' : 'brand-logo-img brand-logo-on-light';
-          el.innerHTML = `<img src="${companyProfile.logoDataUrl}" alt="Logo" class="${cls}">`;
-        } else {
-          el.innerText = 'AM';
-        }
+        const src = companyProfile.logoDataUrl || './logo.png';
+        el.classList.remove('bg-[#1E3A8A]', 'bg-white/15', 'border', 'border-blue-700/20', 'border-white/20', 'rounded-xl', 'rounded-lg', 'overflow-hidden');
+        el.classList.add('bg-transparent', 'border-0');
+        const cls = el.dataset.bg === 'dark' ? 'brand-logo-img brand-logo-on-dark' : 'brand-logo-img brand-logo-on-light';
+        el.innerHTML = `<img src="${src}" alt="AL-MUBAROK" class="${cls}">`;
       });
     }
 
