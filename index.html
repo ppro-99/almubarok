@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Al-Mubarok">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <style>
@@ -714,59 +714,84 @@
     .doc-paper .ttd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; text-align: center; font-size: 11px; }
     .doc-paper .ttd-line { margin-top: 44px; border-top: 1px solid #475569; padding-top: 4px; font-weight: 700; }
     .doc-paper .foot, .doc-paper .footer { margin-top: 14px; padding-top: 8px; border-top: 1px dashed #CBD5E1; font-size: 10px; color: #64748B; display: flex; justify-content: space-between; gap: 8px; }
-    /* Loading Screen Mobil Berjalan AL-MUBAROK + Bismillah */
-    .bismillah-txt {
-      font-family: 'Amiri', 'Traditional Arabic', serif;
-      font-size: 21px;
-      line-height: 1.6;
-      color: #132347;
-      direction: rtl;
-      text-align: center;
-    }
-    .road-scene {
+    /* Loading Screen Minimalis ala Chrome Dino (Logo Truk AM + Bismillah Melintas) */
+    .dino-stage {
       position: relative;
       width: 100%;
-      height: 86px;
-      background: linear-gradient(180deg, #E4EFFC 0%, #F4F8FE 68%, #334155 68%, #1E293B 100%);
-      border-radius: 14px;
-      border: 1.5px solid #B8C8DF;
+      max-width: 300px;
+      margin: 0 auto;
+      padding-top: 34px;
+      padding-bottom: 14px;
+      overflow: hidden;
+      background: transparent;
+    }
+    /* Tulisan Arab Tipis Bersambung Melintas Halus di Atas Truk */
+    .bismillah-marquee {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    }
+    .bismillah-pass {
+      display: inline-block;
+      white-space: nowrap;
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-weight: 400;
+      font-size: 19px;
+      line-height: 30px;
+      letter-spacing: 0 !important;
+      color: #475569;
+      direction: rtl;
+      animation: bismillahGlide 5.2s linear infinite;
+    }
+    @keyframes bismillahGlide {
+      0%   { transform: translateX(135%); opacity: 0; }
+      12%  { opacity: 0.9; }
+      88%  { opacity: 0.9; }
+      100% { transform: translateX(-135%); opacity: 0; }
+    }
+    /* Logo Truk AM Bergerak Halus di Atas Garis Jalan */
+    .dino-truck-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      margin-bottom: -10px;
+      animation: dinoBounce 0.38s ease-in-out infinite alternate;
+    }
+    .dino-truck-logo {
+      width: 138px;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      user-select: none;
+    }
+    @keyframes dinoBounce {
+      0%   { transform: translateY(0px) rotate(0deg); }
+      100% { transform: translateY(-2.5px) rotate(-0.6deg); }
+    }
+    /* Garis Jalan Tipis + Kerikil Minimalis Berjalan ala Chrome Dino */
+    .dino-ground-track {
+      position: relative;
+      width: 100%;
+      height: 14px;
       overflow: hidden;
     }
-    .road-dashes {
+    .dino-ground-svg {
       position: absolute;
-      bottom: 10px;
       left: 0;
+      top: 0;
       width: 200%;
-      height: 4px;
-      background: repeating-linear-gradient(90deg, #F8FAFC 0 22px, transparent 22px 44px);
-      animation: roadMove 0.65s linear infinite;
+      height: 14px;
+      animation: dinoRoadScroll 0.85s linear infinite;
     }
-    .truck-wrap {
-      position: absolute;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      animation: truckBounce 0.45s ease-in-out infinite alternate;
-    }
-    .wheel-spin {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: spin 0.45s linear infinite;
-    }
-    .cloud-move {
-      position: absolute;
-      top: 10px;
-      width: 200%;
-      opacity: 0.55;
-      animation: roadMove 5.5s linear infinite;
-    }
-    @keyframes roadMove {
+    @keyframes dinoRoadScroll {
       from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-    @keyframes truckBounce {
-      from { transform: translateX(-50%) translateY(0); }
-      to { transform: translateX(-50%) translateY(-2.5px); }
+      to   { transform: translateX(-50%); }
     }
   </style>
 </head>
@@ -777,55 +802,37 @@
     Koneksi internet terputus. Data yang Anda ketik tetap aman di layar — tunggu sinyal kembali sebelum menekan Simpan.
   </div>
 
-  <!-- GLOBAL LOADER OVERLAY (ANIMASI MOBIL BERJALAN AL-MUBAROK + BISMILLAH) -->
-  <div id="globalLoader" class="hidden fixed inset-0 z-[100] bg-[#0D1834]/65 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-[#F9FBFF] rounded-2xl shadow-2xl border-2 border-[#162B59] px-5 py-4 max-w-xs w-full space-y-3 text-center">
-      <div class="bismillah-txt">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+  <!-- GLOBAL LOADER OVERLAY (MINIMALIS ALA CHROME DINO + LOGO TRUK AM) -->
+  <div id="globalLoader" class="hidden fixed inset-0 z-[100] bg-white/95 backdrop-blur-[2px] flex items-center justify-center p-6">
+    <div class="max-w-xs w-full text-center space-y-3">
+      <div class="dino-stage">
+        <!-- Kaligrafi Tipis Melintas di Atas -->
+        <div class="bismillah-marquee">
+          <span class="bismillah-pass">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
+        </div>
 
-      <div class="road-scene">
-        <svg class="cloud-move" height="22" viewBox="0 0 400 22" fill="none">
-          <rect x="20" y="6" width="38" height="10" rx="5" fill="#CBD5E1"/>
-          <rect x="130" y="3" width="46" height="11" rx="5.5" fill="#CBD5E1"/>
-          <rect x="220" y="6" width="38" height="10" rx="5" fill="#CBD5E1"/>
-          <rect x="330" y="3" width="46" height="11" rx="5.5" fill="#CBD5E1"/>
-        </svg>
+        <!-- Logo Truk AM PNG Transparan -->
+        <div class="dino-truck-wrap">
+          <img src="./logo.png" alt="AL-MUBAROK" class="dino-truck-logo" />
+        </div>
 
-        <div class="road-dashes"></div>
-
-        <div class="truck-wrap">
-          <svg width="136" height="54" viewBox="0 0 136 54" fill="none">
-            <!-- Bak Mobil Box -->
-            <rect x="6" y="8" width="84" height="32" rx="4" fill="#1E40AF" stroke="#0F2057" stroke-width="2"/>
-            <rect x="6" y="34" width="84" height="5" fill="#DC2626"/>
-            <text x="48" y="25" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.4">AL-MUBAROK</text>
-            <!-- Kabin Depan -->
-            <path d="M90 16H111C115 16 118 19 120 23L126 30C127 31.5 128 33 128 35V40H90V16Z" fill="#FFFFFF" stroke="#0F2057" stroke-width="2"/>
-            <path d="M94 20H109L116 29H94V20Z" fill="#93C5FD" stroke="#1E3A8A" stroke-width="1.5"/>
-            <rect x="123" y="33" width="5" height="3.5" rx="1" fill="#FACC15"/>
-            <!-- Roda Belakang -->
-            <g class="wheel-spin">
-              <circle cx="28" cy="42" r="8.5" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
-              <circle cx="28" cy="42" r="3.5" fill="#CBD5E1"/>
-              <line x1="28" y1="36" x2="28" y2="48" stroke="#64748B" stroke-width="1.5"/>
-              <line x1="22" y1="42" x2="34" y2="42" stroke="#64748B" stroke-width="1.5"/>
-            </g>
-            <!-- Roda Depan -->
-            <g class="wheel-spin">
-              <circle cx="107" cy="42" r="8.5" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
-              <circle cx="107" cy="42" r="3.5" fill="#CBD5E1"/>
-              <line x1="107" y1="36" x2="107" y2="48" stroke="#64748B" stroke-width="1.5"/>
-              <line x1="101" y1="42" x2="113" y2="42" stroke="#64748B" stroke-width="1.5"/>
-            </g>
+        <!-- Garis Jalan Simple ala Chrome Dino (Berulang Mulus) -->
+        <div class="dino-ground-track">
+          <svg class="dino-ground-svg" viewBox="0 0 600 14" preserveAspectRatio="none" fill="none">
+            <!-- Garis permukaan jalan tipis -->
+            <path d="M0 4 H82 L88 2 L94 4 H210 L215 3 L220 4 H300 H382 L388 2 L394 4 H510 L515 3 L520 4 H600" stroke="#193066" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- Titik & strip jalan kecil di bawah garis (persis tekstur Dino) -->
+            <path d="M18 9 H32 M64 11 H70 M115 9 H138 M168 11 H176 M235 9 H255 M280 11 H288 M318 9 H332 M364 11 H370 M415 9 H438 M468 11 H476 M535 9 H555 M580 11 H588" stroke="#64748B" stroke-width="1.4" stroke-linecap="round"/>
           </svg>
         </div>
       </div>
 
       <div>
         <div id="loaderTitle" class="text-sm font-extrabold text-[#132347]">Memproses data</div>
-        <div id="loaderSub" class="text-xs text-slate-600 mt-0.5">Mohon tunggu sebentar...</div>
+        <div id="loaderSub" class="text-xs text-slate-500 mt-0.5">Mohon tunggu sebentar...</div>
       </div>
 
-      <div id="loaderSlowWrap" class="hidden pt-2 border-t border-slate-200 space-y-1.5 text-left">
+      <div id="loaderSlowWrap" class="hidden pt-3 border-t border-slate-200 space-y-2 text-left">
         <div class="text-[11px] text-amber-900 font-semibold leading-snug">Koneksi terlihat lambat. Jika terlalu lama, tutup jendela ini — data form Anda tidak akan hilang.</div>
         <button type="button" onclick="cancelStuckLoader_()" class="w-full min-h-[40px] px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold">Tutup & Coba Lagi</button>
       </div>
@@ -8161,6 +8168,8 @@
     // INISIALISASI AWAL
     // ==========================================
     window.addEventListener('DOMContentLoaded', async () => {
+      showLoader('AL-MUBAROK', 'Menyiapkan aplikasi...');
+
       initModalObservers_();
       initMobileMitraAutocomplete_();
       initNetworkGuard_();
@@ -8171,11 +8180,14 @@
       tambahBarisSortir();
       onKeuJenisChange();
       setKeuMetode('TRANSFER_REK_OWNER');
+
+      let hasSession = false;
       try {
         const saved = localStorage.getItem('almubarok_user');
         if (saved) {
           const user = JSON.parse(saved);
           if (user && user.token && user.username && user.role) {
+            hasSession = true;
             currentUser = user;
             showLoader('Memulihkan sesi', 'Memeriksa sesi aktif di server...');
             const ok = await loadData(true);
@@ -8183,7 +8195,14 @@
             if (ok) enterAppShell(user);
           }
         }
-      } catch (e) { hideLoader(); }
+      } catch (e) {
+        hasSession = false;
+        hideLoader();
+      }
+
+      if (!hasSession) {
+        setTimeout(() => hideLoader(), 1200);
+      }
     });
   </script>
 </body>
