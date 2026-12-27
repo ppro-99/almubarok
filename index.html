@@ -2496,19 +2496,22 @@
         <span class="text-[11px] text-slate-500 hidden sm:inline">Geser layar jika di HP untuk melihat penuh</span>
       </div>
 
-      <!-- FALLBACK SIMPAN MANUAL KHUSUS IPHONE / BROWSER YANG MEMBLOKIR AUTO-DOWNLOAD -->
-      <div id="docPngFallbackWrap" class="hidden px-4 py-3 bg-blue-50 border-b border-blue-200 space-y-2">
-        <div class="flex justify-between items-center gap-2 text-xs">
-          <span class="font-bold text-[#1E3A8A]">Gambar PNG siap! Jika unduhan otomatis tidak berjalan di HP, tekan lama gambar di bawah lalu pilih <b>Simpan Gambar</b>.</span>
-          <button type="button" onclick="document.getElementById('docPngFallbackWrap').classList.add('hidden')" class="text-[11px] font-bold text-slate-600 underline shrink-0">Sembunyikan</button>
+      <!-- HASIL GAMBAR PNG (TAMPIL PENUH & BERSIH TANPA DOBEL) -->
+      <div id="docPngFallbackWrap" class="hidden p-3 sm:p-4 overflow-auto flex-1 bg-slate-100 space-y-3">
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[#1E3A8A]">Gambar PNG siap. Ketuk <b>Bagikan / Simpan ke Foto</b> atau tekan lama gambar di bawah.</span>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" id="btnSharePngNative" onclick="bagikanPngNative_()" class="min-h-[38px] px-3.5 rounded-xl bg-[#1E3A8A] text-white font-extrabold text-xs">Bagikan / Simpan ke Foto</button>
+            <button type="button" onclick="tutupPratinjauPng_()" class="min-h-[38px] px-3 rounded-xl bg-white border border-slate-300 text-slate-700 font-bold text-xs">Kembali</button>
+          </div>
         </div>
-        <div class="max-h-56 overflow-auto rounded-lg border border-blue-300 bg-white p-1.5 text-center">
-          <img id="docPngFallbackImg" alt="Hasil PNG" class="max-w-full h-auto mx-auto rounded">
+        <div class="rounded-xl border border-slate-300 bg-white p-2 text-center shadow-sm">
+          <img id="docPngFallbackImg" alt="Hasil PNG" class="w-full h-auto mx-auto rounded">
         </div>
       </div>
 
       <!-- AREA PRATINJAU KERTAS DOKUMEN -->
-      <div class="p-3 sm:p-5 overflow-auto flex-1 bg-slate-200/80">
+      <div id="docSharePaperWrap" class="p-3 sm:p-5 overflow-auto flex-1 bg-slate-200/80">
         <div id="docSharePaper" class="doc-paper"></div>
       </div>
     </div>
@@ -6801,22 +6804,16 @@
     }
 
     function openPrintHtml_(htmlDoc) {
-      const printWin = window.open('', '_blank', 'width=900,height=720');
-      if (printWin) {
-        printWin.document.write(htmlDoc);
-        printWin.document.close();
-      } else {
-        let frm = document.getElementById('printFrameFallback');
-        if (!frm) {
-          frm = document.createElement('iframe');
-          frm.id = 'printFrameFallback';
-          frm.style.cssText = 'position:fixed;width:0;height:0;border:0;';
-          document.body.appendChild(frm);
-        }
-        frm.contentDocument.open();
-        frm.contentDocument.write(htmlDoc);
-        frm.contentDocument.close();
-      }
+      let frm = document.getElementById('printFrameFallback');
+      if (frm) frm.remove();
+      frm = document.createElement('iframe');
+      frm.id = 'printFrameFallback';
+      frm.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+      document.body.appendChild(frm);
+      const doc = frm.contentWindow.document;
+      doc.open();
+      doc.write(htmlDoc);
+      doc.close();
     }
 
     function wrapPrintDoc_(title, bodyHtml) {
@@ -6918,9 +6915,18 @@
       }
     }
 
+    let lastGeneratedPngFile = null;
+
+    function tutupPratinjauPng_() {
+      document.getElementById('docPngFallbackWrap')?.classList.add('hidden');
+      document.getElementById('docSharePaperWrap')?.classList.remove('hidden');
+    }
+
     function tutupDocShareModal() {
+      tutupPratinjauPng_();
       document.getElementById('docShareModal').classList.add('hidden');
       activeShareDoc = null;
+      lastGeneratedPngFile = null;
     }
 
     function kirimDocKeWa() {
@@ -6933,15 +6939,31 @@
       openPrintHtml_(activeShareDoc.fullPrintHtml);
     }
 
+    async function bagikanPngNative_() {
+      if (!lastGeneratedPngFile) return;
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [lastGeneratedPngFile] })) {
+          await navigator.share({ files: [lastGeneratedPngFile], title: (activeShareDoc && activeShareDoc.title) || 'Dokumen AL-MUBAROK' });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+      showToast('info', 'Tekan lama gambar di bawah lalu pilih "Simpan ke Foto".');
+    }
+
     async function simpanDocJadiPng() {
       if (!activeShareDoc) return;
       if (typeof html2canvas !== 'function') {
         return showToast('error', 'Fitur Simpan Gambar sedang dimuat atau internet lambat. Tunggu sebentar lalu coba lagi, atau pakai tombol Cetak / PDF.');
       }
       const btn = document.getElementById('btnDocPng');
+      const paperWrap = document.getElementById('docSharePaperWrap');
       const paper = document.getElementById('docSharePaper');
       if (!paper) return;
 
+      // Pastikan elemen kertas terlihat saat dirender html2canvas
+      tutupPratinjauPng_();
       const prevTxt = btn ? btn.innerText : '';
       if (btn) { btn.disabled = true; btn.innerText = 'Membuat PNG...'; }
       try {
@@ -6958,25 +6980,18 @@
         const safeName = String(activeShareDoc.filename || 'Dokumen_AlMubarok').replace(/[^a-zA-Z0-9_-]+/g, '_') + '.png';
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-        // Tampilkan pratinjau gambar langsung di layar tanpa paksa download di iPhone
+        const blob = await (await fetch(dataUrl)).blob();
+        lastGeneratedPngFile = new File([blob], safeName, { type: 'image/png' });
+
+        // Tampilkan hasil PNG utuh & sembunyikan pratinjau HTML agar tidak dobel
         const imgFb = document.getElementById('docPngFallbackImg');
         if (imgFb) imgFb.src = dataUrl;
+        if (paperWrap) paperWrap.classList.add('hidden');
         document.getElementById('docPngFallbackWrap').classList.remove('hidden');
 
         if (isIOS) {
-          // Coba buka Share Sheet bawaan iPhone (langsung ke WA / Simpan ke Foto)
-          try {
-            const blob = await (await fetch(dataUrl)).blob();
-            const file = new File([blob], safeName, { type: 'image/png' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ files: [file], title: activeShareDoc.title || 'Dokumen AL-MUBAROK' });
-              showToast('success', 'Gambar siap dibagikan.');
-              return;
-            }
-          } catch (e) {}
-          showToast('info', 'Gambar siap di bawah. Tekan lama gambar lalu pilih "Simpan ke Foto" atau "Bagikan".');
+          showToast('success', 'Gambar PNG siap. Ketuk "Bagikan / Simpan ke Foto" atau tekan lama gambar.');
         } else {
-          // Android & Desktop: langsung unduh otomatis
           const a = document.createElement('a');
           a.href = dataUrl;
           a.download = safeName;
@@ -8243,22 +8258,7 @@
         </body></html>
       `;
 
-      const printWin = window.open('', '_blank', 'width=940,height=720');
-      if (printWin) {
-        printWin.document.write(htmlDoc);
-        printWin.document.close();
-      } else {
-        let frm = document.getElementById('printFrameFallback');
-        if (!frm) {
-          frm = document.createElement('iframe');
-          frm.id = 'printFrameFallback';
-          frm.style.cssText = 'position:fixed;width:0;height:0;border:0;';
-          document.body.appendChild(frm);
-        }
-        frm.contentDocument.open();
-        frm.contentDocument.write(htmlDoc);
-        frm.contentDocument.close();
-      }
+      openPrintHtml_(htmlDoc);
     }
 
     // ==========================================
