@@ -1245,6 +1245,7 @@
           <div id="muatanSubTabBar" class="subtab-bar flex gap-1 overflow-x-auto">
             <button type="button" id="btnMSubDaftar" onclick="switchMuatanSub('DAFTAR')" class="subtab active flex-1">Daftar Kiriman</button>
             <button type="button" id="btnMSubBaru" onclick="switchMuatanSub('BARU')" class="subtab flex-1">+ Muat Barang</button>
+            <button type="button" id="btnMSubBeliGdg" onclick="switchMuatanSub('BELI_GDG')" class="subtab flex-1">+ Beli Gudang</button>
             <button type="button" id="btnMSubEstafet" onclick="switchMuatanSub('ESTAFET')" class="subtab flex-1">Pindah Mobil <span class="bdg-estafet hidden ml-1 bg-amber-500 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
           </div>
 
@@ -1280,6 +1281,14 @@
                   <div class="text-base font-extrabold text-slate-900 leading-tight">Terima Pindah Mobil</div>
                   <div class="text-xs text-slate-600 mt-0.5">Hitung fisik karung/wadah & foto bak mobil.</div>
                 </div>
+              </button>
+
+              <button type="button" onclick="openSupirWizard('BELI_GDG')" class="sm:col-span-2 min-h-[84px] p-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-left shadow-sm active:scale-[0.99] transition flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-base font-extrabold leading-tight">+ Beli Masuk Gudang (Multi-Jenis / Grade)</div>
+                  <div class="text-xs text-emerald-100 mt-0.5">Catat pembelian beberapa jenis/grade sekaligus masuk gudang.</div>
+                </div>
+                <span class="text-lg font-black shrink-0">→</span>
               </button>
             </div>
 
@@ -1406,9 +1415,9 @@
                     </div>
                   </div>
                   <div>
-                    <div class="text-xs font-bold text-slate-800 mb-2">Pilih Jenis Komoditas <span class="req-star">*</span></div>
-                    <div id="mKomoditasPillGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-                    <p class="help-txt">Ketuk salah satu jenis hasil bumi yang sedang dimuat.</p>
+                    <label for="mKomoditasWiz" class="block text-xs font-bold text-slate-800 mb-1.5">Pilih Jenis Komoditas <span class="req-star">*</span></label>
+                    <select id="mKomoditasWiz" onchange="selectMuatKomoditasPill_(this.value)" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold text-slate-900"></select>
+                    <p class="help-txt">Pilih jenis hasil bumi yang sedang dimuat dari daftar.</p>
                   </div>
                 </div>
 
@@ -1454,20 +1463,15 @@
                   </div>
                 </div>
 
-                <div id="mGradeGudangWrap" class="hidden bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-2">
+                <div id="mGradeGudangWrap" class="hidden bg-blue-50/70 border border-blue-200 p-3.5 rounded-xl space-y-2.5">
                   <div class="flex justify-between items-center gap-2">
-                    <label for="mGradeGudang" class="text-xs font-bold text-slate-900">Grade Stok Gudang yang Diambil <span class="req-star">*</span></label>
-                    <span id="mStokGudangHint" class="badge b-info num">Stok: -</span>
+                    <span class="text-xs font-extrabold text-[#1E3A8A]">Ambil Stok Gudang (Bisa Multi-Jenis) <span class="req-star">*</span></span>
+                    <span id="mStokGudangHint" class="badge b-info num">Total: 0 kg</span>
                   </div>
-                  <select id="mGradeGudang" onchange="updateStokGudangHint_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
-                    <option value="Belum Sortir">Belum Sortir</option>
-                    <option value="G1 (Super)">G1 (Super)</option>
-                    <option value="G2 (TG)">G2 (TG)</option>
-                    <option value="BS">BS</option>
-                    <option value="Brindil">Brindil</option>
-                    <option value="Sisa Serut">Sisa Serut</option>
-                  </select>
-                  <p class="help-txt">Stok gudang untuk grade ini otomatis berkurang sesuai Berat Bersih & dicek kecukupannya di server.</p>
+                  <input type="hidden" id="mGradeGudang" value="Stok Gudang">
+                  <div id="mGudangRows" class="space-y-2"></div>
+                  <button type="button" onclick="tambahBarisAmbilGudang()" class="w-full min-h-[40px] border-2 border-dashed border-blue-300 hover:border-[#1E3A8A] text-[#1E3A8A] rounded-xl text-xs font-extrabold">+ Tambah Jenis Komoditas Lain</button>
+                  <p class="help-txt">Stok gudang dihitung per Jenis (tanpa Grade). Total berat di atas otomatis mengurangi masing-masing stok gudang.</p>
                 </div>
               </div>
 
@@ -1600,6 +1604,46 @@
               </div>
             </div>
           </div>
+
+          <!-- SUB 2D: BELI MASUK GUDANG (MULTI-JENIS & MULTI-GRADE -> 1 TOTALAN) -->
+          <div id="mSubBeliGdg" class="hidden card p-4 lg:p-6 max-w-3xl mx-auto space-y-4">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">Beli Masuk Gudang (Multi-Jenis & Grade)</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Catat pembelian beberapa jenis/grade dari 1 pemasok sekaligus. Stok gudang otomatis terhitung per Jenis.</p>
+              </div>
+              <button type="button" id="btnBackSupirBeliGdg" onclick="switchSupirNav('TUGAS')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold shrink-0">← Tugas</button>
+            </div>
+
+            <div>
+              <label for="bgPemasok" class="block text-xs font-extrabold text-slate-800 mb-1">1. Nama Pemasok / Petani <span class="req-star">*</span></label>
+              <input type="text" id="bgPemasok" list="dbMitraOptions" oninput="resetReqId('beliGdg')" placeholder="Format: Nama + Wilayah (cth: Pak Hary Pujon)" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-extrabold text-slate-800">2. Rincian Jenis & Grade Masuk Gudang <span class="req-star">*</span></span>
+                <div class="flex items-center gap-1.5">
+                  <span id="bgTotalKg" class="badge b-ok num">Total: 0 Kg</span>
+                  <span id="bgTotalRp" class="badge b-info num">Rp 0</span>
+                </div>
+              </div>
+              <div id="bgRowsContainer" class="space-y-2.5"></div>
+              <button type="button" onclick="tambahBarisBeliGudang()" class="w-full min-h-[46px] border-2 border-dashed border-slate-300 hover:border-[#1E3A8A] text-slate-700 hover:text-[#1E3A8A] rounded-xl text-xs font-extrabold transition">+ Tambah Baris Jenis / Grade Lain</button>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <label class="block text-xs font-extrabold text-slate-800 mb-1.5">3. Foto Nota Timbangan <span class="req-star">*</span></label>
+              <label for="bgFotoFileInput" class="cam-label">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8zm9 8a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>
+                <span>Ambil / Unggah Foto Nota Timbangan</span>
+              </label>
+              <input id="bgFotoFileInput" type="file" accept="image/*" onchange="compressImage(this, 'bgFotoData')" class="sr-only">
+              <input type="hidden" id="bgFotoData">
+            </div>
+
+            <button type="button" onclick="submitBeliGudangBatch()" id="btnSubmitBeliGdg" class="w-full min-h-[50px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-extrabold text-sm shadow-sm">Simpan Pembelian Masuk Gudang</button>
+          </div>
         </section>
 
         <!-- ========================================================= -->
@@ -1671,12 +1715,22 @@
             <div id="listPendingHarga" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
           </div>
 
-          <!-- SUB 3B-2: HARGA BELI PEMASOK (DIPINDAH DARI KEUANGAN) -->
-          <div id="kSubBeli" class="hidden space-y-3">
+          <!-- SUB 3B-2: HARGA BELI PEMASOK (KIRIMAN LANGSUNG & BELI MASUK GUDANG) -->
+          <div id="kSubBeli" class="hidden space-y-4">
             <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-950">
-              <b>Tetapkan harga beli per Kg dari pemasok berdasarkan Berat Bersih berangkat.</b> Setelah ditetapkan, total pembelian otomatis masuk ke Buku Saldo Pemasok.
+              <b>Tetapkan harga beli per Kg dari pemasok.</b> Setelah ditetapkan, total pembelian otomatis masuk ke Buku Saldo Pemasok.
             </div>
             <div id="listPendingBeli" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+            <div id="wrapPendingBeliGudang" class="hidden space-y-2.5 pt-2 border-t border-slate-200">
+              <div class="font-extrabold text-xs text-[#1E3A8A] uppercase tracking-wide">Antrean Harga Beli Masuk Gudang (Per Baris Grade)</div>
+              <div id="listPendingBeliGudang" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div id="wrapNotaBeliGudang" class="hidden space-y-2.5 pt-2 border-t border-slate-200">
+              <div class="font-extrabold text-xs text-slate-800 uppercase tracking-wide">Riwayat Nota Totalan Beli Gudang (Cetak / Kirim WA)</div>
+              <div id="listNotaBeliGudang" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
           </div>
 
           <!-- SUB 3C: CEK SUSUT & BAGI / POTONG BS -->
@@ -3066,16 +3120,15 @@
     }
 
     function renderMuatKomoditasPills_() {
-      const grid = document.getElementById('mKomoditasPillGrid');
+      const wizSel = document.getElementById('mKomoditasWiz');
       const sel = document.getElementById('mKomoditas');
-      if (!grid || !sel) return;
+      if (!wizSel || !sel) return;
       const cur = sel.value;
       const list = (appData.komoditasList && appData.komoditasList.length)
         ? appData.komoditasList.map(k => k.nama)
         : [...sel.options].map(o => o.value);
-      grid.innerHTML = list.map(nama => `
-        <button type="button" data-kom="${escHtml(nama)}" onclick="selectMuatKomoditasPill_(this.dataset.kom)" class="wiz-pill ${nama === cur ? 'active' : ''}">${escHtml(nama)}</button>
-      `).join('');
+      wizSel.innerHTML = list.map(nama => `<option value="${escHtml(nama)}">${escHtml(nama)}</option>`).join('');
+      if (cur) wizSel.value = cur;
     }
 
     function selectMuatKomoditasPill_(nama) {
@@ -3093,9 +3146,8 @@
       document.getElementById('mJalurCardEkspedisi')?.classList.toggle('active', j === 'EKSPEDISI');
       document.getElementById('mEkspedisiWrap')?.classList.toggle('hidden', j !== 'EKSPEDISI');
       const curKom = document.getElementById('mKomoditas')?.value || '';
-      document.querySelectorAll('#mKomoditasPillGrid [data-kom]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.kom === curKom);
-      });
+      const wizSel = document.getElementById('mKomoditasWiz');
+      if (wizSel && curKom) wizSel.value = curKom;
       updateStokGudangHint_();
     }
 
@@ -3351,7 +3403,7 @@
         document.getElementById('navSupir_' + k)?.classList.remove('mob-active');
       });
       document.getElementById('navSupir_ESTAFET')?.classList.toggle('mob-active', sub === 'ESTAFET');
-      ['mSubSupirTugas', 'mSubSupirAkun', 'mSubDaftar', 'mSubBaru', 'mSubEstafet'].forEach(id => {
+      ['mSubSupirTugas', 'mSubSupirAkun', 'mSubDaftar', 'mSubBaru', 'mSubEstafet', 'mSubBeliGdg'].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
       });
       if (sub === 'BARU') {
@@ -3360,6 +3412,11 @@
         restoreMuatDraft_();
         document.getElementById('mSubBaru').classList.remove('hidden');
         renderMuatWizard_();
+      } else if (sub === 'BELI_GDG') {
+        document.getElementById('mSubBeliGdg').classList.remove('hidden');
+        document.getElementById('btnBackSupirBeliGdg')?.classList.remove('hidden');
+        if (!document.querySelectorAll('#bgRowsContainer .bg-row').length) tambahBarisBeliGudang();
+        hitungTotalBeliGudang_();
       } else {
         isMuatWizardMode = true;
         estafetWizStep = 1;
@@ -3388,7 +3445,7 @@
         document.getElementById('desktopPageTitle').innerText = supirTitles[tab][0];
         document.getElementById('desktopPageSub').innerText = supirTitles[tab][1];
       }
-      ['mSubSupirTugas', 'mSubSupirAkun', 'mSubDaftar', 'mSubBaru', 'mSubEstafet'].forEach(id => {
+      ['mSubSupirTugas', 'mSubSupirAkun', 'mSubDaftar', 'mSubBaru', 'mSubEstafet', 'mSubBeliGdg'].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
       });
       if (tab === 'TUGAS') {
@@ -3560,7 +3617,17 @@
     function switchMuatanSub(k) {
       document.getElementById('mSubSupirTugas')?.classList.add('hidden');
       document.getElementById('mSubSupirAkun')?.classList.add('hidden');
-      toggleSubTabs_({ DAFTAR: ['mSubDaftar', 'btnMSubDaftar'], BARU: ['mSubBaru', 'btnMSubBaru'], ESTAFET: ['mSubEstafet', 'btnMSubEstafet'] }, k);
+      toggleSubTabs_({
+        DAFTAR: ['mSubDaftar', 'btnMSubDaftar'],
+        BARU: ['mSubBaru', 'btnMSubBaru'],
+        BELI_GDG: ['mSubBeliGdg', 'btnMSubBeliGdg'],
+        ESTAFET: ['mSubEstafet', 'btnMSubEstafet']
+      }, k);
+      if (k === 'BELI_GDG') {
+        document.getElementById('btnBackSupirBeliGdg')?.classList.toggle('hidden', currentUser?.role !== 'SUPIR');
+        if (!document.querySelectorAll('#bgRowsContainer .bg-row').length) tambahBarisBeliGudang();
+        hitungTotalBeliGudang_();
+      }
     }
     function switchSortirSub(k) {
       toggleSubTabs_({ INPUT: ['sSubInput', 'btnSSubInput'], PENDING: ['sSubPending', 'btnSSubPending'], BELI: ['kSubBeli', 'btnSSubBeli'], RIWAYAT: ['sSubRiwayat', 'btnSSubRiwayat'] }, k);
@@ -3658,8 +3725,9 @@
       // Update badge antrean di sidebar & bottom nav
       setBadgeCount_('bdg-estafet', (appData.estafetList || []).length);
       setBadgeCount_('bdg-sortir', (appData.pendingHargaList || []).length);
-      setBadgeCount_('bdg-keu', (appData.pendingBeliList || []).length);
-      setBadgeCount_('bdg-sortir-all', (appData.pendingHargaList || []).length + (appData.pendingBeliList || []).length);
+      const nBeliAll = (appData.pendingBeliList || []).length + (appData.pendingBeliGudangList || []).length;
+      setBadgeCount_('bdg-keu', nBeliAll);
+      setBadgeCount_('bdg-sortir-all', (appData.pendingHargaList || []).length + nBeliAll);
       setBadgeCount_('bdg-audit', (appData.redFlags || []).length);
 
       // Populate autocomplete mitra
@@ -4020,6 +4088,285 @@
           <div class="prev-subtotal-inline text-xs text-slate-600 num">Kirim ${escHtml(b.tgl)} · Ketik harga beli/Kg lalu tekan Enter atau Tetapkan.</div>
         </div>
       `).join('') : '<div class="md:col-span-2 card p-6 text-center text-xs font-semibold text-blue-800">Semua kiriman pemasok sudah memiliki harga beli.</div>';
+      renderBeliGudangSection_();
+    }
+
+    // ==========================================
+    // BELI MASUK GUDANG (MULTI-JENIS & GRADE) + AMBIL MULTI-JENIS
+    // ==========================================
+    function getKomoditasOptionsHtml_(selected = '') {
+      const list = (appData.komoditasList && appData.komoditasList.length)
+        ? appData.komoditasList.map(k => k.nama)
+        : ['Cabe Besar Merah', 'Cabe Besar Hijau', 'Cabe Rawit/Kecil', 'Jeruk', 'Alpukat', 'Tomat'];
+      return list.map(n => `<option value="${escHtml(n)}" ${n === selected ? 'selected' : ''}>${escHtml(n)}</option>`).join('');
+    }
+
+    function tambahBarisAmbilGudang() {
+      const box = document.getElementById('mGudangRows');
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = 'mg-row grid grid-cols-12 gap-2 items-center bg-white border border-blue-200 p-2 rounded-xl';
+      row.innerHTML = `
+        <select onchange="syncAmbilGudangTotal_()" class="mg-kom col-span-6 border border-slate-300 px-2.5 py-2 rounded-xl bg-white text-xs font-bold">${getKomoditasOptionsHtml_()}</select>
+        <input type="number" inputmode="decimal" step="0.1" oninput="syncAmbilGudangTotal_()" placeholder="Kg" class="mg-kg col-span-4 border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
+        <button type="button" onclick="if(document.querySelectorAll('#mGudangRows .mg-row').length>1){this.closest('.mg-row').remove(); syncAmbilGudangTotal_();}" class="col-span-2 min-h-[40px] rounded-xl bg-red-50 border border-red-200 text-red-700 font-bold text-xs">×</button>
+      `;
+      box.appendChild(row);
+      syncAmbilGudangTotal_();
+    }
+
+    function syncAmbilGudangTotal_() {
+      let tot = 0;
+      document.querySelectorAll('#mGudangRows .mg-kg').forEach(el => { tot += Number(el.value || 0); });
+      const hint = document.getElementById('mStokGudangHint');
+      if (hint) hint.innerText = `Total Ambil: ${tot.toFixed(1)} kg`;
+      if (tot > 0 && !document.getElementById('mBerat').value) {
+        document.getElementById('mBerat').value = tot;
+        hitungPotonganColi(false);
+      }
+    }
+
+    function tambahBarisBeliGudang() {
+      const box = document.getElementById('bgRowsContainer');
+      if (!box) return;
+      const isSupir = currentUser && currentUser.role === 'SUPIR';
+      const row = document.createElement('div');
+      row.className = 'bg-row bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-2';
+      row.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-4">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Komoditas <span class="req-star">*</span></label>
+            <select onchange="resetReqId('beliGdg')" class="bg-kom w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white text-xs font-bold">${getKomoditasOptionsHtml_()}</select>
+          </div>
+          <div class="sm:col-span-3">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Grade <span class="req-star">*</span></label>
+            <select onchange="resetReqId('beliGdg')" class="bg-grade w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white text-xs">
+              <option value="G1 (Super)">G1 (Super)</option>
+              <option value="G2 (TG)">G2 (TG)</option>
+              <option value="BS">BS</option>
+              <option value="Brindil">Brindil</option>
+              <option value="Campur">Campur / Belum Sortir</option>
+            </select>
+          </div>
+          <div class="${isSupir ? 'sm:col-span-3' : 'sm:col-span-2'}">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Berat (Kg) <span class="req-star">*</span></label>
+            <input type="number" inputmode="decimal" step="0.1" oninput="hitungTotalBeliGudang_(); resetReqId('beliGdg')" placeholder="Kg" class="bg-berat w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold num text-xs">
+          </div>
+          ${isSupir ? '' : `
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Harga/Kg (0=Susulan)</label>
+            <input type="text" inputmode="numeric" oninput="formatInputRibuan(this); hitungTotalBeliGudang_(); resetReqId('beliGdg')" placeholder="0" class="bg-harga w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold num text-xs">
+          </div>
+          `}
+          <div class="${isSupir ? 'sm:col-span-2' : 'sm:col-span-1'}">
+            <button type="button" onclick="if(document.querySelectorAll('#bgRowsContainer .bg-row').length>1){this.closest('.bg-row').remove(); hitungTotalBeliGudang_();}" class="w-full min-h-[44px] bg-red-50 border border-red-200 text-red-700 rounded-xl font-extrabold text-xs">Hapus</button>
+          </div>
+        </div>
+      `;
+      box.appendChild(row);
+      hitungTotalBeliGudang_();
+    }
+
+    function hitungTotalBeliGudang_() {
+      let totKg = 0, totRp = 0;
+      document.querySelectorAll('#bgRowsContainer .bg-row').forEach(r => {
+        const kg = Number(r.querySelector('.bg-berat')?.value || 0);
+        const hrg = parseRibuan(r.querySelector('.bg-harga')?.value || '');
+        totKg += kg;
+        totRp += Math.round(kg * hrg);
+      });
+      const elKg = document.getElementById('bgTotalKg');
+      if (elKg) elKg.innerText = `Total: ${totKg.toLocaleString('id-ID')} Kg`;
+      const elRp = document.getElementById('bgTotalRp');
+      if (elRp) {
+        elRp.classList.toggle('hidden', currentUser && currentUser.role === 'SUPIR');
+        elRp.innerText = totRp > 0 ? formatRp(totRp) : 'Harga Menyusul';
+      }
+    }
+
+    async function submitBeliGudangBatch() {
+      if (activeSubmitLocks.beliGdg) return;
+      if (pendingCompressCount > 0) return showToast('warn', 'Foto nota masih diperkecil. Tunggu 1–2 detik lalu tekan Simpan.');
+      const pemasokRaw = document.getElementById('bgPemasok').value.trim();
+      if (!pemasokRaw) return showToast('warn', 'Nama pemasok wajib diisi.');
+      const pemasok = await resolveMitraGuard_(pemasokRaw, 'Pemasok Beli Gudang', document.getElementById('bgPemasok'));
+      if (!pemasok) return;
+
+      const rows = document.querySelectorAll('#bgRowsContainer .bg-row');
+      const items = [];
+      let totKg = 0, totRp = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const kom = rows[i].querySelector('.bg-kom').value;
+        const grade = rows[i].querySelector('.bg-grade').value;
+        const berat = Number(rows[i].querySelector('.bg-berat').value || 0);
+        const harga = parseRibuan(rows[i].querySelector('.bg-harga')?.value || '');
+        if (!kom || berat <= 0) return showToast('warn', `Baris ke-${i + 1}: Komoditas & Berat (> 0 kg) wajib diisi.`);
+        totKg += berat;
+        totRp += Math.round(berat * harga);
+        items.push({ komoditas: kom, grade: grade, berat: berat, harga: harga });
+      }
+      const fotoBase64 = document.getElementById('bgFotoData').value;
+      if (!fotoBase64) return showToast('warn', 'Foto nota timbangan wajib diunggah.');
+
+      const ok = await askConfirm('Konfirmasi Beli Masuk Gudang', 'Seluruh baris akan digabung dalam 1 Nomor Nota Pembelian & menambah Stok Gudang per Jenis.', [
+        ['Pemasok', pemasok],
+        ['Jumlah Item / Berat', `${items.length} baris · ${totKg.toLocaleString('id-ID')} kg`],
+        ['Total Pembelian', currentUser.role === 'SUPIR' ? 'Harga diisi Admin/Owner' : (totRp > 0 ? formatRp(totRp) : 'Harga Menyusul')]
+      ], 'Ya, Simpan Masuk Gudang');
+      if (!ok) return;
+
+      callServerSafe_({
+        lockKey: 'beliGdg',
+        btn: 'btnSubmitBeliGdg',
+        btnBusyText: 'Menyimpan...',
+        loaderTitle: 'Menyimpan pembelian gudang',
+        loaderSub: 'Membuat 1 Nota Pembelian & memperbarui stok...',
+        timeoutMs: 45000,
+        method: 'saveBeliGudangBatch',
+        args: [{ reqId: getReqId('beliGdg'), pemasok: pemasok, items: items, fotoBase64: fotoBase64 }, currentUser.token],
+        fallbackErr: 'Gagal menyimpan pembelian gudang',
+        onSuccess: async res => {
+          if (!res || !res.success) { hideLoader(); return showToast('error', (res && res.message) || 'Gagal menyimpan.'); }
+          resetReqId('beliGdg');
+          document.getElementById('bgPemasok').value = '';
+          document.getElementById('bgRowsContainer').innerHTML = '';
+          tambahBarisBeliGudang();
+          clearFotoPreview('bgFotoData');
+          await loadData(true);
+          hideLoader();
+          showToast('success', `Berhasil disimpan dengan No. Nota ${res.idNota}.`);
+          if (currentUser.role === 'SUPIR') switchSupirNav('TUGAS');
+          else jumpToForm('Sortir', 'BELI');
+        }
+      });
+    }
+
+    function renderBeliGudangSection_() {
+      const pend = appData.pendingBeliGudangList || [];
+      const notas = appData.beliGudangList || [];
+      document.getElementById('wrapPendingBeliGudang')?.classList.toggle('hidden', !pend.length);
+      document.getElementById('wrapNotaBeliGudang')?.classList.toggle('hidden', !notas.length);
+
+      const pBox = document.getElementById('listPendingBeliGudang');
+      if (pBox) {
+        pBox.innerHTML = pend.map(p => `
+          <div class="card p-4 border-l-4 border-l-emerald-600 space-y-2.5">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">${escHtml(p.pemasok)}</div>
+                <div class="text-xs font-semibold text-emerald-800">${escHtml(p.komoditas)} · ${escHtml(p.grade)} · <b class="num text-slate-900">${p.berat} Kg</b></div>
+                <div class="text-[11px] text-slate-500 num">${escHtml(p.idNota)} · ${escHtml(p.tgl)}</div>
+              </div>
+              ${p.foto && String(p.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(p.foto)}" data-title="Nota · ${escHtml(p.idNota)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info cursor-pointer">Nota</button>` : ''}
+            </div>
+            <div class="flex gap-2 items-center">
+              <input type="text" inputmode="numeric" oninput="formatInputRibuan(this); previewInlineFromInput(this, ${Number(p.berat || 0)})" placeholder="Harga Beli / Kg" class="inp-harga-inline flex-1 border border-slate-300 px-3 py-2 rounded-xl num font-bold bg-white">
+              <button type="button" data-id="${escHtml(p.idBaris)}" data-berat="${Number(p.berat || 0)}" data-sup="${escHtml(p.pemasok)}" onclick="submitHargaBeliGudangBtn(this)" class="min-h-[44px] px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shrink-0">Tetapkan</button>
+            </div>
+            <div class="prev-subtotal-inline text-xs text-slate-600 num">Ketik harga beli/Kg lalu ketuk Tetapkan.</div>
+          </div>
+        `).join('');
+      }
+
+      const nBox = document.getElementById('listNotaBeliGudang');
+      if (nBox) {
+        nBox.innerHTML = notas.map(nb => `
+          <div class="card p-3.5 space-y-2">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="font-extrabold text-sm text-slate-900">${escHtml(nb.pemasok)}</div>
+                <div class="text-[11px] text-slate-500 num">${escHtml(nb.idNota)} · ${escHtml(nb.tgl)} · ${nb.items.length} item (${nb.totalKg} kg)</div>
+              </div>
+              <span class="badge ${nb.pendingCount > 0 ? 'b-warn' : 'b-ok'}">${nb.pendingCount > 0 ? nb.pendingCount + ' Belum Harga' : 'Lengkap'}</span>
+            </div>
+            <div class="flex justify-between items-center pt-1.5 border-t border-slate-100">
+              <span class="font-extrabold text-sm text-[#1E3A8A] num">${formatRp(nb.totalRp)}</span>
+              <button type="button" onclick="cetakNotaBeliGudang('${escHtml(nb.idNota)}')" class="min-h-[38px] px-3.5 rounded-xl bg-[#1E3A8A] text-white text-xs font-bold">Cetak / WA Nota Totalan</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function submitHargaBeliGudangBtn(btn) {
+      const idBaris = btn.dataset.id;
+      const berat = Number(btn.dataset.berat || 0);
+      const sup = btn.dataset.sup || '-';
+      const inp = btn.closest('.card')?.querySelector('.inp-harga-inline');
+      const hargaBaru = parseRibuan(inp ? inp.value : '');
+      if (hargaBaru <= 0) return showToast('warn', 'Harga beli/Kg wajib lebih dari Rp 0.');
+      const ok = await askConfirm('Konfirmasi Harga Beli Gudang', 'Nilai otomatis masuk ke Buku Saldo Pemasok.', [
+        ['Pemasok', sup], ['Berat × Harga', `${berat} kg × ${formatRp(hargaBaru)}`], ['Subtotal', formatRp(Math.round(berat * hargaBaru))]
+      ], 'Ya, Tetapkan');
+      if (!ok) return;
+      callServerSafe_({
+        lockKey: 'bgHrg_' + idBaris, btn: btn, btnBusyText: 'Menyimpan...',
+        loaderTitle: 'Menetapkan harga beli', loaderSub: 'Memperbarui Buku Saldo Pemasok...',
+        method: 'updateHargaBeliGudang', args: [{ idBaris: idBaris, hargaBaru: hargaBaru }, currentUser.token],
+        fallbackErr: 'Gagal menetapkan harga beli gudang',
+        onSuccess: async res => {
+          if (!res || !res.success) { hideLoader(); return showToast('error', (res && res.message) || 'Gagal.'); }
+          await loadData(true); hideLoader();
+          showToast('success', 'Harga beli gudang ditetapkan.');
+        }
+      });
+    }
+
+    function cetakNotaBeliGudang(idNota) {
+      const nb = (appData.beliGudangList || []).find(x => x.idNota === idNota);
+      if (!nb) return;
+      const rows = nb.items.map((it, i) => `
+        <tr>
+          <td style="text-align:center;">${i + 1}</td>
+          <td><b>${escHtml(it.komoditas)}</b> · ${escHtml(it.grade)}</td>
+          <td style="text-align:right;">${it.berat} kg</td>
+          <td style="text-align:right;">${it.harga > 0 ? formatRp(it.harga) : 'Menyusul'}</td>
+          <td style="text-align:right; font-weight:700;">${it.subtotal > 0 ? formatRp(it.subtotal) : '-'}</td>
+        </tr>
+      `).join('');
+      const kop = buildKopDocHtml_('NOTA PEMBELIAN PEMASOK (TOTALAN)', `No. Nota: <b>${escHtml(nb.idNota)}</b><br>Tanggal: <b>${escHtml(nb.tgl)}</b>`);
+      const body = `
+        ${kop}
+        <div class="box" style="margin-bottom:12px;">
+          <div style="font-size:10px; font-weight:700; color:#64748b;">PEMASOK / PETANI</div>
+          <div style="font-size:14px; font-weight:800;">${escHtml(nb.pemasok)}</div>
+        </div>
+        <table>
+          <thead><tr><th style="width:28px; text-align:center;">No</th><th>Komoditas & Grade</th><th style="text-align:right;">Berat</th><th style="text-align:right;">Harga / Kg</th><th style="text-align:right;">Subtotal (Rp)</th></tr></thead>
+          <tbody>
+            ${rows}
+            <tr class="tot-row">
+              <td colspan="2">TOTAL PEMBELIAN${nb.pendingCount > 0 ? ' (SEBAGIAN HARGA MENYUSUL)' : ''}</td>
+              <td style="text-align:right;">${nb.totalKg} kg</td>
+              <td></td>
+              <td style="text-align:right;">${formatRp(nb.totalRp)}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="ttd-grid" style="grid-template-columns:1fr 1fr;">
+          <div>Pemasok / Petani<div class="ttd-line">${escHtml(nb.pemasok)}</div></div>
+          <div>Bagian Pembelian,<div class="ttd-line">${escHtml(companyProfile.nama)}</div></div>
+        </div>
+      `;
+      const waText = [
+        `*NOTA PEMBELIAN — ${companyProfile.nama}*`,
+        `No. Nota: *${nb.idNota}*`,
+        `Pemasok: *${nb.pemasok}*`,
+        `Tanggal: ${nb.tgl}`,
+        `──────────────────`,
+        ...nb.items.map(it => `• ${it.komoditas} (${it.grade}): ${it.berat} kg × ${it.harga > 0 ? formatRp(it.harga) : 'Menyusul'} = ${it.subtotal > 0 ? formatRp(it.subtotal) : '-'}`),
+        `──────────────────`,
+        `*Total Berat:* ${nb.totalKg} kg`,
+        `*TOTAL PEMBELIAN: ${formatRp(nb.totalRp)}*`
+      ].join('\n');
+
+      bukaDocShareModal_({
+        title: `Nota Totalan · ${nb.pemasok}`,
+        filename: `Nota_Beli_${nb.pemasok}_${nb.idNota}`,
+        bodyHtml: body,
+        fullPrintHtml: wrapPrintDoc_(`Nota Pembelian ${nb.pemasok} - ${nb.idNota}`, body),
+        waText: waText
+      });
     }
 
     function setMitraFilter(val) {
@@ -4440,7 +4787,10 @@
     function toggleGradeGudang() {
       const isGdg = document.getElementById('mAsal').value.trim().toUpperCase() === 'GUDANG SENDIRI';
       document.getElementById('mGradeGudangWrap').classList.toggle('hidden', !isGdg);
-      if (isGdg) updateStokGudangHint_();
+      if (isGdg) {
+        if (!document.querySelectorAll('#mGudangRows .mg-row').length) tambahBarisAmbilGudang();
+        syncAmbilGudangTotal_();
+      }
     }
 
     async function clearAppCacheInstant() {
@@ -5228,12 +5578,20 @@
         return showToast('warn', `Potongan Wadah (${payload.potonganColi} kg) tidak boleh sama atau lebih besar dari Berat Kotor (${payload.beratBerangkat} kg).`);
       }
       const nettoNum = Number((payload.beratBerangkat - payload.potonganColi).toFixed(2));
-      if (payload.asalPetani.toUpperCase() === 'GUDANG SENDIRI' && currentUser.role !== 'SUPIR') {
-        const stItem = (appData.stokList || []).find(s => s.komoditas === payload.komoditas && s.grade === payload.gradeGudang);
-        const stokTersedia = stItem ? Number(stItem.stokKg || 0) : 0;
-        if (nettoNum > stokTersedia + 0.05) {
-          return showToast('error', `Stok gudang ${payload.komoditas} (${payload.gradeGudang}) hanya tersisa ${stokTersedia} kg, tidak cukup untuk keluar ${nettoNum} kg.`);
+      if (payload.asalPetani.toUpperCase() === 'GUDANG SENDIRI') {
+        const gRows = [...document.querySelectorAll('#mGudangRows .mg-row')];
+        const gItems = [];
+        for (let g = 0; g < gRows.length; g++) {
+          const kom = gRows[g].querySelector('.mg-kom').value;
+          const kg = Number(gRows[g].querySelector('.mg-kg').value || 0);
+          if (!kom || kg <= 0) return showToast('warn', `Baris Ambil Gudang ke-${g + 1}: Pilih komoditas dan isi berat (> 0 kg).`);
+          if (currentUser.role !== 'SUPIR') {
+            const ada = (appData.stokList || []).filter(s => String(s.komoditas || '').toLowerCase() === kom.toLowerCase()).reduce((a, b) => a + Number(b.stokKg || 0), 0);
+            if (kg > ada + 0.05) return showToast('error', `Stok gudang ${kom} hanya tersisa ${ada} kg, tidak cukup untuk keluar ${kg} kg.`);
+          }
+          gItems.push({ komoditas: kom, berat: kg });
         }
+        payload.gudangItems = gItems;
       }
       if (!payload.fotoBase64) return showToast('warn', 'Foto nota timbangan belum diunggah. Ketuk tombol kamera lalu pilih/ambil foto nota.');
 
@@ -8379,6 +8737,31 @@
       isSelectingAc = false;
     }
 
+    function formatProperMitraName_(str) {
+      let raw = String(str || '').trim().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ');
+      if (!raw) return '';
+      if (raw.toUpperCase() === 'GUDANG SENDIRI') return 'GUDANG SENDIRI';
+      if (raw.toUpperCase() === 'OPERASIONAL') return 'OPERASIONAL';
+
+      const prefixMap = {
+        'p': 'Pak', 'p.': 'Pak', 'bp': 'Pak', 'bp.': 'Pak', 'bpk': 'Pak', 'bpk.': 'Pak', 'bapak': 'Pak', 'pak': 'Pak', 'tn': 'Pak', 'tn.': 'Pak',
+        'bu': 'Bu', 'ibu': 'Bu', 'ib': 'Bu', 'ib.': 'Bu', 'ny': 'Bu', 'ny.': 'Bu',
+        'h': 'H.', 'h.': 'H.', 'hj': 'Hj.', 'hj.': 'Hj.',
+        'tk': 'Toko', 'tk.': 'Toko', 'toko': 'Toko',
+        'ud': 'UD', 'ud.': 'UD', 'cv': 'CV', 'cv.': 'CV', 'pt': 'PT', 'pt.': 'PT', 'pd': 'PD', 'pd.': 'PD', 'kud': 'KUD', 'kud.': 'KUD'
+      };
+      const upperWords = new Set(['UD', 'CV', 'PT', 'PD', 'KUD', 'RM', 'KM']);
+
+      const words = raw.split(' ').map((w, idx) => {
+        const low = w.toLowerCase();
+        if (idx === 0 && prefixMap[low]) return prefixMap[low];
+        const cleanAlpha = low.replace(/\.$/, '').toUpperCase();
+        if (upperWords.has(cleanAlpha)) return cleanAlpha;
+        return low.charAt(0).toUpperCase() + low.slice(1);
+      });
+      return words.join(' ');
+    }
+
     function normalizeMitraCore_(str) {
       let s = String(str || '').toLowerCase()
         .replace(/[.,\/\-_'()]/g, ' ')
@@ -8469,19 +8852,20 @@
       const nearTxt = check.nearMatches.length
         ? check.nearMatches.slice(0, 3).map(x => x.nama).join(', ')
         : 'Tidak ada yang mirip';
+      const cleanProper = formatProperMitraName_(clean);
       const okBaru = await askConfirm(
         'Daftarkan Mitra Baru?',
-        'Nama ini belum ada di daftar Mitra. Pastikan ejaan baku agar buku saldo tidak ganda.',
+        'Nama ini belum ada di daftar Mitra dan otomatis dirapikan huruf besar-kecilnya.',
         [
           ['Peran', roleLabel || 'Mitra'],
-          ['Nama Mitra Baru', clean],
+          ['Nama Mitra Baru', cleanProper],
           ['Nama Terdekat di DB', nearTxt]
         ],
         'Ya, Buat Mitra Baru'
       );
       if (!okBaru) return null;
-      if (inputEl) inputEl.value = clean;
-      return clean;
+      if (inputEl) inputEl.value = cleanProper;
+      return cleanProper;
     }
 
     function renderMitraAc_(inp) {
@@ -8564,6 +8948,15 @@
       document.addEventListener('input', (e) => {
         if (isSelectingAc) return;
         if (isMitraField(e.target)) renderMitraAc_(e.target);
+      });
+
+      document.addEventListener('focusout', (e) => {
+        const el = e.target;
+        if (!isMitraField(el)) return;
+        const val = String(el.value || '').trim();
+        if (!val) return;
+        const exactDb = (appData.mitraList || []).find(mt => String(mt.nama || '').trim().toLowerCase() === val.toLowerCase());
+        el.value = exactDb ? exactDb.nama : formatProperMitraName_(val);
       });
 
       document.addEventListener('click', (e) => {
