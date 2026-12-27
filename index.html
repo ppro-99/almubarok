@@ -760,19 +760,27 @@
       z-index: 2;
       display: flex;
       justify-content: center;
-      margin-bottom: -10px;
+      margin-bottom: -4px;
       animation: dinoBounce 0.38s ease-in-out infinite alternate;
     }
     .dino-truck-logo {
-      width: 138px;
+      width: 162px;
       height: auto;
       display: block;
-      object-fit: contain;
       user-select: none;
     }
     @keyframes dinoBounce {
       0%   { transform: translateY(0px) rotate(0deg); }
-      100% { transform: translateY(-2.5px) rotate(-0.6deg); }
+      100% { transform: translateY(-2px) rotate(-0.4deg); }
+    }
+    .dino-wheel {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: dinoWheelSpin 0.42s linear infinite;
+    }
+    @keyframes dinoWheelSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
     }
     /* Garis Jalan Tipis + Kerikil Minimalis Berjalan ala Chrome Dino */
     .dino-ground-track {
@@ -811,9 +819,51 @@
           <span class="bismillah-pass">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
         </div>
 
-        <!-- Logo Truk AM PNG Transparan -->
+        <!-- Logo Truk AM Inline SVG + Roda Berputar -->
         <div class="dino-truck-wrap">
-          <img src="./logo.png" alt="AL-MUBAROK" class="dino-truck-logo" />
+          <svg class="dino-truck-logo" viewBox="0 0 252 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AL-MUBAROK">
+            <!-- Aksen Kecepatan Hijau Zamrud -->
+            <rect x="22" y="14" width="16" height="8" rx="4" fill="#178E53"/>
+            <rect x="6"  y="45" width="11" height="8" rx="4" fill="#178E53"/>
+            <rect x="21" y="45" width="16" height="8" rx="4" fill="#178E53"/>
+            <rect x="16" y="74" width="11" height="8" rx="4" fill="#178E53"/>
+
+            <!-- Garis Kecepatan Biru Navy Menyatu ke Huruf A -->
+            <rect x="44" y="14" width="32" height="8" rx="4" fill="#193066"/>
+            <rect x="6"  y="30" width="62" height="8" rx="4" fill="#193066"/>
+            <rect x="42" y="45" width="20" height="8" rx="4" fill="#193066"/>
+            <rect x="14" y="60" width="42" height="8" rx="4" fill="#193066"/>
+            <rect x="32" y="74" width="20" height="8" rx="4" fill="#193066"/>
+
+            <!-- Huruf A -->
+            <path fill-rule="evenodd" clip-rule="evenodd" fill="#193066" d="M72 14 H90 L118 82 H100 L93 65 H67 L60 82 H43 L72 14 Z M71 52 H89 L80 29 Z"/>
+
+            <!-- Huruf M (Rapat ke A) -->
+            <path fill="#193066" d="M96 14 H114 L135 50 L156 14 H173 V82 H157 V41 L141 68 H129 L115 44 V61 L96 14 Z"/>
+
+            <!-- Atap Aerodinamis Kepala Truk -->
+            <path fill="#193066" d="M178 14 C192 14 202 20 207 28 H178 V14 Z"/>
+
+            <!-- Kepala Truk + Kaca Depan + Lengkungan Roda -->
+            <path fill-rule="evenodd" clip-rule="evenodd" fill="#193066" d="M178 32 H206 Q211 32 214 37 L222 53 L236 58 Q242 60 242 66 V72 Q245 73 245 77 V80 Q245 82 242 82 H234 A14 14 0 0 0 206 82 H178 V32 Z M189 38 H205 Q208 38 209 41 L215 53 Q215 55 212 55 H191 Q189 55 189 52 Z"/>
+
+            <!-- Roda Belakang (Berputar) -->
+            <circle cx="88" cy="82" r="13.5" fill="#FFFFFF"/>
+            <g class="dino-wheel">
+              <circle cx="88" cy="82" r="10.5" fill="#132347"/>
+              <circle cx="88" cy="82" r="4.5" fill="#FFFFFF"/>
+              <line x1="88" y1="73.5" x2="88" y2="90.5" stroke="#94A3B8" stroke-width="1.6"/>
+              <line x1="79.5" y1="82" x2="96.5" y2="82" stroke="#94A3B8" stroke-width="1.6"/>
+            </g>
+
+            <!-- Roda Depan (Berputar di Dalam Lengkungan Kabin) -->
+            <g class="dino-wheel">
+              <circle cx="220" cy="82" r="10.5" fill="#132347"/>
+              <circle cx="220" cy="82" r="4.5" fill="#FFFFFF"/>
+              <line x1="220" y1="73.5" x2="220" y2="90.5" stroke="#94A3B8" stroke-width="1.6"/>
+              <line x1="211.5" y1="82" x2="228.5" y2="82" stroke="#94A3B8" stroke-width="1.6"/>
+            </g>
+          </svg>
         </div>
 
         <!-- Garis Jalan Simple ala Chrome Dino (Berulang Mulus) -->
