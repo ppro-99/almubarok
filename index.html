@@ -1465,8 +1465,8 @@
                   </div>
                   <div id="mTujuanWrap">
                     <label for="mTujuan" class="block text-xs font-bold text-slate-700 mb-1">Tujuan Kirim (Customer / Kota / Pasar) <span class="req-star">*</span></label>
-                    <input type="text" id="mTujuan" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Surabaya, Pasar Besar, atau Toko Jaya" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
-                    <p class="help-txt">Catatan rute awal. Setelah disortir, otomatis terupdate menjadi pembeli aktual.</p>
+                    <input type="text" id="mTujuan" list="dbMitraOptions" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Surabaya, Pasar Besar, atau Toko Jaya" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
+                    <p class="help-txt">Catatan rute awal. Jika centang Langsung Totalan, pilih atau daftarkan nama Customer di sini.</p>
                   </div>
                 </div>
                 <div id="mAlurInfoBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950"></div>
