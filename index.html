@@ -2620,6 +2620,68 @@
     </div>
   </div>
 
+  <!-- MODAL UBAH / BATAL LOT MASUK GUDANG (ADMIN & OWNER) -->
+  <div id="editLotModal" onclick="if(event.target===this)tutupModalEditLot()" class="hidden app-modal z-[94] bg-slate-900/65">
+    <div class="app-modal-panel bg-white shadow-2xl max-w-md border border-slate-200">
+      <div class="bg-[#1E3A8A] text-white px-5 py-3.5 border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
+        <div>
+          <div class="font-extrabold text-sm">Ubah / Batalkan Masuk Gudang</div>
+          <div id="elSubId" class="text-[11px] text-blue-100">LT-...</div>
+        </div>
+        <button type="button" onclick="tutupModalEditLot()" class="min-h-[34px] px-3 rounded-xl bg-white/15 text-xs font-bold">Tutup</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
+        <input type="hidden" id="elIdLot">
+        <div>
+          <label for="elPemasok" class="block font-bold text-slate-700 mb-1">Nama Pemasok <span class="req-star">*</span></label>
+          <input type="text" id="elPemasok" list="dbMitraOptions" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="elKomoditas" class="block font-bold text-slate-700 mb-1">Komoditas <span class="req-star">*</span></label>
+            <select id="elKomoditas" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold"></select>
+          </div>
+          <div>
+            <label for="elKemasan" class="block font-bold text-slate-700 mb-1">Wadah</label>
+            <select id="elKemasan" onchange="hitungPreviewEditLot_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white">
+              <option value="Karung">Karung</option>
+              <option value="Kardus">Kardus</option>
+              <option value="Krat">Krat</option>
+              <option value="Kresek">Kresek</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="elBruto" class="block font-bold text-slate-700 mb-1">Kotor (Kg)</label>
+            <input type="number" inputmode="decimal" step="0.1" id="elBruto" oninput="hitungPreviewEditLot_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold num">
+          </div>
+          <div>
+            <label for="elColi" class="block font-bold text-slate-700 mb-1">Jml Wadah</label>
+            <input type="number" inputmode="numeric" id="elColi" oninput="hitungPreviewEditLot_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold num">
+          </div>
+          <div>
+            <label for="elPot" class="block font-bold text-slate-700 mb-1">Potong (Kg)</label>
+            <input type="number" inputmode="decimal" step="0.1" id="elPot" oninput="hitungPreviewEditLot_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold num">
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex justify-between items-center">
+          <span class="font-bold text-slate-700">Berat Bersih Baru</span>
+          <b id="elNettoPrev" class="text-base text-[#1E3A8A] num">0,0 kg</b>
+        </div>
+        <div>
+          <label for="elAlasan" class="block font-bold text-slate-700 mb-1">Alasan Perubahan / Pembatalan <span class="req-star">*</span></label>
+          <input type="text" id="elAlasan" placeholder="Contoh: Salah ketik berat atau salah nama pemasok" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+        </div>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-between gap-2">
+        <button type="button" id="btnVoidLot" onclick="submitVoidLotGudang_()" class="min-h-[42px] px-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">Batalkan Lot</button>
+        <button type="button" id="btnSaveLot" onclick="submitEditLotGudang_()" class="min-h-[42px] px-4 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white font-bold text-xs">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==========================================
     // ADAPTER API GITHUB PAGES -> GAS doPost + PWA SW
@@ -3931,18 +3993,29 @@
         </div>
       `).join('') : '<div class="text-center py-6 text-blue-800 font-semibold">Semua antrean beres. Tidak ada tugas atau pemeriksaan tertunda.</div>';
 
-      // Stok Gudang Agregat per Jenis + Rincian Lot Pemasok Aktif
+      // Stok Gudang Agregat per Jenis + Rincian Lot Masuk Gudang (Bisa Ubah/Batal jika belum keluar)
       const lots = appData.lotGudangList || [];
       const stokHtml = (appData.stokList && appData.stokList.length) ? appData.stokList.map(st => {
         const subLots = lots.filter(l => String(l.komoditas || '').toLowerCase() === String(st.komoditas || '').toLowerCase());
         return `
-        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
           <div class="flex justify-between items-center">
             <span class="font-extrabold text-slate-900">${escHtml(st.komoditas)}</span>
             <span class="font-extrabold text-[#1E40AF] num">${st.stokKg} Kg</span>
           </div>
-          ${subLots.length ? `<div class="pl-2 border-l-2 border-blue-200 space-y-0.5 text-[11px] text-slate-600">
-            ${subLots.map(l => `<div class="flex justify-between gap-2"><span>${escHtml(l.pemasok)} <span class="text-slate-400">(${escHtml(l.idLot)})</span></span><b class="num">${l.sisaKg} kg</b></div>`).join('')}
+          ${subLots.length ? `<div class="pl-2 border-l-2 border-blue-200 space-y-1.5 text-[11px] text-slate-700">
+            ${subLots.map(l => `
+              <div class="flex items-center justify-between gap-2 bg-white border border-slate-200/80 rounded-lg px-2 py-1.5">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-900 truncate">${escHtml(l.pemasok)} · <span class="text-[#1E40AF] num">${l.sisaKg} kg</span></div>
+                  <div class="text-[10px] text-slate-500 num">${escHtml(l.idLot)} · ${escHtml(l.tgl)} · ${l.coli} ${escHtml(l.kemasan)} (${l.status === 'DI GUDANG' ? 'Utuh' : 'Sebagian Keluar'})</div>
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  ${l.foto && String(l.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(l.foto)}" data-title="Nota Masuk · ${escHtml(l.idLot)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="min-h-[30px] px-2 rounded-md bg-slate-100 text-[#1E40AF] font-bold">Nota</button>` : ''}
+                  ${l.status === 'DI GUDANG' ? `<button type="button" onclick="bukaModalEditLot('${escHtml(l.idLot)}')" class="min-h-[30px] px-2 rounded-md bg-blue-50 border border-blue-200 text-[#1E3A8A] font-bold">Ubah</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
           </div>` : ''}
         </div>`;
       }).join('') : '<div class="text-slate-500 text-center py-3">Stok gudang kosong.</div>';
@@ -8810,7 +8883,89 @@
     // PENGUNCI POP-UP OTOMATIS UNTUK LAYAR HP & IFRAME GAS
     // ==========================================
     let savedModalScrollY = 0;
-    const APP_MODAL_IDS = ['detailMuatanModal', 'modalMutasiMitra', 'fotoPreviewModal', 'koreksiModal', 'potBsModal', 'ticketPickerModal', 'docShareModal', 'confirmModal'];
+    const APP_MODAL_IDS = ['detailMuatanModal', 'modalMutasiMitra', 'fotoPreviewModal', 'koreksiModal', 'potBsModal', 'ticketPickerModal', 'docShareModal', 'editLotModal', 'confirmModal'];
+
+    function bukaModalEditLot(idLot) {
+      const lot = (appData.lotGudangList || []).find(l => l.idLot === idLot);
+      if (!lot) return showToast('warn', 'Data Lot tidak ditemukan.');
+      document.getElementById('elIdLot').value = lot.idLot;
+      document.getElementById('elSubId').innerText = `${lot.idLot} · ${lot.tgl}`;
+      document.getElementById('elPemasok').value = lot.pemasok || '';
+      document.getElementById('elKomoditas').innerHTML = getKomoditasOptionsHtml_(lot.komoditas);
+      document.getElementById('elKemasan').value = lot.kemasan || 'Karung';
+      document.getElementById('elBruto').value = lot.bruto || 0;
+      document.getElementById('elColi').value = lot.coli || 0;
+      document.getElementById('elPot').value = lot.potongan || 0;
+      document.getElementById('elAlasan').value = '';
+      hitungPreviewEditLot_();
+      document.getElementById('editLotModal').classList.remove('hidden');
+    }
+
+    function tutupModalEditLot() {
+      document.getElementById('editLotModal').classList.add('hidden');
+    }
+
+    function hitungPreviewEditLot_() {
+      const br = Number(document.getElementById('elBruto').value || 0);
+      const pt = Number(document.getElementById('elPot').value || 0);
+      document.getElementById('elNettoPrev').innerText = Math.max(0, br - pt).toFixed(1).replace('.', ',') + ' kg';
+    }
+
+    async function submitEditLotGudang_() {
+      if (activeSubmitLocks.editLot) return;
+      const idLot = document.getElementById('elIdLot').value;
+      const pemasokRaw = document.getElementById('elPemasok').value.trim();
+      const komoditas = document.getElementById('elKomoditas').value;
+      const kemasan = document.getElementById('elKemasan').value;
+      const bruto = Number(document.getElementById('elBruto').value);
+      const coli = Number(document.getElementById('elColi').value);
+      const potongan = Number(document.getElementById('elPot').value || 0);
+      const alasan = document.getElementById('elAlasan').value.trim();
+
+      if (!pemasokRaw || !komoditas || isNaN(bruto) || bruto <= 0 || isNaN(coli) || coli <= 0 || isNaN(potongan) || potongan < 0 || potongan >= bruto) {
+        return showToast('warn', 'Pastikan Pemasok, Komoditas, Kotor (>0), Wadah (>0), & Potongan valid.');
+      }
+      if (!alasan) return showToast('warn', 'Alasan perubahan wajib diisi.');
+      const pemasok = await resolveMitraGuard_(pemasokRaw, 'Pemasok Lot Gudang', document.getElementById('elPemasok'));
+      if (!pemasok) return;
+
+      callServerSafe_({
+        lockKey: 'editLot', btn: 'btnSaveLot', btnBusyText: 'Menyimpan...',
+        loaderTitle: 'Menyimpan koreksi Lot', loaderSub: 'Menyinkronkan Stok Gudang...',
+        method: 'editLotGudang',
+        args: [{ idLot, pemasok, komoditas, kemasan, bruto, coli, potongan, alasan }, currentUser.token],
+        fallbackErr: 'Gagal mengubah Lot Gudang',
+        onSuccess: async res => {
+          if (!res || !res.success) { hideLoader(); return showToast('error', (res && res.message) || 'Gagal.'); }
+          tutupModalEditLot();
+          await loadData(true); hideLoader();
+          showToast('success', `Lot ${idLot} berhasil diperbarui.`);
+        }
+      });
+    }
+
+    async function submitVoidLotGudang_() {
+      if (activeSubmitLocks.voidLot) return;
+      const idLot = document.getElementById('elIdLot').value;
+      const alasan = document.getElementById('elAlasan').value.trim();
+      if (!alasan) return showToast('warn', 'Isi alasan pembatalan terlebih dahulu.');
+      const ok = await askConfirm('Batalkan Lot Masuk Gudang?', 'Stok Gudang akan dikurangi kembali dan pembatalan tercatat ke Owner.', [['ID Lot', idLot], ['Alasan', alasan]], 'Ya, Batalkan Lot', true);
+      if (!ok) return;
+
+      callServerSafe_({
+        lockKey: 'voidLot', btn: 'btnVoidLot', btnBusyText: 'Membatalkan...',
+        loaderTitle: 'Membatalkan Lot Gudang', loaderSub: 'Mengembalikan Stok Gudang...',
+        method: 'voidLotGudang',
+        args: [{ idLot, alasan }, currentUser.token],
+        fallbackErr: 'Gagal membatalkan Lot Gudang',
+        onSuccess: async res => {
+          if (!res || !res.success) { hideLoader(); return showToast('error', (res && res.message) || 'Gagal.'); }
+          tutupModalEditLot();
+          await loadData(true); hideLoader();
+          showToast('success', `Lot ${idLot} berhasil dibatalkan.`);
+        }
+      });
+    }
 
     function syncModalViewportLock_() {
       const openModals = APP_MODAL_IDS
