@@ -1387,6 +1387,16 @@
             <div class="space-y-4">
               <!-- LANGKAH 1: PILIH ALUR + JENIS KIRIMAN + KOMODITAS -->
               <div id="mStep1" class="space-y-4">
+                <!-- TANGGAL TRANSAKSI (KHUSUS ADMIN & OWNER · OPSIONAL INPUT MUNDUR) -->
+                <div id="mTanggalWrap" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <label for="mTanggal" class="block text-xs font-extrabold text-slate-800">Tanggal Kiriman / Masuk</label>
+                    <p class="text-[11px] text-slate-500">Default hari ini. Ubah hanya jika mencatat transaksi yang lupa diinput.</p>
+                  </div>
+                  <input type="date" id="mTanggal" onchange="onTrxDateChange_('mTanggal','mTanggalWarn'); resetReqId('muatan')" class="sm:w-48 border border-slate-300 px-3 py-1.5 rounded-xl bg-white font-bold num text-xs">
+                </div>
+                <div id="mTanggalWarn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11.5px] font-semibold text-amber-950"></div>
+
                 <div>
                   <div class="text-xs font-extrabold text-slate-800 mb-2">1. Pilih Alur Barang <span class="req-star">*</span></div>
                   <input type="hidden" id="mAlur" value="PEMASOK_CUSTOMER">
@@ -1664,6 +1674,16 @@
               <p class="text-xs text-slate-600 mt-0.5">Kolom bertanda <span class="req-star">*</span> wajib diisi. Tambah baris baru otomatis menyalin nama pembeli terakhir agar input lebih cepat.</p>
             </div>
 
+            <!-- TANGGAL SORTIR (OPSIONAL INPUT MUNDUR) -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <label for="sTanggal" class="block text-xs font-extrabold text-slate-800">Tanggal Sortir</label>
+                <p class="text-[11px] text-slate-500">Default hari ini. Tidak boleh lebih awal dari tanggal kirim.</p>
+              </div>
+              <input type="date" id="sTanggal" onchange="onTrxDateChange_('sTanggal','sTanggalWarn'); resetReqId('sortir')" class="sm:w-48 border border-slate-300 px-3 py-1.5 rounded-xl bg-white font-bold num text-xs">
+            </div>
+            <div id="sTanggalWarn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11.5px] font-semibold text-amber-950"></div>
+
             <!-- LANGKAH 1: PILIH KIRIMAN -->
             <div class="space-y-1.5">
               <label class="block text-xs font-extrabold text-slate-800">1. Pilih Kiriman yang Dibongkar <span class="req-star">*</span></label>
@@ -1755,6 +1775,16 @@
               </div>
               <span id="kDirBadge" class="badge b-ok shrink-0">+ MASUK</span>
             </div>
+
+            <!-- TANGGAL TRANSAKSI UANG (OPSIONAL INPUT MUNDUR) -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <label for="kTanggal" class="block text-xs font-extrabold text-slate-800">Tanggal Transaksi Uang</label>
+                <p class="text-[11px] text-slate-500">Default hari ini. Ubah jika mencatat pembayaran lama yang terlupa.</p>
+              </div>
+              <input type="date" id="kTanggal" onchange="onTrxDateChange_('kTanggal','kTanggalWarn'); resetReqId('keuangan')" class="sm:w-48 border border-slate-300 px-3 py-1.5 rounded-xl bg-white font-bold num text-xs">
+            </div>
+            <div id="kTanggalWarn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11.5px] font-semibold text-amber-950"></div>
 
             <!-- 1. PILIH ARAH UANG (3 TAB WARNA KONTRAS RAMAH HP) -->
             <div class="space-y-2">
@@ -3463,6 +3493,22 @@
       box.appendChild(row);
     }
 
+    function onTrxDateChange_(inpId, warnId) {
+      const el = document.getElementById(inpId);
+      const warn = document.getElementById(warnId);
+      if (!el || !warn) return;
+      const today = getWibIsoDate(0);
+      if (el.value && el.value > today) {
+        el.value = today;
+        showToast('warn', 'Tanggal transaksi tidak boleh melebihi hari ini.');
+      }
+      const isBack = !!(el.value && el.value < today);
+      warn.classList.toggle('hidden', !isBack);
+      if (isBack) {
+        warn.innerHTML = `Mode Input Mundur: transaksi dicatat pada <b>${formatDdMmmYyyy(el.value)}</b>${currentUser && currentUser.role !== 'OWNER' ? ' dan otomatis memberi tahu Owner.' : '.'}`;
+      }
+    }
+
     function setMuatAlur_(alur) {
       muatAlur = alur || 'PEMASOK_CUSTOMER';
       const inp = document.getElementById('mAlur');
@@ -3485,6 +3531,8 @@
       document.getElementById('mTujuanWrap')?.classList.toggle('hidden', isPG);
       document.getElementById('mTimbangStandarWrap')?.classList.remove('hidden');
 
+      document.getElementById('mTanggalWrap')?.classList.toggle('hidden', isSupir);
+      if (isSupir) document.getElementById('mTanggalWarn')?.classList.add('hidden');
       document.getElementById('mHargaStandarWrap')?.classList.toggle('hidden', isSupir);
       document.getElementById('mHargaBeliAwalCol')?.classList.toggle('hidden', isSupir || isGC);
       document.getElementById('mHargaJualAwalCol')?.classList.toggle('hidden', isSupir || isPG);
@@ -3921,7 +3969,13 @@
           if (prev) el.value = prev;
         });
       }
-      if (!document.getElementById('saTgl').value) document.getElementById('saTgl').value = getWibIsoDate(0);
+      const todayWib = getWibIsoDate(0);
+      ['saTgl', 'mTanggal', 'sTanggal', 'kTanggal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id !== 'saTgl') el.max = todayWib;
+        if (!el.value) el.value = todayWib;
+      });
 
       if (appData.company) applyBrandUI_(appData.company);
       Object.keys(dirtyViews).forEach(k => { dirtyViews[k] = true; });
@@ -5664,8 +5718,13 @@
 
       if (!fotoBase64) return showToast('warn', 'Foto nota timbangan wajib diunggah.');
 
-      const payload = { reqId: getReqId('muatan'), alur, jalur, infoEkspedisi, asalPetani, tujuanAwal, items, fotoBase64, langsungTotalan, custSplits };
+      const todayIso = getWibIsoDate(0);
+      const tglTransaksi = isSupir ? '' : (document.getElementById('mTanggal')?.value || todayIso);
+      if (!isSupir && tglTransaksi > todayIso) return showToast('warn', 'Tanggal transaksi tidak boleh melebihi hari ini.');
+
+      const payload = { reqId: getReqId('muatan'), tglTransaksi, alur, jalur, infoEkspedisi, asalPetani, tujuanAwal, items, fotoBase64, langsungTotalan, custSplits };
       const confRows = [
+        ...(!isSupir ? [['Tanggal Transaksi', formatDdMmmYyyy(tglTransaksi) + (tglTransaksi < todayIso ? ' (Input Mundur)' : '')]] : []),
         ['Alur', isPG ? `${asalPetani} → GUDANG SENDIRI` : `${asalPetani} → ${tujuanAwal || custSplits.map(c => c.customer).join(', ')}`],
         ...items.map((it, idx) => [
           items.length > 1 ? `Jenis ${idx + 1}: ${it.komoditas}` : `Komoditas: ${it.komoditas}`,
@@ -5701,6 +5760,10 @@
           if (document.getElementById('mHargaBeliAwal')) document.getElementById('mHargaBeliAwal').value = '';
           if (document.getElementById('mHargaJualAwal')) document.getElementById('mHargaJualAwal').value = '';
           if (document.getElementById('chkLangsungTotalan')) document.getElementById('chkLangsungTotalan').checked = false;
+          if (document.getElementById('mTanggal')) {
+            document.getElementById('mTanggal').value = getWibIsoDate(0);
+            onTrxDateChange_('mTanggal', 'mTanggalWarn');
+          }
           toggleLangsungTotalanUI_();
           clearFotoPreview('mFotoData');
           showLoader('Memperbarui daftar', 'Menyinkronkan data terbaru...');
@@ -5831,8 +5894,13 @@
       }
       if (!fotoBase64) return showToast('warn', 'Foto nota sortir wajib diunggah pada langkah 3 sebelum menyimpan.');
 
+      const todayIso = getWibIsoDate(0);
+      const tglTransaksi = document.getElementById('sTanggal')?.value || todayIso;
+      if (tglTransaksi > todayIso) return showToast('warn', 'Tanggal sortir tidak boleh melebihi hari ini.');
+
       const isMgBatch = !!(m && m.tipeAlur === 'PEMASOK_GUDANG');
       const summaryRows = [
+        ['Tanggal Sortir', formatDdMmmYyyy(tglTransaksi) + (tglTransaksi < todayIso ? ' (Input Mundur)' : '')],
         ['No. Kiriman', idMuatan],
         ['Total Berat Input', totalBerat.toLocaleString('id-ID') + ' kg'],
         [isMgBatch ? 'Total Nilai Pembelian' : 'Total Nilai Penjualan', totalRp > 0 ? formatRp(totalRp) : 'Harga Menyusul / Stok']
@@ -5856,7 +5924,7 @@
         loaderSub: 'Mengunggah foto nota dan menghitung susut...',
         timeoutMs: 45000,
         method: 'saveSortirBatch',
-        args: [{ reqId: getReqId('sortir'), idMuatan: idMuatan, items: items, fotoBase64: fotoBase64 }, currentUser.token],
+        args: [{ reqId: getReqId('sortir'), tglTransaksi: tglTransaksi, idMuatan: idMuatan, items: items, fotoBase64: fotoBase64 }, currentUser.token],
         fallbackErr: 'Gagal menyimpan hasil sortir',
         onSuccess: async res => {
           if (!res || !res.success) {
@@ -5865,6 +5933,10 @@
             return showToast('error', (res && res.message) || 'Gagal menyimpan hasil sortir.');
           }
           resetReqId('sortir');
+          if (document.getElementById('sTanggal')) {
+            document.getElementById('sTanggal').value = getWibIsoDate(0);
+            onTrxDateChange_('sTanggal', 'sTanggalWarn');
+          }
           const chkBs = document.getElementById('chkAutoBsAfterSortir');
           if (chkBs) chkBs.checked = false;
           document.getElementById('sortirRowsContainer').innerHTML = '';
@@ -5924,8 +5996,13 @@
       if (pendingCompressCount > 0) return showToast('warn', 'Foto bukti masih diperkecil. Tunggu 1–2 detik lalu tekan Simpan lagi.');
       const jenis = document.getElementById('kJenis').value;
       const isOps = jenis === 'BIAYA_OPS';
+      const todayIso = getWibIsoDate(0);
+      const tglTransaksi = document.getElementById('kTanggal')?.value || todayIso;
+      if (tglTransaksi > todayIso) return showToast('warn', 'Tanggal transaksi uang tidak boleh melebihi hari ini.');
+
       const payload = {
         reqId: getReqId('keuangan'),
+        tglTransaksi: tglTransaksi,
         idMuatan: isOps ? '' : document.getElementById('kIdMuatan').value,
         jenisTransaksi: jenis,
         pihakTerkait: isOps ? 'OPERASIONAL' : document.getElementById('kPihak').value.trim(),
@@ -5951,6 +6028,7 @@
       if (!payload.fotoBase64) return showToast('warn', 'Foto bukti transfer atau kuitansi wajib diunggah sebelum menyimpan.');
 
       const ok = await askConfirm('Konfirmasi Simpan Transaksi Uang', 'Pastikan arah uang, nama mitra, dan nominal sudah benar.', [
+        ['Tanggal Transaksi', formatDdMmmYyyy(tglTransaksi) + (tglTransaksi < todayIso ? ' (Input Mundur)' : '')],
         ['Jenis Transaksi', labelJenisKeu(payload.jenisTransaksi)],
         ['Mitra', payload.pihakTerkait],
         ['Nominal Uang', formatRp(payload.nominal)],
@@ -5982,6 +6060,10 @@
           document.getElementById('kNominal').value = '';
           document.getElementById('kCatatan').value = '';
           document.getElementById('kPemegang').value = '';
+          if (document.getElementById('kTanggal')) {
+            document.getElementById('kTanggal').value = getWibIsoDate(0);
+            onTrxDateChange_('kTanggal', 'kTanggalWarn');
+          }
           document.getElementById('kSaldoPreview').classList.add('hidden');
           clearFotoPreview('kFotoData');
           showLoader('Memperbarui data', 'Menyinkronkan buku saldo...');
