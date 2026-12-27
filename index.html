@@ -207,7 +207,7 @@
     }
     #desktopPageTitle { color: #FFFFFF !important; text-shadow: 0 1.4px 0 #0A1430; }
     #desktopPageSub { color: #BFD4F5 !important; }
-    /* Logo Tanpa Kotak + Bayangan Putih Mengikuti Kontur PNG/SVG */
+    /* Logo Tanpa Kotak + Kontras Putih Pekat Mengikuti Bentuk Logo */
     .brand-logo-slot {
       background: transparent !important;
       border: none !important;
@@ -216,22 +216,35 @@
       padding: 0 !important;
       overflow: visible !important;
       width: auto !important;
+      height: auto !important;
     }
     .brand-logo-slot img,
     .brand-logo-slot svg {
-      height: 44px;
+      height: 62px;
       width: auto;
-      max-width: 130px;
+      max-width: 165px;
       object-fit: contain;
+      mix-blend-mode: normal !important;
+    }
+    /* Bayangan Putih Tebal Mengikuti Kontur Khusus di Bar Gelap (Header HP & Sidebar) */
+    #appView > div > header .brand-logo-slot img,
+    #appView > aside .brand-logo-slot img {
       filter:
-        drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.98))
-        drop-shadow(0 0 5px rgba(255, 255, 255, 0.78));
+        drop-shadow(0 0 1.5px #FFFFFF)
+        drop-shadow(0 0 3px #FFFFFF)
+        drop-shadow(0 0 7px rgba(255, 255, 255, 0.95));
     }
     /* Ukuran Lebih Besar di Sidebar Desktop */
-    aside .brand-logo-slot img,
-    aside .brand-logo-slot svg {
-      height: 52px;
-      max-width: 150px;
+    #appView > aside .brand-logo-slot img,
+    #appView > aside .brand-logo-slot svg {
+      height: 94px;
+      max-width: 190px;
+      margin: -8px 0;
+    }
+    /* Ukuran di Header HP agar Pas Tanpa Melebarkan Bar */
+    #appView > div > header .brand-logo-slot img {
+      height: 58px;
+      margin: -9px 0;
     }
     #appView > div > header .brand-name-txt {
       color: #FFFFFF !important;
@@ -972,7 +985,7 @@
     <aside class="hidden lg:flex lg:flex-col w-64 bg-white text-slate-800 fixed inset-y-0 left-0 z-30 border-r border-slate-200 border-t-[3px] border-t-[#DC2626]">
       <div class="px-4 pt-4 pb-3 border-b border-slate-100">
         <div class="flex flex-col items-center text-center gap-1.5">
-          <div data-bg="light" class="brand-logo-slot w-24 h-24 rounded-xl bg-[#1E3A8A] text-white flex items-center justify-center font-black text-2xl shrink-0 overflow-hidden">AM</div>
+          <div data-bg="dark" class="brand-logo-slot flex items-center justify-center shrink-0">AM</div>
           <div class="min-w-0 w-full">
             <div class="brand-name-txt font-extrabold text-xs text-slate-900 tracking-wide truncate leading-tight">DISTRIBUTOR AL-MUBAROK</div>
             <div class="brand-tag-txt text-[11px] text-slate-500 truncate">Distribusi Hasil Bumi</div>
@@ -1096,7 +1109,7 @@
       <!-- MOBILE STICKY TOPBAR (RINGKAS & SERASI FLOATING DOCK 3D) -->
       <header class="lg:hidden sticky top-0 z-30 px-3.5 flex justify-between items-center gap-2.5">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div data-bg="light" class="brand-logo-slot h-11 text-white flex items-center justify-center font-black text-xs shrink-0">AM</div>
+          <div data-bg="dark" class="brand-logo-slot flex items-center justify-center shrink-0">AM</div>
           <div class="min-w-0">
             <div class="brand-name-txt text-xs font-extrabold truncate leading-tight">AL-MUBAROK</div>
             <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
