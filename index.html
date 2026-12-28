@@ -1310,11 +1310,15 @@
               <div class="flex flex-col sm:flex-row gap-2.5">
                 <input type="text" id="mSearch" oninput="pager.muatan=1; renderMuatanList()" placeholder="Cari no. kiriman, tanggal, pemasok, pembeli, atau komoditas..." class="flex-1 border border-slate-300 px-3.5 py-2 rounded-xl bg-slate-50 focus:bg-white">
                 <select id="mFilterSelect" onchange="setMuatanFilter(this.value)" class="sm:w-60 border border-slate-300 px-3 py-2 rounded-xl bg-white font-semibold text-slate-800">
-                  <option value="ALL">Semua Status Kiriman</option>
+                  <option value="ALL">Semua Alur & Status</option>
+                  <option value="ALUR_LANGSUNG">Alur: Pemasok → Customer</option>
+                  <option value="ALUR_MASUK_GDG">Alur: Pemasok → Gudang</option>
+                  <option value="ALUR_DARI_GDG">Alur: Gudang → Customer</option>
                   <option value="SAYA">Kiriman Saya</option>
                   <option value="OTW">Menunggu Pindah Mobil</option>
-                  <option value="BELUM_SORTIR">Belum Sortir</option>
-                  <option value="PENDING">Belum Ada Harga</option>
+                  <option value="BELUM_SORTIR">Belum Sortir (Kirim Customer)</option>
+                  <option value="PENDING">Belum Harga Jual</option>
+                  <option value="PENDING_BELI">Masuk Gudang · Pending Beli</option>
                   <option value="SIAP">Selesai Sortir</option>
                   <option value="RED">Perlu Cek</option>
                 </select>
@@ -2883,11 +2887,22 @@
     }
     function labelStatusMuatanText_(status) {
       const s = String(status || '');
+      if (s.includes('MASUK GUDANG')) {
+        if (s.includes('SELESAI')) return 'Masuk Gudang (Selesai)';
+        if (s.includes('PENDING')) return 'Masuk Gudang (Pending Harga Beli)';
+        return 'Masuk Gudang (Belum Akui Grade)';
+      }
       if (s.includes('OTW')) return 'Menunggu Pindah Mobil';
       if (s.includes('EKSPEDISI')) return 'Via Ekspedisi (Belum Sortir)';
       if (s.includes('PENDING')) return 'Belum Ada Harga Jual';
       if (s.includes('TAGIH')) return 'Selesai Sortir';
       return 'Sedang Dikirim';
+    }
+    function badgeAlurMuatan_(m) {
+      const t = String((m && m.tipeAlur) || 'LANGSUNG').toUpperCase();
+      if (t === 'PEMASOK_GUDANG') return '<span class="badge b-ok">Masuk Gudang</span>';
+      if (t === 'GUDANG_CUSTOMER') return '<span class="badge b-info">Dari Gudang</span>';
+      return '<span class="badge b-neutral">Langsung</span>';
     }
     function renderTujuanRouteHtml_(m, compact = false) {
       const list = Array.isArray(m && m.pembeliList) ? m.pembeliList : [];
@@ -3591,10 +3606,17 @@
         const alurLbl = muatAlur === 'PEMASOK_GUDANG' ? 'Pemasok → Gudang' : (muatAlur === 'GUDANG_CUSTOMER' ? 'Gudang → Customer' : 'Pemasok → Customer');
         const b = Number(document.getElementById('mBerat').value || 0);
         const p = Number(document.getElementById('mPotongan').value || 0);
+        const extraLines = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')].map(r => {
+          const k = r.querySelector('.mx-kom')?.value || '-';
+          const eb = Number(r.querySelector('.mx-berat')?.value || 0);
+          const ep = Number(r.querySelector('.mx-pot')?.value || 0);
+          return `<div><b>${escHtml(k)}</b> · Kotor ${eb} kg (-${ep} kg) · <b>Bersih ${(eb - ep).toFixed(1)} kg</b></div>`;
+        }).join('');
         document.getElementById('mWizSummary').innerHTML = `
           <div class="font-extrabold text-[#1E3A8A]">Ringkasan (${alurLbl})</div>
           <div>${muatAlur === 'GUDANG_CUSTOMER' ? 'GUDANG SENDIRI' : escHtml(document.getElementById('mAsal').value.trim())} → <b>${muatAlur === 'PEMASOK_GUDANG' ? 'GUDANG SENDIRI' : escHtml(document.getElementById('mTujuan').value.trim())}</b></div>
           <div><b>${escHtml(document.getElementById('mKomoditas').value)}</b> · Kotor ${b} kg (-${p} kg) · <b>Bersih ${(b - p).toFixed(1)} kg</b></div>
+          ${extraLines}
         `;
       }
     }
@@ -4164,10 +4186,14 @@
         if (muatanFilter === 'SAYA') {
           return String(m.inputBy || '').trim().toLowerCase() === myName || String(m.penerimaEstafet || '').trim().toLowerCase() === myName;
         }
+        if (muatanFilter === 'ALUR_LANGSUNG') return (m.tipeAlur || 'LANGSUNG') === 'LANGSUNG';
+        if (muatanFilter === 'ALUR_MASUK_GDG') return m.tipeAlur === 'PEMASOK_GUDANG';
+        if (muatanFilter === 'ALUR_DARI_GDG') return m.tipeAlur === 'GUDANG_CUSTOMER';
         if (muatanFilter === 'OTW') return String(m.status).includes('OTW');
-        if (muatanFilter === 'BELUM_SORTIR') return Number(m.tersortir || 0) <= 0 && !String(m.status).includes('OTW');
-        if (muatanFilter === 'PENDING') return String(m.status).includes('PENDING');
-        if (muatanFilter === 'SIAP') return String(m.status).includes('TAGIH');
+        if (muatanFilter === 'BELUM_SORTIR') return Number(m.tersortir || 0) <= 0 && !String(m.status).includes('OTW') && m.tipeAlur !== 'PEMASOK_GUDANG';
+        if (muatanFilter === 'PENDING') return String(m.status).includes('PENDING HARGA');
+        if (muatanFilter === 'PENDING_BELI') return m.tipeAlur === 'PEMASOK_GUDANG' && (Number(m.tersortir || 0) <= 0 || String(m.status).includes('PENDING BELI'));
+        if (muatanFilter === 'SIAP') return String(m.status).includes('TAGIH') || String(m.status).includes('SELESAI');
         if (muatanFilter === 'RED') return String(m.flag).includes('RED');
         return true;
       });
@@ -4181,7 +4207,7 @@
             <div class="text-xs text-slate-500 num">${escHtml(m.tgl)}</div>
           </td>
           <td>
-            <div class="font-bold text-[#1E40AF]">${escHtml(m.komoditas)}</div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[#1E40AF]">${escHtml(m.komoditas)}</span>${badgeAlurMuatan_(m)}</div>
             <div class="text-xs text-slate-700">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m)}</div>
             ${m.infoEkspedisi ? `<div class="text-[10.5px] text-slate-500">Ekspedisi: <b>${escHtml(m.infoEkspedisi)}</b></div>` : ''}
           </td>
@@ -4293,9 +4319,9 @@
         <div class="card p-4 border-l-4 border-l-[#1E3A8A] space-y-2.5">
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900">${escHtml(b.supplier)} ${b.tipeAlur === 'GUDANG_CUSTOMER' ? '<span class="badge b-info ml-1">Dari Gudang</span>' : ''}</div>
+              <div class="font-extrabold text-sm text-slate-900">${escHtml(b.supplier)} ${b.tipeAlur === 'PEMASOK_GUDANG' ? '<span class="badge b-ok ml-1">Masuk Gudang</span>' : '<span class="badge b-neutral ml-1">Langsung</span>'}</div>
               <div class="text-xs font-semibold text-[#1E40AF]">${escHtml(b.komoditas)} · ${escHtml(b.grade)} · <b class="num text-slate-900">${b.berat} Kg</b></div>
-              <div class="text-[11px] text-slate-600 mt-0.5 num">Pembeli: <b>${escHtml(b.customer)}</b> · Sortir: ${escHtml(b.tgl)}${b.idLotAsal ? ` · Lot ${escHtml(b.idLotAsal)}` : ''}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5 num">${b.tipeAlur === 'PEMASOK_GUDANG' ? 'Stok Gudang (Per Grade)' : `Pembeli: <b>${escHtml(b.customer)}</b>`} · Sortir: ${escHtml(b.tgl)}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="bukaDetailMuatan('${escHtml(b.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A]">${escHtml(b.idMuatan)}</button>
@@ -4827,7 +4853,9 @@
     function hapusLogoProfil() {
       document.getElementById('pfLogoData').value = '';
       document.getElementById('pfLogoFile').value = '';
-      document.getElementById('pfLogoPreview').src = './logo.png';
+      const img = document.getElementById('pfLogoPreview');
+      img.onerror = function() { this.onerror = null; this.src = './apple-touch-icon.png?v=2'; };
+      img.src = './logo.png?v=3';
       document.getElementById('pfLogoInfo').innerText = 'Akan kembali ke logo bawaan (logo.png) setelah disimpan.';
     }
 
@@ -6286,7 +6314,7 @@
             const firstPendBeli = (res.sortirList || []).find(s => !String(s.idSortir).startsWith('VOID-') && s.statusHargaBeli === 'PENDING');
             quickBtns.push(`<button type="button" onclick="openShortcut('PENDING_BELI','${escHtml(firstPendBeli ? firstPendBeli.idSortir : '')}')" class="min-h-[40px] px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-bold">Isi Harga Beli</button>`);
           }
-          if (!isSupirView && !String(m.status).includes('OTW')) {
+          if (!isSupirView && !isMasukGdg && !String(m.status).includes('OTW')) {
             quickBtns.push(`<button type="button" onclick="bukaModalPotBs()" class="min-h-[40px] px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Bagi / Potong BS</button>`);
           }
           if (!isSupirView) {
@@ -7161,7 +7189,7 @@
       const cleanSubItemTxt_ = (ket, mtId) => {
         let s = String(ket || '').trim();
         if (mtId) s = s.replace(new RegExp('\\s*\\(' + mtId.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + '\\)', 'i'), '');
-        return s.replace(/^Jual\s+/i, '').trim();
+        return s.replace(/^(Jual|Beli)\s+/i, '').trim();
       };
 
       items.forEach(it => {
@@ -7424,23 +7452,25 @@
     let activeShareDoc = null;
 
     function buildSuratJalanWaText_(m) {
-      const estafetLine = m.coliEstafet !== null
-        ? `\nEstafet Diterima: ${m.coliEstafet} ${m.kemasan} (${m.penerimaEstafet || '-'})`
-        : '';
+      const items = getTripSiblings_(m);
+      const isMulti = items.length > 1;
+      const noTruk = isMulti ? m.id.slice(0, -1) + ` (${items.length} Jenis)` : m.id;
       const ekspLine = m.infoEkspedisi ? `Ekspedisi / Pengangkut: *${m.infoEkspedisi}*` : '';
+      const itemLines = items.map(it => {
+        const est = (it.coliEstafet !== null && it.coliEstafet !== undefined) ? ` (Estafet fisik: ${it.coliEstafet})` : '';
+        return `• *${it.komoditas}*: ${it.coli} ${it.kemasan}${est} | Kotor ${it.bruto} kg (-${it.potongan} kg) = *Bersih ${it.netto} kg*`;
+      });
+      const totNetto = items.reduce((a, b) => a + Number(b.netto || 0), 0);
       return [
         `*SURAT JALAN — ${companyProfile.nama}*`,
-        `No. Kiriman: *${m.id}*`,
+        `No. Kiriman: *${noTruk}*`,
         `Tanggal: ${m.tgl} WIB`,
         `──────────────────`,
         `Asal: ${m.asal}`,
         `Tujuan / Rute: *${m.tujuan}*`,
         ekspLine,
-        `Komoditas: *${m.komoditas}*`,
-        `Jumlah Wadah: ${m.coli} ${m.kemasan}${estafetLine}`,
-        `Berat Kotor: ${m.bruto} kg`,
-        `Potongan Wadah: -${m.potongan} kg`,
-        `*Berat Bersih: ${m.netto} kg*`,
+        ...itemLines,
+        isMulti ? `*TOTAL BERAT BERSIH TRUK: ${totNetto.toFixed(1)} kg*` : '',
         `Status: ${labelStatusMuatanText_(m.status)}`,
         `Dicatat oleh: ${m.inputBy}`,
         `──────────────────`,
@@ -7801,6 +7831,7 @@
           return `<tr><td colspan="4">Potongan BS (${infoKg}${infoHrg}, porsi Pemasok ${p.persenPemasok}%) — ${escHtml(p.catatan)}</td><td style="text-align:right; color:#b91c1c; font-weight:700;">-${formatRp(p.potongPemasok)}</td></tr>`;
         })
         .join('');
+      const adaPendingBeliNota = (lastDetailMuatan.sortirList || []).some(s => !String(s.idSortir).startsWith('VOID-') && s.statusHargaBeli === 'PENDING');
       const bersihHak = m.totalBeli - ongkir - potBs;
       const kop = buildKopDocHtml_('NOTA PEMBELIAN PEMASOK', `No. Nota: <b>BL-${escHtml(m.id)}</b><br>Tgl Kirim: <b>${escHtml(m.tgl)}</b>`);
       const body = `
@@ -7838,7 +7869,7 @@
             ${ongkir > 0 ? `<tr><td colspan="4">Potongan Talangan Ongkos Kirim</td><td style="text-align:right; color:#b91c1c; font-weight:700;">-${formatRp(ongkir)}</td></tr>` : ''}
             ${potBsRows}
             <tr class="tot-row">
-              <td colspan="4">TOTAL BERSIH HAK PEMASOK</td>
+              <td colspan="4">TOTAL BERSIH HAK PEMASOK${adaPendingBeliNota ? ' (SEBAGIAN GRADE MENYUSUL)' : ''}</td>
               <td style="text-align:right;">${formatRp(bersihHak)}</td>
             </tr>
           </tbody>
@@ -8185,7 +8216,7 @@
       const ticketCusts = [];
       activeSortir.forEach(s => {
         const c = String(s.customer || '').trim();
-        if (!c || c.toUpperCase() === 'GUDANG SENDIRI') return;
+        if (!c || ['GUDANG SENDIRI', 'BS PEMASOK', 'MASUK GUDANG'].includes(c.toUpperCase())) return;
         const key = c.toLowerCase();
         if (!ticketCusts.some(x => x.toLowerCase() === key)) ticketCusts.push(c);
         if (Number(s.harga || 0) > 0 && !pbsTicketCustPrices[key]) pbsTicketCustPrices[key] = Number(s.harga);
@@ -8216,14 +8247,17 @@
             `;
           }).join('')}
           ${existingBsCust.map(s => {
-            const hrgTxt = s.subtotal > 0
-              ? `<b class="text-[#1E3A8A]">${formatRp(s.subtotal)}</b>`
-              : (String(s.customer || '').trim().toUpperCase() === 'GUDANG SENDIRI' ? 'Stok Gudang' : '<span class="text-amber-800 font-semibold">Harga menyusul</span>');
+            const cUp = String(s.customer || '').trim().toUpperCase();
+            const isBsPem = cUp === 'BS PEMASOK';
+            const hrgTxt = isBsPem
+              ? '<span class="text-slate-600 font-semibold">BS Rp 0</span>'
+              : (s.subtotal > 0 ? `<b class="text-[#1E3A8A]">${formatRp(s.subtotal)}</b>` : (cUp === 'GUDANG SENDIRI' ? 'Stok Gudang' : '<span class="text-amber-800 font-semibold">Harga menyusul</span>'));
+            const lblPihak = isBsPem ? `Pemasok (${escHtml(m.asal)})` : `Customer (${escHtml(s.customer)})`;
             const infoTxt = `${s.customer} · ${s.grade} ${s.berat} kg`;
             return `
-            <div class="flex justify-between items-center gap-2 bg-white border border-blue-200 rounded-lg px-2.5 py-1.5 text-[11px]">
+            <div class="flex justify-between items-center gap-2 bg-white ${isBsPem ? 'border-red-200' : 'border-blue-200'} rounded-lg px-2.5 py-1.5 text-[11px]">
               <div class="min-w-0">
-                <div class="font-bold text-slate-900 truncate">Customer (${escHtml(s.customer)}) · <span class="num">${s.berat} kg</span> · ${hrgTxt}</div>
+                <div class="font-bold text-slate-900 truncate">${lblPihak} · <span class="num">${s.berat} kg</span> · ${hrgTxt}</div>
                 <div class="text-[10.5px] text-slate-500 truncate">${escHtml(s.grade)} · ${escHtml(s.tgl)}</div>
               </div>
               <button type="button" data-id="${escHtml(s.idSortir)}" data-info="${escHtml(infoTxt)}" onclick="konfirmasiBatalBsCust(this.dataset.id, this.dataset.info)" class="min-h-[34px] px-2.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 font-bold shrink-0">Batalkan</button>
@@ -8551,7 +8585,8 @@
       if (op.tiketBelumSortir > 0) notes.push(`<b>${op.tiketBelumSortir} kiriman</b> belum disortir (tidak dimasukkan ke perhitungan rata-rata susut).`);
       if (op.itemPendingJual > 0) notes.push(`<b>${op.itemPendingJual} baris sortir</b> belum ada harga jual — angka Omzet & Laba Kotor belum final.`);
       if (op.tiketPendingBeli > 0) notes.push(`<b>${op.tiketPendingBeli} kiriman</b> belum ditetapkan harga beli pemasok — angka Pembelian & Laba Kotor belum final.`);
-      if (op.nettoDariGudang > 0) notes.push(`Termasuk <b>${op.nettoDariGudang} kg</b> barang dari <b>GUDANG SENDIRI</b> (pembelian Rp 0 karena memakai stok lama).`);
+      if (op.nettoMasukGudang > 0) notes.push(`Termasuk pembelian <b>Masuk Gudang ${op.nettoMasukGudang} kg (${formatRp(op.beliMasukGudang)})</b>; stok yang belum terjual ikut mengurangi laba kotor periode ini.`);
+      if (op.nettoDariGudang > 0) notes.push(`Termasuk pengiriman <b>${op.nettoDariGudang} kg</b> dari <b>GUDANG SENDIRI</b> (tanpa biaya beli ulang di tiket keluar).`);
       if (op.tiketJualRugi > 0) notes.push(`<span class="text-red-800 font-extrabold">PERHATIAN: ${op.tiketJualRugi} kiriman memiliki Total Jual lebih rendah dari Pembelian Pemasok (indikasi jual rugi).</span>`);
       if (data.truncated) notes.push(`Daftar rincian dibatasi 500 kiriman terbaru; seluruh total KPI di atas tetap dihitung dari 100% data periode.`);
 
@@ -8947,6 +8982,8 @@
       document.getElementById('emHargaJualCol')?.classList.toggle('hidden', isPG);
       document.getElementById('emAsal').closest('div')?.classList.toggle('hidden', isGC);
       document.getElementById('emHargaBeli').closest('div')?.classList.toggle('hidden', isGC);
+      const tInp = document.getElementById('emTujuan');
+      if (!isPG && tInp && tInp.value.trim().toUpperCase() === 'GUDANG SENDIRI') tInp.value = '';
     }
 
     function tutupModalEditMuatan() {
