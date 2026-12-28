@@ -1402,100 +1402,74 @@
                 </div>
                 <div id="mTanggalWarn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11.5px] font-semibold text-amber-950"></div>
 
+                <!-- 1. ALUR BARANG (DROPDOWN TERPANDU) -->
                 <div>
-                  <div class="text-xs font-extrabold text-slate-800 mb-2">1. Pilih Alur Barang <span class="req-star">*</span></div>
-                  <input type="hidden" id="mAlur" value="PEMASOK_CUSTOMER">
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <button type="button" id="mAlurBtn_PC" onclick="setMuatAlur_('PEMASOK_CUSTOMER')" class="wiz-choice active">
-                      <div class="font-extrabold text-xs text-slate-900">Pemasok → Customer</div>
-                      <div class="text-[11px] text-slate-600 mt-0.5">Kirim langsung ke pembeli.</div>
-                    </button>
-                    <button type="button" id="mAlurBtn_PG" onclick="setMuatAlur_('PEMASOK_GUDANG')" class="wiz-choice">
-                      <div class="font-extrabold text-xs text-slate-900">Pemasok → Gudang</div>
-                      <div class="text-[11px] text-slate-600 mt-0.5">Masuk stok gudang dulu (harga bisa menyusul).</div>
-                    </button>
-                    <button type="button" id="mAlurBtn_GC" onclick="setMuatAlur_('GUDANG_CUSTOMER')" class="wiz-choice">
-                      <div class="font-extrabold text-xs text-slate-900">Gudang → Customer</div>
-                      <div class="text-[11px] text-slate-600 mt-0.5">Kirim stok gudang (per jenis) ke pembeli.</div>
-                    </button>
-                  </div>
+                  <label for="mAlurSelect" class="block text-xs font-extrabold text-slate-800 mb-1">1. Alur Barang <span class="req-star">*</span></label>
+                  <input type="hidden" id="mAlur" value="">
+                  <select id="mAlurSelect" onchange="setMuatAlur_(this.value); saveMuatDraft_()" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                    <option value="">-- Pilih Alur Barang --</option>
+                    <option value="PEMASOK_CUSTOMER">Pemasok → Customer (Kirim Langsung)</option>
+                    <option value="PEMASOK_GUDANG">Pemasok → Gudang (Masuk Stok Gudang)</option>
+                    <option value="GUDANG_CUSTOMER">Gudang → Customer (Kirim dari Stok)</option>
+                  </select>
                 </div>
 
-                <!-- Tampilan Wizard Sopir (Jalur + Komoditas Dropdown) -->
-                <div id="mWizStep1Cards" class="hidden space-y-4">
-                  <div id="mWizJalurBlock">
-                    <div class="text-xs font-bold text-slate-800 mb-2">Pilih Jenis Kiriman <span class="req-star">*</span></div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      <button type="button" id="mJalurCardLangsung" onclick="setMuatJalurCard_('AMBIL_LANGSUNG')" class="wiz-choice active">
-                        <div class="font-extrabold text-sm text-slate-900">Muat Sendiri</div>
-                        <div class="text-xs text-slate-600 mt-0.5">Pakai mobil kita sendiri.</div>
-                      </button>
-                      <button type="button" id="mJalurCardEstafet" onclick="setMuatJalurCard_('ESTAFET')" class="wiz-choice">
-                        <div class="font-extrabold text-sm text-slate-900">Pindah Mobil</div>
-                        <div class="text-xs text-slate-600 mt-0.5">Estafet di tengah jalan.</div>
-                      </button>
-                      <button type="button" id="mJalurCardEkspedisi" onclick="setMuatJalurCard_('EKSPEDISI')" class="wiz-choice">
-                        <div class="font-extrabold text-sm text-slate-900">Via Ekspedisi</div>
-                        <div class="text-xs text-slate-600 mt-0.5">Pakai truk ekspedisi luar.</div>
-                      </button>
-                    </div>
-                  </div>
-                  <div id="mWizKomBlock">
-                    <label for="mKomoditasWiz" class="block text-xs font-bold text-slate-800 mb-1.5">Pilih Jenis Komoditas Utama <span class="req-star">*</span></label>
-                    <select id="mKomoditasWiz" onchange="selectMuatKomoditasPill_(this.value)" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold text-slate-900"></select>
-                    <p class="help-txt">Jika 1 truk membawa beberapa jenis, Anda bisa tambah jenis lain di langkah timbangan.</p>
-                  </div>
-                </div>
-
-                <!-- Dropdown Admin/Owner -->
-                <div id="mStep1Selects" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div id="mJalurWrap">
-                    <label for="mJalur" class="block text-xs font-bold text-slate-700 mb-1">Jenis Kiriman <span class="req-star">*</span></label>
-                    <select id="mJalur" onchange="syncMuatStep1Cards_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-slate-50 font-semibold">
+                <!-- 2 & 3. DROPDOWN BERJENJANG (SERAGAM ADMIN, OWNER & SOPIR) -->
+                <div id="mStep1Selects" class="space-y-3">
+                  <div id="mJalurWrap" class="hidden">
+                    <label for="mJalur" class="block text-xs font-extrabold text-slate-800 mb-1">2. Jenis Pengiriman <span class="req-star">*</span></label>
+                    <select id="mJalur" onchange="syncMuatStep1Cards_(); syncMuatGuidedUI_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                      <option value="">-- Pilih Jenis Pengiriman --</option>
                       <option value="AMBIL_LANGSUNG">Muat Sendiri (Mobil Kita)</option>
                       <option value="ESTAFET">Pindah Mobil (Estafet di Jalan)</option>
-                      <option value="EKSPEDISI">Kirim via Ekspedisi (Pihak Luar)</option>
+                      <option value="EKSPEDISI">Via Ekspedisi (Pihak Luar)</option>
                     </select>
                   </div>
-                  <div id="mKomoditasWrap">
-                    <label for="mKomoditas" class="block text-xs font-bold text-slate-700 mb-1">Komoditas Utama <span class="req-star">*</span></label>
-                    <select id="mKomoditas" onchange="syncMuatStep1Cards_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white"></select>
+
+                  <div id="mEkspedisiWrap" class="hidden bg-blue-50/70 border border-blue-200 p-3.5 rounded-xl">
+                    <label for="mInfoEkspedisi" class="block text-xs font-extrabold text-[#1E3A8A] mb-1">Info Ekspedisi / Pengangkut <span class="req-star">*</span></label>
+                    <input type="text" id="mInfoEkspedisi" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Ekspedisi Jaya · N 1234 AB · Pak Joko 0812xxx" class="w-full border border-blue-300 px-3.5 py-2.5 rounded-xl bg-white">
+                  </div>
+
+                  <div id="mKomoditasWrap" class="hidden">
+                    <label for="mKomoditas" class="block text-xs font-extrabold text-slate-800 mb-1">Komoditas Utama <span class="req-star">*</span></label>
+                    <select id="mKomoditas" onchange="syncMuatStep1Cards_(); syncMuatGuidedUI_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                      <option value="">-- Pilih Komoditas Utama --</option>
+                    </select>
+                    <p class="help-txt">Jika 1 truk membawa beberapa jenis, Anda bisa menambah jenis lain pada langkah Timbangan.</p>
                   </div>
                 </div>
 
-                <!-- INFO EKSPEDISI -->
-                <div id="mEkspedisiWrap" class="hidden bg-blue-50/70 border border-blue-200 p-3.5 rounded-xl">
-                  <label for="mInfoEkspedisi" class="block text-xs font-extrabold text-[#1E3A8A] mb-1">Info Ekspedisi / Pengangkut <span class="req-star">*</span></label>
-                  <input type="text" id="mInfoEkspedisi" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Ekspedisi Jaya · N 1234 AB · Pak Joko 0812xxx" class="w-full border border-blue-300 px-3.5 py-2.5 rounded-xl bg-white">
+                <div id="mStep1GuidedHint" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-[#1E3A8A]">
+                  Pilih Alur Barang terlebih dahulu untuk menampilkan pertanyaan berikutnya.
                 </div>
               </div>
 
               <!-- LANGKAH 2: ASAL & TUJUAN -->
-              <div id="mStep2" class="space-y-3.5">
+              <div id="mStep2" class="hidden space-y-3.5 pt-3 border-t border-slate-100">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div id="mAsalWrap">
                     <label for="mAsal" class="block text-xs font-bold text-slate-700 mb-1">Nama Pemasok / Petani <span class="req-star">*</span></label>
-                    <input type="text" id="mAsal" list="dbMitraOptions" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Format: Nama + Wilayah (cth: Pak Wayan Bali)" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
+                    <input type="text" id="mAsal" list="dbMitraOptions" oninput="resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Format: Nama + Wilayah (cth: Pak Wayan Bali)" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
                     <p class="help-txt">Pilih dari daftar. Jika pemasok baru, format <b>Nama + Wilayah</b>.</p>
                   </div>
                   <div id="mTujuanWrap">
                     <label for="mTujuan" class="block text-xs font-bold text-slate-700 mb-1">Tujuan Kirim (Customer / Kota / Pasar) <span class="req-star">*</span></label>
-                    <input type="text" id="mTujuan" list="dbMitraOptions" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Surabaya, Pasar Besar, atau Toko Jaya" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
-                    <p id="mTujuanHelp" class="help-txt">Catatan rute awal. Jika centang Langsung Totalan, pilih atau daftarkan nama Customer di sini.</p>
+                    <input type="text" id="mTujuan" list="dbMitraOptions" oninput="resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Contoh: Surabaya, Pasar Besar, atau Toko Jaya" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
+                    <p id="mTujuanHelp" class="help-txt">Isi kota/rute atau nama Customer untuk lanjut ke Timbangan.</p>
                   </div>
                 </div>
                 <div id="mAlurInfoBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950"></div>
-                
               </div>
 
-              <!-- LANGKAH 3: TIMBANGAN & WADAH (OTOMATIS ADAPTIF: STANDAR MULTI-JENIS ATAU MULTI-LOT GUDANG) -->
-              <div id="mStep3" class="space-y-3.5">
-                <!-- 3A. MODE PEMASOK->CUSTOMER & PEMASOK->GUDANG -->
+              <!-- LANGKAH 3: TIMBANGAN & WADAH -->
+              <div id="mStep3" class="hidden space-y-3.5 pt-3 border-t border-slate-100">
+                <!-- 3A. MODE PEMASOK->CUSTOMER, PEMASOK->GUDANG, & GUDANG->CUSTOMER -->
                 <div id="mTimbangStandarWrap" class="space-y-3.5">
                   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label for="mBerat" class="block text-xs font-bold text-slate-700 mb-1">Berat Kotor (Kg) <span class="req-star">*</span></label>
-                      <input type="number" inputmode="decimal" step="0.1" id="mBerat" oninput="hitungPotonganColi(false); resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: 520" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl num font-bold bg-white">
+                      <input type="number" inputmode="decimal" step="0.1" id="mBerat" oninput="hitungPotonganColi(false); resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Contoh: 520" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl num font-bold bg-white">
                     </div>
                     <div>
                       <label for="mKemasan" class="block text-xs font-bold text-slate-700 mb-1">Jenis Wadah <span class="req-star">*</span></label>
@@ -1509,7 +1483,7 @@
                     </div>
                     <div>
                       <label for="mJmlColi" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Karung / Wadah <span class="req-star">*</span></label>
-                      <input type="number" inputmode="numeric" id="mJmlColi" oninput="hitungPotonganColi(true); resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: 10" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl num font-bold bg-white">
+                      <input type="number" inputmode="numeric" id="mJmlColi" oninput="hitungPotonganColi(true); resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Contoh: 10" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl num font-bold bg-white">
                     </div>
                   </div>
 
@@ -1567,7 +1541,7 @@
               </div>
 
               <!-- LANGKAH 4: FOTO NOTA & RINGKASAN -->
-              <div id="mStep4" class="space-y-3.5">
+              <div id="mStep4" class="hidden space-y-3.5 pt-3 border-t border-slate-100">
                 <div id="mWizSummary" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200 border-l-4 border-l-[#1E3A8A] text-xs text-slate-800 space-y-1.5 num"></div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1.5">Foto Nota Timbangan <span class="req-star">*</span></label>
@@ -1698,8 +1672,12 @@
               <div id="sMuatanInfo" class="hidden mt-2 border rounded-xl p-3 text-xs text-slate-900 space-y-1.5"></div>
             </div>
 
+            <div id="sGuidedHint" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-[#1E3A8A]">
+              Pilih kiriman yang dibongkar di atas untuk menampilkan pembagian grade & pembeli.
+            </div>
+
             <!-- LANGKAH 2: PEMBAGIAN PEMBELI & GRADE -->
-            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <div id="sStep2Wrap" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="text-xs font-extrabold text-slate-800">2. Pembagian Pembeli & Grade <span class="req-star">*</span></span>
                 <div class="flex items-center gap-1.5">
@@ -1718,7 +1696,7 @@
             </div>
 
             <!-- LANGKAH 3: FOTO NOTA SORTIR -->
-            <div class="pt-2 border-t border-slate-100">
+            <div id="sStep3Wrap" class="hidden pt-2 border-t border-slate-100">
               <label class="block text-xs font-extrabold text-slate-800 mb-1.5">3. Foto Nota Sortir <span class="req-star">*</span></label>
               <label for="sFotoFileInput" class="cam-label">
                 <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8zm9 8a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>
@@ -1729,7 +1707,7 @@
               <p class="help-txt">1 foto nota sortir berlaku sekaligus untuk seluruh baris pembeli dan grade di atas.</p>
             </div>
 
-            <button type="button" onclick="submitSortirBatch()" id="btnSubmitSortir" class="w-full min-h-[50px] bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-extrabold text-sm shadow-sm">Simpan Hasil Sortir</button>
+            <button type="button" onclick="submitSortirBatch()" id="btnSubmitSortir" class="hidden w-full min-h-[50px] bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-extrabold text-sm shadow-sm">Simpan Hasil Sortir</button>
           </div>
 
           <!-- SUB 3B: ANTREAN HARGA JUAL SUSULAN -->
@@ -1791,37 +1769,34 @@
             </div>
             <div id="kTanggalWarn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11.5px] font-semibold text-amber-950"></div>
 
-            <!-- 1. PILIH ARAH UANG (3 TAB WARNA KONTRAS RAMAH HP) -->
-            <div class="space-y-2">
-              <div class="text-xs font-extrabold text-slate-800">1. Arah Uang & Keperluan <span class="req-star">*</span></div>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" id="kDirBtnMasuk" onclick="setKeuDirection('MASUK')" class="min-h-[56px] px-2 py-2 rounded-xl border-2 text-center transition">
-                  <div class="font-extrabold text-xs">+ Uang Masuk</div>
-                  <div class="text-[10.5px] opacity-80">Dari Pembeli</div>
-                </button>
-                <button type="button" id="kDirBtnKeluar" onclick="setKeuDirection('KELUAR')" class="min-h-[56px] px-2 py-2 rounded-xl border-2 text-center transition">
-                  <div class="font-extrabold text-xs">- Uang Keluar</div>
-                  <div class="text-[10.5px] opacity-80">Ke Pemasok</div>
-                </button>
-                <button type="button" id="kDirBtnOps" onclick="setKeuDirection('OPS')" class="min-h-[56px] px-2 py-2 rounded-xl border-2 text-center transition">
-                  <div class="font-extrabold text-xs">Biaya Usaha</div>
-                  <div class="text-[10.5px] opacity-80">Solar, Tol, dll</div>
-                </button>
+            <!-- 1. PILIH ARAH UANG & KEPERLUAN (DROPDOWN TERPANDU) -->
+            <div class="space-y-3">
+              <div>
+                <label for="kDirSelect" class="block text-xs font-extrabold text-slate-800 mb-1">Arah Uang <span class="req-star">*</span></label>
+                <select id="kDirSelect" onchange="setKeuDirection(this.value)" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                  <option value="">-- Pilih Arah Uang --</option>
+                  <option value="MASUK">Uang Masuk (Dari Pembeli)</option>
+                  <option value="KELUAR">Uang Keluar (Ke Pemasok / Ongkir)</option>
+                  <option value="OPS">Biaya Usaha (Solar, Tol, dll)</option>
+                </select>
+                <p id="kDirLinkedNote" class="hidden mt-1.5 text-[11px] font-bold text-[#1E3A8A] bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5"></p>
               </div>
 
-              <!-- 1B. KEPERLUAN SPESIFIK (HANYA MENAMPILKAN OPSI SESUAI ARAH UANG) -->
-              <div id="kSubJenisBox" class="pt-1 space-y-1.5">
-                <div class="text-[11px] font-bold text-slate-600">Pilih Keperluan Transaksi <span class="req-star">*</span></div>
-                <div id="kSubJenisWrap" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+              <!-- 1B. KEPERLUAN SPESIFIK (MUNCUL SETELAH ARAH UANG DIPILIH) -->
+              <div id="kSubJenisBox" class="hidden space-y-1.5">
+                <label for="kSubJenisSelect" class="block text-xs font-extrabold text-slate-800">Keperluan Transaksi <span class="req-star">*</span></label>
+                <select id="kSubJenisSelect" onchange="setKeuSubJenis(this.value)" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                  <option value="">-- Pilih Keperluan --</option>
+                </select>
               </div>
-              <input type="hidden" id="kJenis" value="MASUK_CUSTOMER">
-              <div id="kJenisHint" class="text-[11.5px] px-3 py-2 rounded-xl border"></div>
+              <input type="hidden" id="kJenis" value="">
+              <div id="kJenisHint" class="hidden text-[11.5px] px-3 py-2 rounded-xl border"></div>
             </div>
 
-            <!-- 2. MITRA & TAUTAN KIRIMAN -->
-            <div id="kMitraWrap" class="space-y-3 pt-2 border-t border-slate-100">
+            <!-- 2. MITRA & TAUTAN KIRIMAN (MUNCUL SETELAH KEPERLUAN DIPILIH) -->
+            <div id="kMitraWrap" class="hidden space-y-3 pt-2 border-t border-slate-100">
               <div>
-                <label for="kPihak" id="kPihakLabel" class="block text-xs font-extrabold text-slate-800 mb-1">2. Nama Pembeli <span class="req-star">*</span></label>
+                <label for="kPihak" id="kPihakLabel" class="block text-xs font-extrabold text-slate-800 mb-1">Nama Pembeli <span class="req-star">*</span></label>
                 <input type="text" id="kPihak" list="dbMitraOptions" oninput="onKeuPihakInput()" placeholder="Contoh: Toko Jaya Pasar Besar" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
                 <p class="help-txt">Pilih dari daftar agar buku saldo tidak ganda. Jika mitra baru, gunakan format <b>Nama + Wilayah</b> (cth: <i>Toko Jaya Malang</i>).</p>
               </div>
@@ -1834,32 +1809,30 @@
               <div id="kTiketInfoBox" class="hidden rounded-xl border border-blue-200 bg-blue-50/50 px-3 py-2.5 text-xs"></div>
             </div>
 
-            <!-- 3. NOMINAL, METODE, & BUKTI -->
-            <div class="space-y-3.5 pt-2 border-t border-slate-100">
+            <!-- 3. NOMINAL (MUNCUL SETELAH MITRA TERISI / LANGSUNG UNTUK BIAYA USAHA) -->
+            <div id="kNominalWrap" class="hidden space-y-3 pt-2 border-t border-slate-100">
               <div>
-                <label for="kNominal" class="block text-xs font-extrabold text-slate-800 mb-1">3. Nominal Uang (Rp) <span class="req-star">*</span></label>
-                <input type="text" inputmode="numeric" id="kNominal" oninput="formatInputRibuan(this); updateSaldoPreview(); resetReqId('keuangan')" placeholder="Contoh: 1.500.000" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl text-lg font-extrabold num bg-white">
+                <label for="kNominal" class="block text-xs font-extrabold text-slate-800 mb-1">Nominal Uang (Rp) <span class="req-star">*</span></label>
+                <input type="text" inputmode="numeric" id="kNominal" oninput="formatInputRibuan(this); updateSaldoPreview(); syncKeuGuidedUI_(); resetReqId('keuangan')" placeholder="Contoh: 1.500.000" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl text-lg font-extrabold num bg-white">
                 <p class="help-txt">Ketik angka saja tanpa titik atau Rp; pemisah ribuan otomatis rapi.</p>
               </div>
-
-              <!-- PRATINJAU DAMPAK SALDO REAL-TIME -->
               <div id="kSaldoPreview" class="hidden rounded-xl p-3 border text-xs space-y-1"></div>
+            </div>
 
-              <div>
-                <div class="text-xs font-extrabold text-slate-800 mb-1.5">Metode Pembayaran <span class="req-star">*</span></div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <button type="button" id="kMetTransfer" onclick="setKeuMetode('TRANSFER_REK_OWNER')" class="min-h-[54px] p-3 rounded-xl border-2 text-left transition">
-                    <div id="kMetTransferTitle" class="font-bold text-xs">Transfer ke Rekening Perusahaan</div>
-                    <div id="kMetTransferSub" class="text-[11px] opacity-80 mt-0.5">Langsung tercatat masuk rekening</div>
-                  </button>
-                  <button type="button" id="kMetTunai" onclick="setKeuMetode('TUNAI_LAPANGAN')" class="min-h-[54px] p-3 rounded-xl border-2 text-left transition">
-                    <div id="kMetTunaiTitle" class="font-bold text-xs">Tunai (Dipegang Petugas)</div>
-                    <div id="kMetTunaiSub" class="text-[11px] opacity-80 mt-0.5">Masuk pantauan Tunai Belum Disetor</div>
-                  </button>
-                </div>
-                <input type="hidden" id="kMetode" value="TRANSFER_REK_OWNER">
-              </div>
+            <!-- 4. METODE PEMBAYARAN (DROPDOWN, MUNCUL SETELAH NOMINAL > 0) -->
+            <div id="kMetodeWrap" class="hidden space-y-1.5 pt-2 border-t border-slate-100">
+              <label for="kMetodeSelect" class="block text-xs font-extrabold text-slate-800">Metode Pembayaran <span class="req-star">*</span></label>
+              <select id="kMetodeSelect" onchange="setKeuMetode(this.value)" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                <option value="">-- Pilih Metode Pembayaran --</option>
+                <option id="kMetOptTransfer" value="TRANSFER_REK_OWNER">Transfer ke Rekening Perusahaan</option>
+                <option id="kMetOptTunai" value="TUNAI_LAPANGAN">Tunai (Dipegang Petugas)</option>
+              </select>
+              <input type="hidden" id="kMetode" value="">
+              <p id="kMetodeHelp" class="help-txt"></p>
+            </div>
 
+            <!-- 5. PEMEGANG TUNAI, CATATAN, BUKTI & SIMPAN (MUNCUL SETELAH METODE DIPILIH) -->
+            <div id="kFinalWrap" class="hidden space-y-3.5 pt-2 border-t border-slate-100">
               <div id="kPemegangWrap" class="hidden bg-red-50 border border-red-300 p-3.5 rounded-xl">
                 <label for="kPemegang" id="kPemegangLbl" class="block text-xs font-extrabold text-red-900 mb-1">Nama Pemegang Uang Tunai <span class="req-star">*</span></label>
                 <input type="text" id="kPemegang" oninput="resetReqId('keuangan')" placeholder="Contoh: Sopir Budi / Admin Rani" class="w-full border border-red-300 px-3.5 py-2 rounded-xl bg-white">
@@ -2884,6 +2857,45 @@
       if (num > 0 && plus) return `+Rp ${abs}`;
       return `Rp ${abs}`;
     }
+    function getKomoditasEmoji_(nama) {
+      const s = String(nama || '').toLowerCase();
+      if (!s) return '';
+      if (/paprika/.test(s) || (/(cabe|cabai)/.test(s) && /hijau|ijo/.test(s))) return '🫑';
+      if (/cabe|cabai|rawit|lombok/.test(s)) return '🌶️';
+      if (/alpukat|avocado/.test(s)) return '🥑';
+      if (/tomat/.test(s)) return '🍅';
+      if (/lemon/.test(s)) return '🍋';
+      if (/jeruk|siem|mandarin|nipis|limau/.test(s)) return '🍊';
+      if (/kunir|kunyit|jahe|lengkuas|kencur|temulawak/.test(s)) return '🫚';
+      if (/bawang putih/.test(s)) return '🧄';
+      if (/bawang|brambang/.test(s)) return '🧅';
+      if (/kentang|ubi/.test(s)) return '🥔';
+      if (/wortel/.test(s)) return '🥕';
+      if (/jagung/.test(s)) return '🌽';
+      if (/terong|terung/.test(s)) return '🍆';
+      if (/timun|mentimun/.test(s)) return '🥒';
+      if (/brokoli/.test(s)) return '🥦';
+      if (/kubis|kol|sawi|bayam|kangkung|selada|sayur|seledri|daun/.test(s)) return '🥬';
+      if (/jamur/.test(s)) return '🍄';
+      if (/kacang|buncis|kapri|edamame/.test(s)) return '🫛';
+      if (/mangga/.test(s)) return '🥭';
+      if (/pisang/.test(s)) return '🍌';
+      if (/apel/.test(s)) return '🍎';
+      if (/anggur/.test(s)) return '🍇';
+      if (/semangka/.test(s)) return '🍉';
+      if (/melon/.test(s)) return '🍈';
+      if (/nanas/.test(s)) return '🍍';
+      if (/kelapa/.test(s)) return '🥥';
+      if (/stroberi|strawberry/.test(s)) return '🍓';
+      if (/kiwi/.test(s)) return '🥝';
+      return '📦';
+    }
+    function formatKomoditasVisual_(nama) {
+      const raw = String(nama || '').trim();
+      if (!raw) return '-';
+      const emo = getKomoditasEmoji_(raw);
+      return emo ? `${emo} ${raw}` : raw;
+    }
     function labelJenisKeu(kode) {
       const m = {
         'MASUK_CUSTOMER': 'Pembayaran dari Pembeli',
@@ -3290,14 +3302,9 @@
     }
 
     function syncMuatStep1Cards_() {
-      const j = document.getElementById('mJalur')?.value || 'AMBIL_LANGSUNG';
-      document.getElementById('mJalurCardLangsung')?.classList.toggle('active', j === 'AMBIL_LANGSUNG');
-      document.getElementById('mJalurCardEstafet')?.classList.toggle('active', j === 'ESTAFET');
-      document.getElementById('mJalurCardEkspedisi')?.classList.toggle('active', j === 'EKSPEDISI');
-      document.getElementById('mEkspedisiWrap')?.classList.toggle('hidden', j !== 'EKSPEDISI');
-      const curKom = document.getElementById('mKomoditas')?.value || '';
-      const wizSel = document.getElementById('mKomoditasWiz');
-      if (wizSel && curKom) wizSel.value = curKom;
+      const j = document.getElementById('mJalur')?.value || '';
+      const alur = document.getElementById('mAlur')?.value || '';
+      document.getElementById('mEkspedisiWrap')?.classList.toggle('hidden', !alur || alur === 'PEMASOK_GUDANG' || j !== 'EKSPEDISI');
       updateStokJenisHint_();
     }
 
@@ -3314,7 +3321,7 @@
         <button type="button" onclick="pilihEstafetCard_('${escHtml(m.id)}')" class="ticket-option border-l-amber-500 ${m.id === curId ? 'selected' : ''} min-h-[76px]">
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900">${escHtml(m.komoditas)} · <span class="text-[#1E40AF] num">${m.coli} ${escHtml(m.kemasan)}</span></div>
+              <div class="font-extrabold text-sm text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))} · <span class="text-[#1E40AF] num">${m.coli} ${escHtml(m.kemasan)}</span></div>
               <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} → <b>${escHtml(m.tujuan)}</b></div>
               <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(m.tgl)} · ${escHtml(m.id)} · Bersih ${m.beratAwal} kg</div>
             </div>
@@ -3444,8 +3451,8 @@
         const raw = localStorage.getItem('almubarok_muat_draft');
         if (!raw) return;
         const d = JSON.parse(raw);
-        if (d.alur) setMuatAlur_(d.alur);
-        if (d.jalur) document.getElementById('mJalur').value = d.jalur;
+        setMuatAlur_(d.alur || '');
+        if (d.jalur !== undefined) document.getElementById('mJalur').value = d.jalur;
         if (d.infoEkspedisi && document.getElementById('mInfoEkspedisi')) document.getElementById('mInfoEkspedisi').value = d.infoEkspedisi;
         if (d.komoditas) document.getElementById('mKomoditas').value = d.komoditas;
         syncMuatStep1Cards_();
@@ -3456,10 +3463,57 @@
         if (d.coli) document.getElementById('mJmlColi').value = d.coli;
         if (d.potongan !== undefined && d.potongan !== '') document.getElementById('mPotongan').value = d.potongan;
         updatePreviewNetto();
+        syncMuatGuidedUI_();
       } catch (e) {}
     }
 
-    let muatAlur = 'PEMASOK_CUSTOMER';
+    let muatAlur = '';
+
+    function syncMuatGuidedUI_() {
+      const alur = document.getElementById('mAlur')?.value || '';
+      const isPG = alur === 'PEMASOK_GUDANG';
+      const isGC = alur === 'GUDANG_CUSTOMER';
+      const hasAlur = !!alur;
+      const jalur = document.getElementById('mJalur')?.value || '';
+      const hasJalur = isPG || !!jalur;
+      const kom = document.getElementById('mKomoditas')?.value || '';
+      const hasKom = !!kom;
+
+      document.getElementById('mJalurWrap')?.classList.toggle('hidden', !hasAlur || isPG);
+      document.getElementById('mEkspedisiWrap')?.classList.toggle('hidden', !hasAlur || isPG || jalur !== 'EKSPEDISI');
+      document.getElementById('mKomoditasWrap')?.classList.toggle('hidden', !hasAlur || !hasJalur);
+
+      const s1Hint = document.getElementById('mStep1GuidedHint');
+      if (s1Hint) {
+        if (!hasAlur) {
+          s1Hint.classList.remove('hidden');
+          s1Hint.innerText = 'Pilih Alur Barang terlebih dahulu untuk menampilkan pertanyaan berikutnya.';
+        } else if (!isPG && !jalur) {
+          s1Hint.classList.remove('hidden');
+          s1Hint.innerText = 'Lanjut: pilih Jenis Pengiriman di atas.';
+        } else if (!hasKom) {
+          s1Hint.classList.remove('hidden');
+          s1Hint.innerText = 'Lanjut: pilih Komoditas Utama di atas.';
+        } else {
+          s1Hint.classList.add('hidden');
+        }
+      }
+
+      if (isMuatWizardMode) return;
+
+      const readyStep2 = hasAlur && hasJalur && hasKom;
+      document.getElementById('mStep2')?.classList.toggle('hidden', !readyStep2);
+
+      const asalVal = (document.getElementById('mAsal')?.value || '').trim();
+      const tujuanVal = (document.getElementById('mTujuan')?.value || '').trim();
+      const hasSplitCust = [...document.querySelectorAll('#mCustSplitRows .mcs-cust')].some(el => el.value.trim());
+      const readyStep3 = readyStep2 && (isGC || !!asalVal) && (isPG || !!tujuanVal || hasSplitCust);
+      document.getElementById('mStep3')?.classList.toggle('hidden', !readyStep3);
+
+      const br = Number(document.getElementById('mBerat')?.value || 0);
+      const cl = Number(document.getElementById('mJmlColi')?.value || 0);
+      document.getElementById('mStep4')?.classList.toggle('hidden', !(readyStep3 && br > 0 && cl > 0));
+    }
 
     function updateStokJenisHint_() {
       const box = document.getElementById('mStokJenisInfo');
@@ -3493,8 +3547,8 @@
       const extras = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')].map((r, i) => ({
         idx: i + 1, nama: r.querySelector('.mx-kom')?.value || ('Jenis ' + (i + 2))
       }));
-      const itemOpts = `<option value="0">${escHtml(komUtama)}</option>` +
-        extras.map(e => `<option value="${e.idx}">${escHtml(e.nama)}</option>`).join('');
+      const itemOpts = `<option value="0">${escHtml(formatKomoditasVisual_(komUtama))}</option>` +
+        extras.map(e => `<option value="${e.idx}">${escHtml(formatKomoditasVisual_(e.nama))}</option>`).join('');
       const hrgDef = document.getElementById('mHargaJualAwal')?.value || '';
 
       const row = document.createElement('div');
@@ -3530,22 +3584,15 @@
     }
 
     function setMuatAlur_(alur) {
-      muatAlur = alur || 'PEMASOK_CUSTOMER';
+      muatAlur = String(alur || '').trim();
       const inp = document.getElementById('mAlur');
       if (inp) inp.value = muatAlur;
+      const selAlur = document.getElementById('mAlurSelect');
+      if (selAlur && selAlur.value !== muatAlur) selAlur.value = muatAlur;
+
       const isPG = muatAlur === 'PEMASOK_GUDANG';
       const isGC = muatAlur === 'GUDANG_CUSTOMER';
       const isSupir = currentUser && currentUser.role === 'SUPIR';
-
-      document.getElementById('mAlurBtn_PC')?.classList.toggle('active', muatAlur === 'PEMASOK_CUSTOMER');
-      document.getElementById('mAlurBtn_PG')?.classList.toggle('active', isPG);
-      document.getElementById('mAlurBtn_GC')?.classList.toggle('active', isGC);
-
-      document.getElementById('mJalurWrap')?.classList.toggle('hidden', isPG);
-      document.getElementById('mWizJalurBlock')?.classList.toggle('hidden', isPG);
-      document.getElementById('mKomoditasWrap')?.classList.remove('hidden');
-      document.getElementById('mWizKomBlock')?.classList.remove('hidden');
-      document.getElementById('mEkspedisiWrap')?.classList.toggle('hidden', isPG || document.getElementById('mJalur')?.value !== 'EKSPEDISI');
 
       document.getElementById('mAsalWrap')?.classList.toggle('hidden', isGC);
       document.getElementById('mTujuanWrap')?.classList.toggle('hidden', isPG);
@@ -3567,15 +3614,16 @@
       if (tHelp) {
         tHelp.innerText = isSupir
           ? 'Isi tujuan kirim (nama pembeli, pasar, atau kota tujuan).'
-          : 'Catatan rute awal. Jika centang Langsung Totalan, pilih atau daftarkan nama Customer di sini.';
+          : 'Isi kota/rute atau nama Customer untuk lanjut ke Timbangan.';
       }
+
       const banner = document.getElementById('mAlurInfoBanner');
       if (banner) {
         if (isPG) {
           banner.classList.remove('hidden');
           banner.innerHTML = isSupir
-            ? '<b>Pemasok → Gudang:</b> Barang masuk menambah Stok Gudang per Jenis. Penetapan harga akan dilakukan oleh Admin/Owner.'
-            : '<b>Pemasok → Gudang:</b> Menambah Stok Gudang per Jenis (tanpa Grade). Centang <b>Langsung Totalan</b> jika harga sudah deal, atau biarkan kosong untuk diakui bertahap per Grade.';
+            ? '<b>Pemasok → Gudang:</b> Barang masuk menambah Stok Gudang per Jenis. Penetapan harga dilakukan Admin/Owner.'
+            : '<b>Pemasok → Gudang:</b> Masuk stok gudang per Jenis (tanpa Grade). Centang <b>Langsung Totalan</b> jika harga sudah deal, atau kosongkan untuk menyusul.';
         } else if (isGC) {
           banner.classList.remove('hidden');
           banner.innerHTML = '<b>Gudang → Customer:</b> Pilih Jenis Komoditas & timbang keluar. Stok Gudang otomatis berkurang per Jenis.';
@@ -3588,6 +3636,7 @@
       if (btn) {
         btn.innerText = isPG ? 'Simpan Masuk Gudang' : (isGC ? 'Simpan Kirim dari Gudang & Buat Surat Jalan' : 'Simpan & Buat No. Kiriman');
       }
+      syncMuatGuidedUI_();
       resetReqId('muatan');
     }
 
@@ -3603,17 +3652,13 @@
       document.getElementById('mWizardNav')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('btnBackSupirMuat')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('btnBackSupirEstafet')?.classList.toggle('hidden', !isMuatWizardMode);
-      document.getElementById('mWizStep1Cards')?.classList.toggle('hidden', !isMuatWizardMode);
-      document.getElementById('mStep1Selects')?.classList.toggle('hidden', isMuatWizardMode);
       document.getElementById('mWizSummary')?.classList.toggle('hidden', !isMuatWizardMode || muatWizStep !== 4);
 
       setMuatAlur_(muatAlur);
       if (!isMuatWizardMode) {
-        steps.forEach(n => document.getElementById('mStep' + n)?.classList.remove('hidden'));
+        syncMuatGuidedUI_();
         return;
       }
-      renderMuatKomoditasPills_();
-      syncMuatStep1Cards_();
       steps.forEach(n => document.getElementById('mStep' + n)?.classList.toggle('hidden', n !== muatWizStep));
       document.getElementById('mWizStepTitle').innerText = labels[muatWizStep - 1];
       document.getElementById('mWizStepPct').innerText = `${muatWizStep} / 4`;
@@ -3629,12 +3674,12 @@
           const k = r.querySelector('.mx-kom')?.value || '-';
           const eb = Number(r.querySelector('.mx-berat')?.value || 0);
           const ep = Number(r.querySelector('.mx-pot')?.value || 0);
-          return `<div><b>${escHtml(k)}</b> · Kotor ${eb} kg (-${ep} kg) · <b>Bersih ${(eb - ep).toFixed(1)} kg</b></div>`;
+          return `<div><b>${escHtml(formatKomoditasVisual_(k))}</b> · Kotor ${eb} kg (-${ep} kg) · <b>Bersih ${(eb - ep).toFixed(1)} kg</b></div>`;
         }).join('');
         document.getElementById('mWizSummary').innerHTML = `
           <div class="font-extrabold text-[#1E3A8A]">Ringkasan (${alurLbl})</div>
           <div>${muatAlur === 'GUDANG_CUSTOMER' ? 'GUDANG SENDIRI' : escHtml(document.getElementById('mAsal').value.trim())} → <b>${muatAlur === 'PEMASOK_GUDANG' ? 'GUDANG SENDIRI' : escHtml(document.getElementById('mTujuan').value.trim())}</b></div>
-          <div><b>${escHtml(document.getElementById('mKomoditas').value)}</b> · Kotor ${b} kg (-${p} kg) · <b>Bersih ${(b - p).toFixed(1)} kg</b></div>
+          <div><b>${escHtml(formatKomoditasVisual_(document.getElementById('mKomoditas').value))}</b> · Kotor ${b} kg (-${p} kg) · <b>Bersih ${(b - p).toFixed(1)} kg</b></div>
           ${extraLines}
         `;
       }
@@ -3643,9 +3688,15 @@
     function stepMuatWizard(delta) {
       if (delta > 0) {
         if (muatWizStep === 1) {
-          if (muatAlur !== 'PEMASOK_GUDANG' && document.getElementById('mJalur').value === 'EKSPEDISI' && !document.getElementById('mInfoEkspedisi')?.value.trim()) {
-            return showToast('warn', 'Isi Info Ekspedisi terlebih dahulu.');
+          if (!muatAlur) return showToast('warn', 'Pilih Alur Barang terlebih dahulu.');
+          if (muatAlur !== 'PEMASOK_GUDANG') {
+            const jVal = document.getElementById('mJalur').value;
+            if (!jVal) return showToast('warn', 'Pilih Jenis Pengiriman terlebih dahulu.');
+            if (jVal === 'EKSPEDISI' && !document.getElementById('mInfoEkspedisi')?.value.trim()) {
+              return showToast('warn', 'Isi Info Ekspedisi terlebih dahulu.');
+            }
           }
+          if (!document.getElementById('mKomoditas').value) return showToast('warn', 'Pilih Komoditas Utama terlebih dahulu.');
         } else if (muatWizStep === 2) {
           if (muatAlur !== 'GUDANG_CUSTOMER' && !document.getElementById('mAsal').value.trim()) {
             return showToast('warn', 'Nama pemasok wajib diisi.');
@@ -3745,7 +3796,7 @@
         <button type="button" onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center justify-between gap-2.5">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-extrabold text-xs text-slate-900">${escHtml(m.komoditas)}</span>
+              <span class="font-extrabold text-xs text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
               ${badgeStatusMuatan(m.status, m.flag)}
             </div>
             <div class="text-xs text-slate-700 truncate mt-0.5">${escHtml(m.asal)} → <b>${escHtml(m.tujuan)}</b></div>
@@ -3999,15 +4050,23 @@
         '<option value="GUDANG SENDIRI"></option>' +
         (appData.mitraList || []).map(mt => `<option value="${escHtml(mt.nama)}"></option>`).join('');
 
-      // Populate dropdown komoditas
+      // Populate dropdown komoditas (emoji hanya visual label, value tetap teks polos untuk database)
       if (appData.komoditasList && appData.komoditasList.length) {
-        const komHtml = appData.komoditasList.map(k => `<option value="${escHtml(k.nama)}">${escHtml(k.nama)}</option>`).join('');
-        ['mKomoditas', 'saKomoditas'].forEach(id => {
-          const el = document.getElementById(id);
-          const prev = el.value;
-          el.innerHTML = komHtml;
-          if (prev) el.value = prev;
-        });
+        const mKomOpts = '<option value="">-- Pilih Komoditas Utama --</option>' +
+          appData.komoditasList.map(k => `<option value="${escHtml(k.nama)}">${escHtml(formatKomoditasVisual_(k.nama))}</option>`).join('');
+        const saKomOpts = appData.komoditasList.map(k => `<option value="${escHtml(k.nama)}">${escHtml(formatKomoditasVisual_(k.nama))}</option>`).join('');
+        const mEl = document.getElementById('mKomoditas');
+        if (mEl) {
+          const prevM = mEl.value;
+          mEl.innerHTML = mKomOpts;
+          mEl.value = (prevM && appData.komoditasList.some(k => k.nama === prevM)) ? prevM : '';
+        }
+        const saEl = document.getElementById('saKomoditas');
+        if (saEl) {
+          const prevS = saEl.value;
+          saEl.innerHTML = saKomOpts;
+          if (prevS) saEl.value = prevS;
+        }
       }
       const todayWib = getWibIsoDate(0);
       ['saTgl', 'mTanggal', 'sTanggal', 'kTanggal'].forEach(id => {
@@ -4046,6 +4105,7 @@
       if (sEl.value && !cachedMuatanMap[sEl.value]) sEl.value = '';
       renderTicketTrigger_('SORTIR');
       updateInfoMuatanSortir();
+      syncSortirGuidedUI_();
 
       renderKeuTiketDropdown_();
 
@@ -4114,19 +4174,19 @@
         });
       }
       (appData.estafetList || []).slice(0, 3).forEach(m => {
-        tasks.push({ badge: 'b-estafet', tag: 'Pindah Mobil', title: `${m.komoditas} · ${m.asal} → ${m.tujuan}`, sub: `Kirim ${m.tgl} · ${m.id}`, action: `openShortcut('ESTAFET','${escHtml(m.id)}')`, btn: 'Terima' });
+        tasks.push({ badge: 'b-estafet', tag: 'Pindah Mobil', title: `${formatKomoditasVisual_(m.komoditas)} · ${m.asal} → ${m.tujuan}`, sub: `Kirim ${m.tgl} · ${m.id}`, action: `openShortcut('ESTAFET','${escHtml(m.id)}')`, btn: 'Terima' });
       });
       belumSortirList.slice(0, 3).forEach(m => {
-        tasks.push({ badge: 'b-info', tag: 'Belum Sortir', title: `${m.komoditas} · ${m.beratAwal} kg (${m.tujuan})`, sub: `Kirim ${m.tgl} · dari ${m.asal}`, action: `openShortcut('SORTIR','${escHtml(m.id)}')`, btn: 'Sortir' });
+        tasks.push({ badge: 'b-info', tag: 'Belum Sortir', title: `${formatKomoditasVisual_(m.komoditas)} · ${m.beratAwal} kg (${m.tujuan})`, sub: `Kirim ${m.tgl} · dari ${m.asal}`, action: `openShortcut('SORTIR','${escHtml(m.id)}')`, btn: 'Sortir' });
       });
       (appData.pendingHargaList || []).slice(0, 3).forEach(p => {
         tasks.push({ badge: 'b-warn', tag: 'Harga Jual', title: `${p.customer} · ${p.grade} ${p.berat} kg`, sub: `Kirim ${p.tglKirim || '-'} · Sortir ${p.tgl}`, action: `openShortcut('PENDING_JUAL','${escHtml(p.idSortir)}')`, btn: 'Isi Harga' });
       });
       (appData.pendingBeliList || []).slice(0, 3).forEach(b => {
-        tasks.push({ badge: 'b-ok', tag: 'Harga Beli', title: `${b.supplier} · ${b.komoditas} ${b.grade} ${b.berat} kg`, sub: `Pembeli: ${b.customer} · ${b.idMuatan}`, action: `openShortcut('PENDING_BELI','${escHtml(b.idSortir)}')`, btn: 'Isi Beli' });
+        tasks.push({ badge: 'b-ok', tag: 'Harga Beli', title: `${b.supplier} · ${formatKomoditasVisual_(b.komoditas)} ${b.grade} ${b.berat} kg`, sub: `Pembeli: ${b.customer} · ${b.idMuatan}`, action: `openShortcut('PENDING_BELI','${escHtml(b.idSortir)}')`, btn: 'Isi Beli' });
       });
       (appData.pendingMasukGudangList || []).slice(0, 3).forEach(g => {
-        tasks.push({ badge: 'b-ok', tag: 'Masuk Gudang', title: `${g.pemasok} · ${g.komoditas} ${g.netto} kg`, sub: `Belum diakui Grade & Harga Beli · ${g.idMuatan}`, action: `openShortcut('SORTIR','${escHtml(g.idMuatan)}')`, btn: 'Akui' });
+        tasks.push({ badge: 'b-ok', tag: 'Masuk Gudang', title: `${g.pemasok} · ${formatKomoditasVisual_(g.komoditas)} ${g.netto} kg`, sub: `Belum diakui Grade & Harga Beli · ${g.idMuatan}`, action: `openShortcut('SORTIR','${escHtml(g.idMuatan)}')`, btn: 'Akui' });
       });
 
       const totalTasks = nEstafet + nBelumSortir + nPendingJual + nPendingBeli + (isOwner ? (appData.redFlags || []).length : 0);
@@ -4145,7 +4205,7 @@
       // Stok Gudang Murni Per Jenis (Tanpa Grade & Tanpa Lot)
       const stokHtml = (appData.stokList && appData.stokList.length) ? appData.stokList.map(st => `
         <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-          <span class="font-extrabold text-slate-900">${escHtml(st.komoditas)}</span>
+          <span class="font-extrabold text-slate-900">${escHtml(formatKomoditasVisual_(st.komoditas))}</span>
           <span class="font-extrabold text-[#1E40AF] num">${st.stokKg} Kg</span>
         </div>
       `).join('') : '<div class="text-slate-500 text-center py-3">Stok gudang kosong.</div>';
@@ -4158,7 +4218,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-extrabold text-xs text-slate-900">${escHtml(m.id)}</span>
-              <span class="text-xs font-semibold text-[#1E40AF]">${escHtml(m.komoditas)}</span>
+              <span class="text-xs font-semibold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
               ${badgeStatusMuatan(m.status, m.flag)}
             </div>
             <div class="text-xs text-slate-700 truncate mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m, true)}</div>
@@ -4231,7 +4291,7 @@
             <div class="text-xs text-slate-500 num">${escHtml(m.tgl)}</div>
           </td>
           <td>
-            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[#1E40AF]">${escHtml(m.komoditas)}</span>${badgeAlurMuatan_(m)}</div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>${badgeAlurMuatan_(m)}</div>
             <div class="text-xs text-slate-700">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m)}</div>
             ${m.infoEkspedisi ? `<div class="text-[10.5px] text-slate-500">Ekspedisi: <b>${escHtml(m.infoEkspedisi)}</b></div>` : ''}
           </td>
@@ -4249,7 +4309,7 @@
         <div onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="card p-3.5 cursor-pointer active:bg-slate-50 ${String(m.flag).includes('RED') ? 'border-red-300 bg-red-50/50' : ''}">
           <div class="flex justify-between items-start gap-2">
             <div>
-              <div class="font-extrabold text-sm text-slate-900">${escHtml(m.id)} · <span class="text-[#1E40AF]">${escHtml(m.komoditas)}</span></div>
+              <div class="font-extrabold text-sm text-slate-900">${escHtml(m.id)} · <span class="text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span></div>
               <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m, true)}</div>
               ${m.infoEkspedisi ? `<div class="text-[10.5px] text-[#1E3A8A] font-semibold mt-0.5">Ekspedisi: ${escHtml(m.infoEkspedisi)}</div>` : ''}
             </div>
@@ -4275,7 +4335,7 @@
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
               <div class="font-extrabold text-sm text-slate-900">${escHtml(p.customer)}</div>
-              <div class="text-xs font-semibold text-[#1E40AF]">${escHtml(p.komoditas || '-')} · ${escHtml(p.grade)} · <b class="num text-slate-900">${p.berat} Kg</b></div>
+              <div class="text-xs font-semibold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(p.komoditas))} · ${escHtml(p.grade)} · <b class="num text-slate-900">${p.berat} Kg</b></div>
               <div class="text-[11px] text-slate-600 mt-0.5 num">Pemasok: <b>${escHtml(p.asal || '-')}</b> · Kirim: <b>${escHtml(p.tglKirim || '-')}</b> · Sortir: ${escHtml(p.tgl)}</div>
             </div>
             <button type="button" onclick="bukaDetailMuatan('${escHtml(p.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A] shrink-0">${escHtml(p.idMuatan)}</button>
@@ -4318,7 +4378,7 @@
         <div class="card p-3.5 space-y-3 ${isRed ? 'border-red-300 bg-red-50/35' : ''}">
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900 truncate">${escHtml(m.komoditas)} · <span class="text-[#1E40AF] text-xs num">${escHtml(m.id)}</span></div>
+              <div class="font-extrabold text-sm text-slate-900 truncate">${escHtml(formatKomoditasVisual_(m.komoditas))} · <span class="text-[#1E40AF] text-xs num">${escHtml(m.id)}</span></div>
               <div class="text-xs text-slate-600 truncate">${escHtml(m.asal)} → <b>${escHtml(m.tujuan)}</b></div>
             </div>
             ${badgeStatusMuatan(m.status, m.flag)}
@@ -4348,7 +4408,7 @@
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
               <div class="font-extrabold text-sm text-slate-900">${escHtml(b.supplier)} ${b.tipeAlur === 'PEMASOK_GUDANG' ? '<span class="badge b-ok ml-1">Masuk Gudang</span>' : '<span class="badge b-neutral ml-1">Langsung</span>'}</div>
-              <div class="text-xs font-semibold text-[#1E40AF]">${escHtml(b.komoditas)} · ${escHtml(b.grade)} · <b class="num text-slate-900">${b.berat} Kg</b></div>
+              <div class="text-xs font-semibold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(b.komoditas))} · ${escHtml(b.grade)} · <b class="num text-slate-900">${b.berat} Kg</b></div>
               <div class="text-[11px] text-slate-600 mt-0.5 num">${b.tipeAlur === 'PEMASOK_GUDANG' ? 'Stok Gudang (Per Grade)' : `Pembeli: <b>${escHtml(b.customer)}</b>`} · Sortir: ${escHtml(b.tgl)}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -4373,7 +4433,7 @@
             <div class="card p-4 border-l-4 border-l-emerald-600 flex justify-between items-center gap-2.5">
               <div class="min-w-0">
                 <div class="font-extrabold text-sm text-slate-900">${escHtml(g.pemasok)}</div>
-                <div class="text-xs font-semibold text-emerald-800">${escHtml(g.komoditas)} · Acuan <b class="num text-slate-900">${g.netto} Kg</b></div>
+                <div class="text-xs font-semibold text-emerald-800">${escHtml(formatKomoditasVisual_(g.komoditas))} · Acuan <b class="num text-slate-900">${g.netto} Kg</b></div>
                 <div class="text-[11px] text-slate-500 num">${escHtml(g.idMuatan)} · ${escHtml(g.tgl)}${g.hargaBeliAcuan > 0 ? ' · Acuan ' + formatRp(g.hargaBeliAcuan) + '/kg' : ''}</div>
               </div>
               <button type="button" onclick="openShortcut('SORTIR','${escHtml(g.idMuatan)}')" class="min-h-[42px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">Akui Grade & Harga →</button>
@@ -4430,7 +4490,7 @@
       const list = (appData.komoditasList && appData.komoditasList.length)
         ? appData.komoditasList.map(k => k.nama)
         : ['Cabe Besar Merah', 'Cabe Besar Hijau', 'Cabe Rawit/Kecil', 'Jeruk', 'Alpukat', 'Tomat'];
-      return list.map(n => `<option value="${escHtml(n)}" ${n === selected ? 'selected' : ''}>${escHtml(n)}</option>`).join('');
+      return list.map(n => `<option value="${escHtml(n)}" ${n === selected ? 'selected' : ''}>${escHtml(formatKomoditasVisual_(n))}</option>`).join('');
     }
 
     function tambahBarisMuatExtra_() {
@@ -4632,7 +4692,7 @@
       tutupModalMutasi();
       jumpToForm('Keuangan', 'CATAT');
       const dir = saldo > 0 ? 'KELUAR' : 'MASUK';
-      setKeuDirection(dir);
+      setKeuDirection(dir, true);
       const inpTiket = document.getElementById('kIdMuatan');
       if (inpTiket) inpTiket.value = '';
       const inpPihak = document.getElementById('kPihak');
@@ -4822,14 +4882,14 @@
 
       document.getElementById('listKomoditasOwner').innerHTML = (appData.komoditasList || []).map(k => `
         <div class="border border-slate-200 p-2.5 rounded-xl flex justify-between items-center bg-slate-50">
-          <span><b class="text-slate-900">${escHtml(k.nama)}</b> · Batas susut <b class="text-red-700 num">${k.batasSusut}%</b></span>
+          <span><b class="text-slate-900">${escHtml(formatKomoditasVisual_(k.nama))}</b> · Batas susut <b class="text-red-700 num">${k.batasSusut}%</b></span>
           <button type="button" data-nama="${escHtml(k.nama)}" onclick="isiEditKomoditas(this.dataset.nama, ${k.batasSusut})" class="min-h-[40px] px-3.5 bg-white border border-slate-300 rounded-xl text-[#1E3A8A] font-bold">Ubah</button>
         </div>
       `).join('');
 
       document.getElementById('listStokOwner').innerHTML = (appData.stokList && appData.stokList.length) ? appData.stokList.map(st => `
         <div class="border border-slate-200 p-2.5 rounded-xl flex justify-between items-center bg-slate-50">
-          <span><b>${escHtml(st.komoditas)}</b> · ${escHtml(st.grade)}</span>
+          <span><b>${escHtml(formatKomoditasVisual_(st.komoditas))}</b> · ${escHtml(st.grade)}</span>
           <span class="font-extrabold text-[#1E40AF] num">${st.stokKg} Kg</span>
         </div>
       `).join('') : '<div class="text-slate-500 text-center py-3">Stok gudang kosong.</div>';
@@ -4998,7 +5058,7 @@
       const m = cachedMuatanMap[id];
       if (!m) { box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
-      box.innerHTML = `<b>${escHtml(m.komoditas)}</b> · Dari <b>${escHtml(m.asal)}</b> ke <b>${escHtml(m.tujuan)}</b> · Wadah: <b>${escHtml(m.kemasan)}</b>`;
+      box.innerHTML = `<b>${escHtml(formatKomoditasVisual_(m.komoditas))}</b> · Dari <b>${escHtml(m.asal)}</b> ke <b>${escHtml(m.tujuan)}</b> · Wadah: <b>${escHtml(m.kemasan)}</b>`;
     }
 
     function isSelectedSortirMasukGudang_() {
@@ -5117,7 +5177,7 @@
       box.innerHTML = `
         <div class="flex justify-between items-start gap-2">
           <div>
-            <div class="font-extrabold text-slate-900">${escHtml(m.komoditas)} · ${escHtml(m.asal)} → ${escHtml(m.tujuan)}</div>
+            <div class="font-extrabold text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))} · ${escHtml(m.asal)} → ${escHtml(m.tujuan)}</div>
             <div class="text-[11px] text-slate-600 num">Kirim <b>${escHtml(m.tgl)}</b> · ${m.coli} ${escHtml(m.kemasan)} · Kotor ${m.bruto} kg</div>
           </div>
           ${m.foto && String(m.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(m.foto)}" data-title="Nota Berangkat · ${escHtml(m.id)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info shrink-0 cursor-pointer">Foto Nota</button>` : ''}
@@ -5169,6 +5229,25 @@
       const rpEl = document.getElementById('sTotalRpPreview');
       if (rpEl) rpEl.innerText = formatRp(totalRp);
       updateInfoMuatanSortir();
+      syncSortirGuidedUI_();
+    }
+
+    function syncSortirGuidedUI_() {
+      const id = document.getElementById('sIdMuatan')?.value || '';
+      const hasTicket = !!cachedMuatanMap[id];
+      let totBerat = 0;
+      document.querySelectorAll('#sortirRowsContainer .row-berat').forEach(el => { totBerat += Number(el.value || 0); });
+      const readyFoto = hasTicket && totBerat > 0;
+      const hint = document.getElementById('sGuidedHint');
+      if (hint) {
+        hint.classList.toggle('hidden', readyFoto);
+        hint.innerText = !hasTicket
+          ? 'Pilih kiriman yang dibongkar di atas untuk menampilkan pembagian grade & pembeli.'
+          : 'Isi berat (Kg) pada minimal 1 baris di bawah untuk menampilkan upload foto nota & tombol simpan.';
+      }
+      document.getElementById('sStep2Wrap')?.classList.toggle('hidden', !hasTicket);
+      document.getElementById('sStep3Wrap')?.classList.toggle('hidden', !readyFoto);
+      document.getElementById('btnSubmitSortir')?.classList.toggle('hidden', !readyFoto);
     }
 
     // FORM CATAT UANG TERPISAH JELAS: MASUK / KELUAR / BIAYA USAHA (ANTI TERTUKAR DI HP)
@@ -5198,34 +5277,37 @@
       BIAYA_OPS: { dir: 'OPS', cls: 'bg-slate-100 border-slate-300 text-slate-800', txt: 'Biaya internal (solar, tol, ongkos ekspedisi beban perusahaan) — tidak menyentuh Buku Saldo Mitra.' }
     };
 
-    function setKeuDirection(dir) {
-      keuDirection = dir || 'MASUK';
-      const btnStyles = {
-        MASUK: ['kDirBtnMasuk', 'border-emerald-600 bg-emerald-50 text-emerald-900 shadow-sm'],
-        KELUAR: ['kDirBtnKeluar', 'border-red-600 bg-red-50 text-red-900 shadow-sm'],
-        OPS: ['kDirBtnOps', 'border-slate-800 bg-slate-100 text-slate-900 shadow-sm']
-      };
-      Object.keys(btnStyles).forEach(k => {
-        const el = document.getElementById(btnStyles[k][0]);
-        if (!el) return;
-        el.className = 'min-h-[52px] px-2 py-2 rounded-xl border-2 text-center transition ' +
-          (k === keuDirection ? btnStyles[k][1] : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300');
-      });
+    function syncKeuGuidedUI_() {
+      const dir = keuDirection || '';
+      const jenis = document.getElementById('kJenis')?.value || '';
+      const isOps = dir === 'OPS';
+      const hasJenis = isOps ? !!dir : !!jenis;
+      const pihak = (document.getElementById('kPihak')?.value || '').trim();
+      const nom = parseRibuan(document.getElementById('kNominal')?.value || '');
+      const met = document.getElementById('kMetode')?.value || '';
+      const linkedId = (document.getElementById('kIdMuatan')?.value || '').trim();
 
-      const opts = KEU_DIR_OPTIONS[keuDirection] || KEU_DIR_OPTIONS.MASUK;
-      const subBox = document.getElementById('kSubJenisBox');
-      const wrap = document.getElementById('kSubJenisWrap');
-      if (subBox) subBox.classList.toggle('hidden', keuDirection === 'OPS');
-      if (wrap) {
-        wrap.innerHTML = opts.map(o => `
-          <button type="button" data-kj="${o.val}" onclick="setKeuSubJenis('${o.val}')" class="min-h-[44px] px-3 py-2 rounded-xl border-2 text-left transition">
-            <div class="font-bold text-xs">${o.label}</div>
-            <div class="text-[10.5px] opacity-80">${o.sub}</div>
-          </button>
-        `).join('');
+      const linkedNote = document.getElementById('kDirLinkedNote');
+      if (linkedNote) {
+        linkedNote.classList.toggle('hidden', !linkedId || !!dir);
+        if (linkedId && !dir) linkedNote.innerText = `No. Kiriman ${linkedId} siap ditautkan — pilih Arah Uang di atas untuk lanjut.`;
       }
 
-      // Perbarui judul, badge arah, dan warna tombol simpan agar tidak mungkin salah arah
+      document.getElementById('kMitraWrap')?.classList.toggle('hidden', !hasJenis || isOps);
+      const showNominal = hasJenis && (isOps || !!pihak);
+      document.getElementById('kNominalWrap')?.classList.toggle('hidden', !showNominal);
+      const showMetode = showNominal && nom > 0;
+      document.getElementById('kMetodeWrap')?.classList.toggle('hidden', !showMetode);
+      document.getElementById('kFinalWrap')?.classList.toggle('hidden', !(showMetode && !!met));
+    }
+
+    function setKeuDirection(dir, autoPickFirst = false) {
+      keuDirection = String(dir || '').trim();
+      const selDir = document.getElementById('kDirSelect');
+      if (selDir && selDir.value !== keuDirection) selDir.value = keuDirection;
+
+      const subBox = document.getElementById('kSubJenisBox');
+      const subSel = document.getElementById('kSubJenisSelect');
       const titleMap = { MASUK: 'Catat Uang Masuk', KELUAR: 'Catat Uang Keluar', OPS: 'Catat Biaya Usaha' };
       const bdgMap = { MASUK: ['b-ok', '+ UANG MASUK'], KELUAR: ['b-danger-solid', '- UANG KELUAR'], OPS: ['b-neutral', 'BIAYA USAHA'] };
       const saveMap = {
@@ -5233,25 +5315,54 @@
         KELUAR: ['Simpan Uang Keluar', 'w-full min-h-[48px] bg-red-700 hover:bg-red-800 text-white rounded-xl font-bold text-sm shadow-sm'],
         OPS: ['Simpan Biaya Usaha', 'w-full min-h-[48px] bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold text-sm shadow-sm']
       };
-      const tEl = document.getElementById('kFormTitle');
-      if (tEl) tEl.innerText = titleMap[keuDirection];
-      const bEl = document.getElementById('kDirBadge');
-      if (bEl) { bEl.className = 'badge shrink-0 ' + bdgMap[keuDirection][0]; bEl.innerText = bdgMap[keuDirection][1]; }
-      const sBtn = document.getElementById('btnSubmitKeu');
-      if (sBtn) { sBtn.innerText = saveMap[keuDirection][0]; sBtn.className = saveMap[keuDirection][1]; }
 
-      setKeuSubJenis(opts[0].val);
+      const tEl = document.getElementById('kFormTitle');
+      if (tEl) tEl.innerText = titleMap[keuDirection] || 'Catat Transaksi Uang';
+      const bEl = document.getElementById('kDirBadge');
+      if (bEl) {
+        const b = bdgMap[keuDirection] || ['b-neutral', 'PILIH ARAH'];
+        bEl.className = 'badge shrink-0 ' + b[0];
+        bEl.innerText = b[1];
+      }
+      const sBtn = document.getElementById('btnSubmitKeu');
+      if (sBtn && saveMap[keuDirection]) { sBtn.innerText = saveMap[keuDirection][0]; sBtn.className = saveMap[keuDirection][1]; }
+
+      if (!keuDirection) {
+        if (subBox) subBox.classList.add('hidden');
+        if (subSel) subSel.innerHTML = '<option value="">-- Pilih Keperluan --</option>';
+        document.getElementById('kJenis').value = '';
+        document.getElementById('kJenisHint')?.classList.add('hidden');
+        syncKeuMetodeLabels_();
+        syncKeuGuidedUI_();
+        return;
+      }
+
+      const opts = KEU_DIR_OPTIONS[keuDirection] || [];
+      if (keuDirection === 'OPS') {
+        if (subBox) subBox.classList.add('hidden');
+        setKeuSubJenis('BIAYA_OPS');
+      } else {
+        if (subBox) subBox.classList.remove('hidden');
+        if (subSel) {
+          subSel.innerHTML = '<option value="">-- Pilih Keperluan --</option>' +
+            opts.map(o => `<option value="${o.val}">${o.label} — ${o.sub}</option>`).join('');
+        }
+        setKeuSubJenis(autoPickFirst && opts.length ? opts[0].val : '');
+      }
     }
 
     function onKeuJenisChange() {
-      const jenis = document.getElementById('kJenis').value || 'MASUK_CUSTOMER';
-      const meta = KEU_HINTS[jenis] || KEU_HINTS.MASUK_CUSTOMER;
-      setKeuDirection(meta.dir);
+      const jenis = document.getElementById('kJenis').value || '';
+      if (!jenis) return setKeuDirection('');
+      const meta = KEU_HINTS[jenis];
+      setKeuDirection(meta ? meta.dir : '', false);
+      if (meta) setKeuSubJenis(jenis);
     }
 
     function onKeuPihakInput() {
       renderKeuTiketDropdown_();
       updateSaldoPreview();
+      syncKeuGuidedUI_();
       resetReqId('keuangan');
     }
 
@@ -5280,6 +5391,7 @@
         }
       }
       updateKeuTiketInfoBox_();
+      syncKeuGuidedUI_();
     }
 
     // ==========================================
@@ -5331,7 +5443,7 @@
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-extrabold text-xs text-slate-900">${escHtml(m.komoditas)}</span>
+              <span class="font-extrabold text-xs text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
               <span class="text-[11px] font-bold text-[#1E40AF] num">${escHtml(m.tgl)}</span>
               <span class="text-[11px] text-slate-400 num">${escHtml(m.id)}</span>
             </div>
@@ -5455,7 +5567,7 @@
             <div class="flex justify-between items-start gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-extrabold text-xs text-slate-900">${escHtml(m.komoditas)}</span>
+                  <span class="font-extrabold text-xs text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
                   <span class="text-[11px] font-bold text-[#1E40AF] num">${escHtml(m.tgl)}</span>
                 </div>
                 <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} <span class="text-slate-400">&rarr;</span> <b>${escHtml(m.tujuan)}</b></div>
@@ -5484,12 +5596,12 @@
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="font-bold text-slate-900">${escHtml(m.komoditas)} · ${escHtml(m.asal)} → ${escHtml(m.tujuan)}</div>
+            <div class="font-bold text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))} · ${escHtml(m.asal)} → ${escHtml(m.tujuan)}</div>
             <div class="text-[11px] text-slate-600 num">Kirim ${escHtml(m.tgl)} · Bersih ${m.beratAwal}kg · ${infoNilai}</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
             ${saranNom > 0 ? `<button type="button" onclick="isiNominalCepat(${saranNom})" class="min-h-[32px] px-2.5 rounded-lg bg-[#1E3A8A] text-white font-bold text-[11px]">Isi ${formatRp(saranNom)}</button>` : ''}
-            <button type="button" onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="min-h-[32px] px-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px]">Cek Tiket</button>
+            <button type="button" onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="min-h-[32px] px-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px]">Cek Kiriman</button>
           </div>
         </div>
       `;
@@ -5499,53 +5611,57 @@
       const el = document.getElementById('kNominal');
       el.value = Math.round(Number(nom || 0)).toLocaleString('id-ID');
       updateSaldoPreview();
+      syncKeuGuidedUI_();
       resetReqId('keuangan');
     }
 
     function setKeuSubJenis(val) {
-      document.getElementById('kJenis').value = val;
-      const meta = KEU_HINTS[val] || KEU_HINTS.MASUK_CUSTOMER;
-      keuDirection = meta.dir;
-
-      const activeCls = keuDirection === 'MASUK'
-        ? 'border-emerald-600 bg-emerald-50 text-emerald-950'
-        : 'border-red-600 bg-red-50 text-red-950';
-      document.querySelectorAll('[data-kj]').forEach(el => {
-        el.className = 'min-h-[44px] px-3 py-2 rounded-xl border-2 text-left transition ' +
-          (el.dataset.kj === val ? activeCls : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300');
-      });
+      const cleanVal = String(val || '').trim();
+      document.getElementById('kJenis').value = cleanVal;
+      const subSel = document.getElementById('kSubJenisSelect');
+      if (subSel && subSel.value !== cleanVal && cleanVal !== 'BIAYA_OPS') subSel.value = cleanVal;
 
       const hintEl = document.getElementById('kJenisHint');
+      if (!cleanVal) {
+        if (hintEl) hintEl.classList.add('hidden');
+        syncKeuMetodeLabels_();
+        syncKeuGuidedUI_();
+        return;
+      }
+
+      const meta = KEU_HINTS[cleanVal] || KEU_HINTS.MASUK_CUSTOMER;
+      keuDirection = meta.dir;
       if (hintEl) {
         hintEl.className = 'text-[11.5px] px-3 py-2 rounded-xl border font-medium ' + meta.cls;
         hintEl.innerText = meta.txt;
       }
 
-      const isOps = keuDirection === 'OPS';
-      document.getElementById('kMitraWrap').classList.toggle('hidden', isOps);
       const lblPihak = keuDirection === 'MASUK'
-        ? '2. Nama Pembeli'
-        : (val === 'ONGKIR_PEMBELI' ? '2. Nama Pembeli yang Ditagih Ongkir' : '2. Nama Pemasok / Petani');
+        ? 'Nama Pembeli'
+        : (cleanVal === 'ONGKIR_PEMBELI' ? 'Nama Pembeli yang Ditagih Ongkir' : 'Nama Pemasok / Petani');
       document.getElementById('kPihakLabel').innerHTML = lblPihak + ' <span class="req-star">*</span>';
       renderKeuTiketDropdown_();
       updateSaldoPreview();
-      setKeuMetode(keuMetode);
+      syncKeuMetodeLabels_();
+      syncKeuGuidedUI_();
     }
 
     function syncKeuMetodeLabels_() {
       const isMasuk = keuDirection === 'MASUK';
-      const tTitle = document.getElementById('kMetTransferTitle');
-      const tSub = document.getElementById('kMetTransferSub');
-      const cTitle = document.getElementById('kMetTunaiTitle');
-      const cSub = document.getElementById('kMetTunaiSub');
+      const optT = document.getElementById('kMetOptTransfer');
+      const optC = document.getElementById('kMetOptTunai');
+      const mHelp = document.getElementById('kMetodeHelp');
       const pWrap = document.getElementById('kPemegangWrap');
       const pLbl = document.getElementById('kPemegangLbl');
       const pHelp = document.getElementById('kPemegangHelp');
       const pInp = document.getElementById('kPemegang');
-      if (tTitle) tTitle.innerText = isMasuk ? 'Transfer ke Rekening Perusahaan' : 'Transfer dari Rekening Perusahaan';
-      if (tSub) tSub.innerText = isMasuk ? 'Langsung tercatat masuk rekening' : 'Keluar langsung dari rekening bank';
-      if (cTitle) cTitle.innerText = isMasuk ? 'Tunai (Dipegang Petugas)' : 'Tunai (Kas / Diberikan Langsung)';
-      if (cSub) cSub.innerText = isMasuk ? 'Masuk pantauan Tunai Belum Disetor' : 'Pengeluaran tunai selesai (tidak perlu setor)';
+      if (optT) optT.textContent = isMasuk ? 'Transfer ke Rekening Perusahaan' : 'Transfer dari Rekening Perusahaan';
+      if (optC) optC.textContent = isMasuk ? 'Tunai (Dipegang Petugas)' : 'Tunai (Kas / Diberikan Langsung)';
+      if (mHelp) {
+        if (keuMetode === 'TRANSFER_REK_OWNER') mHelp.innerText = isMasuk ? 'Langsung tercatat masuk rekening.' : 'Keluar langsung dari rekening bank.';
+        else if (keuMetode === 'TUNAI_LAPANGAN') mHelp.innerText = isMasuk ? 'Masuk pantauan Tunai Belum Disetor.' : 'Pengeluaran tunai selesai (tidak perlu setor).';
+        else mHelp.innerText = 'Pilih metode pembayaran untuk menampilkan bukti & tombol simpan.';
+      }
       if (pLbl) pLbl.innerHTML = (isMasuk ? 'Nama Pemegang Uang Tunai' : 'Pemberi / Penerima Tunai (Staf / Sopir)') + ' <span class="req-star">*</span>';
       if (pHelp) pHelp.innerText = isMasuk
         ? 'Wajib diisi agar Owner dapat melacak uang tunai hingga disetorkan.'
@@ -5561,12 +5677,12 @@
     }
 
     function setKeuMetode(met) {
-      keuMetode = met;
-      document.getElementById('kMetode').value = met;
-      const isMasuk = keuDirection === 'MASUK';
-      document.getElementById('kMetTransfer').className = 'min-h-[54px] p-3 rounded-xl border-2 text-left transition ' + (met === 'TRANSFER_REK_OWNER' ? 'border-[#1E3A8A] bg-blue-50 text-[#1E3A8A]' : 'border-slate-200 bg-white text-slate-700');
-      document.getElementById('kMetTunai').className = 'min-h-[54px] p-3 rounded-xl border-2 text-left transition ' + (met === 'TUNAI_LAPANGAN' ? (isMasuk ? 'border-red-600 bg-red-50 text-red-900' : 'border-[#1E3A8A] bg-blue-50 text-[#1E3A8A]') : 'border-slate-200 bg-white text-slate-700');
+      keuMetode = String(met || '').trim();
+      document.getElementById('kMetode').value = keuMetode;
+      const selMet = document.getElementById('kMetodeSelect');
+      if (selMet && selMet.value !== keuMetode) selMet.value = keuMetode;
       syncKeuMetodeLabels_();
+      syncKeuGuidedUI_();
       resetReqId('keuangan');
     }
 
@@ -5681,11 +5797,13 @@
       if (pendingCompressCount > 0) return showToast('warn', 'Foto nota masih diperkecil. Tunggu 1–2 detik lalu tekan Simpan lagi.');
 
       const isSupir = currentUser && currentUser.role === 'SUPIR';
-      const alur = document.getElementById('mAlur')?.value || 'PEMASOK_CUSTOMER';
+      const alur = document.getElementById('mAlur')?.value || '';
+      if (!alur) return showToast('warn', 'Pilih Alur Barang terlebih dahulu.');
       const isPG = alur === 'PEMASOK_GUDANG';
       const isGC = alur === 'GUDANG_CUSTOMER';
       const fotoBase64 = document.getElementById('mFotoData').value;
       const jalur = document.getElementById('mJalur').value;
+      if (!isPG && !jalur) return showToast('warn', 'Pilih Jenis Pengiriman terlebih dahulu.');
       const infoEkspedisi = isPG ? '' : (document.getElementById('mInfoEkspedisi')?.value || '').trim();
       let tujuanAwal = isPG ? 'GUDANG SENDIRI' : document.getElementById('mTujuan').value.trim();
       const langsungTotalan = !isSupir && !!document.getElementById('chkLangsungTotalan')?.checked;
@@ -5814,6 +5932,12 @@
             document.getElementById('mTanggal').value = getWibIsoDate(0);
             onTrxDateChange_('mTanggal', 'mTanggalWarn');
           }
+          muatAlur = '';
+          if (document.getElementById('mAlur')) document.getElementById('mAlur').value = '';
+          if (document.getElementById('mAlurSelect')) document.getElementById('mAlurSelect').value = '';
+          if (document.getElementById('mJalur')) document.getElementById('mJalur').value = '';
+          if (document.getElementById('mKomoditas')) document.getElementById('mKomoditas').value = '';
+          setMuatAlur_('');
           toggleLangsungTotalanUI_();
           clearFotoPreview('mFotoData');
           showLoader('Memperbarui daftar', 'Menyinkronkan data terbaru...');
@@ -6045,6 +6169,8 @@
       if (activeSubmitLocks.keuangan) return;
       if (pendingCompressCount > 0) return showToast('warn', 'Foto bukti masih diperkecil. Tunggu 1–2 detik lalu tekan Simpan lagi.');
       const jenis = document.getElementById('kJenis').value;
+      if (!keuDirection) return showToast('warn', 'Pilih Arah Uang terlebih dahulu.');
+      if (!jenis) return showToast('warn', 'Pilih Keperluan Transaksi terlebih dahulu.');
       const isOps = jenis === 'BIAYA_OPS';
       const todayIso = getWibIsoDate(0);
       const tglTransaksi = document.getElementById('kTanggal')?.value || todayIso;
@@ -6071,7 +6197,8 @@
         if (!pihakValid) return;
         payload.pihakTerkait = pihakValid;
       }
-      if (payload.nominal <= 0) return showToast('warn', 'Nominal uang wajib lebih dari Rp 0. Ketik angka nominalnya pada langkah 3.');
+      if (payload.nominal <= 0) return showToast('warn', 'Nominal uang wajib lebih dari Rp 0.');
+      if (!payload.metode) return showToast('warn', 'Pilih Metode Pembayaran terlebih dahulu.');
       if (payload.metode === 'TUNAI_LAPANGAN' && !payload.pemegangUang) {
         return showToast('warn', 'Isi nama petugas yang memegang uang tunai terlebih dahulu.');
       }
@@ -6114,6 +6241,8 @@
             document.getElementById('kTanggal').value = getWibIsoDate(0);
             onTrxDateChange_('kTanggal', 'kTanggalWarn');
           }
+          setKeuMetode('');
+          setKeuDirection('');
           document.getElementById('kSaldoPreview').classList.add('hidden');
           clearFotoPreview('kFotoData');
           showLoader('Memperbarui data', 'Menyinkronkan buku saldo...');
@@ -6324,7 +6453,7 @@
           const isMasukGdg = m.tipeAlur === 'PEMASOK_GUDANG';
           const isGudangAsal = m.tipeAlur === 'GUDANG_CUSTOMER' || String(m.asal).trim().toUpperCase() === 'GUDANG SENDIRI';
           const sisaBelumSortir = Number((Number(m.netto || 0) - Number(m.tersortir || 0)).toFixed(1));
-          document.getElementById('detailMuatanTitle').innerText = `${m.id} · ${m.komoditas}`;
+          document.getElementById('detailMuatanTitle').innerText = `${m.id} · ${formatKomoditasVisual_(m.komoditas)}`;
 
           // Tombol tindakan cepat kontekstual (ringkas & seragam)
           const quickBtns = [];
@@ -8630,7 +8759,7 @@
 
       const komRows = data.perKomoditas.length ? data.perKomoditas.map(c => `
         <tr>
-          <td class="font-bold text-slate-900">${escHtml(c.komoditas)}</td>
+          <td class="font-bold text-slate-900">${escHtml(formatKomoditasVisual_(c.komoditas))}</td>
           <td class="text-right num">${c.tiket}</td>
           <td class="text-right num">${c.nettoSemua} kg</td>
           <td class="text-right num">${c.tersortir} kg</td>
@@ -8644,7 +8773,7 @@
       const komCardsMobile = data.perKomoditas.length ? data.perKomoditas.map(c => `
         <div class="p-3.5 border-b border-slate-200 last:border-0 space-y-2">
           <div class="flex justify-between items-center gap-2">
-            <span class="font-extrabold text-sm text-slate-900">${escHtml(c.komoditas)}</span>
+            <span class="font-extrabold text-sm text-slate-900">${escHtml(formatKomoditasVisual_(c.komoditas))}</span>
             <span class="badge b-neutral num">${c.tiket} kiriman</span>
           </div>
           <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2 text-center num text-[11px]">
@@ -8675,7 +8804,7 @@
         return `
           <tr class="cursor-pointer ${String(t.flag).includes('RED') || isRugi ? 'bg-red-50/50' : ''}" onclick="bukaDetailMuatan('${escHtml(t.id)}')">
             <td><div class="font-bold text-slate-900">${escHtml(t.id)}</div><div class="text-[11px] text-slate-500 num">${escHtml(t.tgl)}</div></td>
-            <td><div class="font-bold text-[#1E40AF]">${escHtml(t.komoditas)}</div><div class="text-xs text-slate-700">${escHtml(t.asal)} → ${renderTujuanRouteHtml_(t)}</div>${t.infoEkspedisi ? `<div class="text-[10.5px] text-slate-500">Ekspedisi: ${escHtml(t.infoEkspedisi)}</div>` : ''}</td>
+            <td><div class="font-bold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(t.komoditas))}</div><div class="text-xs text-slate-700">${escHtml(t.asal)} → ${renderTujuanRouteHtml_(t)}</div>${t.infoEkspedisi ? `<div class="text-[10.5px] text-slate-500">Ekspedisi: ${escHtml(t.infoEkspedisi)}</div>` : ''}</td>
             <td class="text-right num">${t.netto} kg<div class="text-[11px] text-slate-500">Sortir ${t.tersortir} kg (${t.susutPersen}%)</div></td>
             <td class="text-right num font-bold">${formatRp(t.omzet)}</td>
             <td class="text-right num">${t.isGudangAsal ? '<span class="badge b-neutral">Stok</span>' : formatRp(t.beli)}</td>
@@ -8692,7 +8821,7 @@
           <button type="button" onclick="bukaDetailMuatan('${escHtml(t.id)}')" class="w-full text-left p-3.5 border-b border-slate-200 last:border-0 space-y-2 active:bg-slate-50 ${isRed || isRugi ? 'bg-red-50/40' : 'bg-white'}">
             <div class="flex justify-between items-start gap-2">
               <div class="min-w-0">
-                <div class="font-extrabold text-xs text-slate-900">${escHtml(t.komoditas)} · <span class="text-[#1E40AF] num">${escHtml(t.id)}</span></div>
+                <div class="font-extrabold text-xs text-slate-900">${escHtml(formatKomoditasVisual_(t.komoditas))} · <span class="text-[#1E40AF] num">${escHtml(t.id)}</span></div>
                 <div class="text-xs text-slate-700 truncate mt-0.5">${escHtml(t.asal)} → ${renderTujuanRouteHtml_(t, true)}</div>
                 <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(t.tgl)} · Bersih ${t.netto} kg · Sortir ${t.tersortir} kg (Susut ${t.susutPersen}%)</div>
               </div>
@@ -9392,8 +9521,9 @@
         applyBrandUI_(null);
       }
       tambahBarisSortir();
-      onKeuJenisChange();
-      setKeuMetode('TRANSFER_REK_OWNER');
+      setKeuMetode('');
+      setKeuDirection('');
+      syncSortirGuidedUI_();
 
       let hasSession = false;
       try {
