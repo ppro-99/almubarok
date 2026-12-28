@@ -919,23 +919,8 @@
             <!-- Bak Putih Bergaris Tebal Bulat -->
             <rect x="16" y="10" width="116" height="58" rx="8" fill="#FFFFFF" stroke="#193066" stroke-width="4.5"/>
 
-            <!-- Logo AM AL-MUBAROK di Tengah Bak -->
-            <g transform="translate(26, 15) scale(0.38)">
-              <rect x="22" y="14" width="16" height="8" rx="4" fill="#178E53"/>
-              <rect x="6"  y="45" width="11" height="8" rx="4" fill="#178E53"/>
-              <rect x="21" y="45" width="16" height="8" rx="4" fill="#178E53"/>
-              <rect x="16" y="74" width="11" height="8" rx="4" fill="#178E53"/>
-              <rect x="44" y="14" width="32" height="8" rx="4" fill="#193066"/>
-              <rect x="6"  y="30" width="62" height="8" rx="4" fill="#193066"/>
-              <rect x="42" y="45" width="20" height="8" rx="4" fill="#193066"/>
-              <rect x="14" y="60" width="42" height="8" rx="4" fill="#193066"/>
-              <rect x="32" y="74" width="20" height="8" rx="4" fill="#193066"/>
-              <path fill-rule="evenodd" clip-rule="evenodd" fill="#193066" d="M72 14 H90 L118 82 H100 L93 65 H67 L60 82 H43 L72 14 Z M71 52 H89 L80 29 Z"/>
-              <path fill="#193066" d="M96 14 H114 L135 50 L156 14 H173 V82 H157 V41 L141 68 H129 L115 44 V61 L96 14 Z"/>
-              <path fill="#193066" d="M178 14 C192 14 202 20 207 28 H178 V14 Z"/>
-              <path fill-rule="evenodd" clip-rule="evenodd" fill="#193066" d="M178 32 H206 Q211 32 214 37 L222 53 L236 58 Q242 60 242 66 V72 Q245 73 245 77 V80 Q245 82 242 82 H234 A14 14 0 0 0 206 82 H178 V32 Z M189 38 H205 Q208 38 209 41 L215 53 Q215 55 212 55 H191 Q189 55 189 52 Z"/>
-            </g>
-            <text x="74" y="58.5" text-anchor="middle" fill="#132347" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="9.5" font-weight="800" letter-spacing="0.9">AL-MUBAROK</text>
+            <!-- Logo Baru UD. AL MUBAROK CABE (Tanpa Background) di Tengah Bak -->
+            <image id="loaderTruckLogoImg" href="./logo.png?v=3" x="19" y="12" width="110" height="54" preserveAspectRatio="xMidYMid meet" />
 
             <!-- Lengkungan & Roda Belakang (Berputar) -->
             <circle cx="60" cy="80" r="16.5" fill="#FFFFFF"/>
@@ -2800,15 +2785,24 @@
         companyProfile = Object.assign({}, companyProfile, prof);
         try { localStorage.setItem('almubarok_brand', JSON.stringify(companyProfile)); } catch (e) {}
       }
+      const logoSrc = (companyProfile && companyProfile.logoDataUrl) ? companyProfile.logoDataUrl : './logo.png?v=3';
       document.querySelectorAll('.brand-name-txt').forEach(el => { el.innerText = companyProfile.nama; });
       document.querySelectorAll('.brand-tag-txt').forEach(el => { el.innerText = companyProfile.tagline; });
       document.querySelectorAll('.brand-logo-slot').forEach(el => {
-        const src = companyProfile.logoDataUrl || './apple-touch-icon.png?v=2';
         el.classList.remove('bg-[#1E3A8A]', 'bg-white/15', 'border', 'border-blue-700/20', 'border-white/20', 'rounded-xl', 'rounded-lg', 'overflow-hidden');
         el.classList.add('bg-transparent', 'border-0');
-        const cls = el.dataset.bg === 'dark' ? 'brand-logo-img brand-logo-on-dark' : 'brand-logo-img brand-logo-on-light';
-        el.innerHTML = `<img src="${src}" alt="AL-MUBAROK" class="${cls}">`;
+        const img = document.createElement('img');
+        img.src = logoSrc;
+        img.alt = companyProfile.nama || 'AL-MUBAROK';
+        img.className = el.dataset.bg === 'dark' ? 'brand-logo-img brand-logo-on-dark' : 'brand-logo-img brand-logo-on-light';
+        img.onerror = function() { this.onerror = null; this.src = './apple-touch-icon.png?v=2'; };
+        el.replaceChildren(img);
       });
+      const truckLogo = document.getElementById('loaderTruckLogoImg');
+      if (truckLogo) {
+        truckLogo.setAttribute('href', logoSrc);
+        truckLogo.setAttributeNS('http://www.w3.org/1999/xlink', 'href', logoSrc);
+      }
     }
 
     function renderActiveViewIfDirty_() {
