@@ -3055,9 +3055,15 @@
       if (s.includes('TAGIH')) return 'Selesai Sortir';
       return 'Sedang Dikirim';
     }
+const SVG_ICO = {
+      gudang: '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 4l9 6.5V20a1 1 0 0 1-1 1h-4v-6H8v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+      truk: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7v-7z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></svg>',
+      estafet: '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l-4-4 4-4M3 13h14M17 7l4 4-4 4M21 11H7"/></svg>',
+      ekspedisi: '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>'
+    };
     function badgeAlurMuatan_(m) {
       const t = String((m && m.tipeAlur) || 'LANGSUNG').toUpperCase();
-      if (t === 'PEMASOK_GUDANG') return '<span class="badge b-ok">🏭 Masuk Gudang</span>';
+      if (t === 'PEMASOK_GUDANG') return `<span class="badge b-ok">${SVG_ICO.gudang}<span>Masuk Gudang</span></span>`;
       if (t === 'GUDANG_CUSTOMER') return '<span class="badge b-info">Dari Gudang</span>';
       return '<span class="badge b-neutral">Langsung</span>';
     }
@@ -3066,9 +3072,9 @@
       const t = String(m.tipeAlur || 'LANGSUNG').toUpperCase();
       const st = String(m.status || '');
       if (t === 'PEMASOK_GUDANG') return '';
-      if (m.infoEkspedisi || st.includes('EKSPEDISI')) return '<span class="badge b-info">📦 Ekspedisi</span>';
-      if (st.includes('OTW') || m.penerimaEstafet) return '<span class="badge b-estafet">🔄 Estafet</span>';
-      return '<span class="badge b-neutral">🚛 Mobil Kita</span>';
+      if (m.infoEkspedisi || st.includes('EKSPEDISI')) return `<span class="badge b-info">${SVG_ICO.ekspedisi}<span>Ekspedisi</span></span>`;
+      if (st.includes('OTW') || m.penerimaEstafet) return `<span class="badge b-estafet">${SVG_ICO.estafet}<span>Estafet</span></span>`;
+      return `<span class="badge b-neutral">${SVG_ICO.truk}<span>Mobil Kita</span></span>`;
     }
     function renderTujuanRouteHtml_(m, compact = false) {
       const list = Array.isArray(m && m.pembeliList) ? m.pembeliList : [];
@@ -4051,8 +4057,8 @@
         mFilSel.innerHTML = isSupir ? `
           <option value="SAYA">Kiriman Saya</option>
           <option value="ALL">Semua Kiriman</option>
-          <option value="OTW">🔄 Menunggu Pindah Mobil (Estafet)</option>
-          <option value="BELUM_SORTIR">🚛 Sedang Dikirim</option>
+          <option value="OTW">Menunggu Pindah Mobil (Estafet)</option>
+          <option value="BELUM_SORTIR">Sedang Dikirim</option>
           <option value="SIAP">Selesai</option>
         ` : `
           <option value="ALL">Semua Alur & Status</option>
