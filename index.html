@@ -247,6 +247,12 @@
       height: 58px;
       margin: -9px 0;
     }
+    @media (max-width: 400px) {
+      #appView > div > header .brand-logo-slot img { height: 46px; margin: -6px 0; }
+      #appView > div > header .mob-role-pill { display: none; }
+      #navMob_Audit .mob-owner-txt { display: none; }
+      #navMob_Audit { width: 40px !important; padding-left: 0 !important; padding-right: 0 !important; }
+    }
     #appView > div > header .brand-name-txt {
       color: #FFFFFF !important;
       text-shadow: 0 1.2px 0 #0A1430;
@@ -1056,7 +1062,7 @@
                 <circle class="ico-fill ico-stroke" cx="17.5" cy="17.5" r="2" stroke-width="2"/>
               </svg>
             </span>
-            <span class="side-txt">Muat &amp; Estafet</span>
+            <span class="side-txt">Kiriman</span>
             <span class="bdg-estafet hidden bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full num">0</span>
           </button>
           <button type="button" id="navDesk_Sortir" onclick="switchMainView('Sortir')" class="nav-side-btn w-full flex items-center text-left">
@@ -1066,11 +1072,11 @@
                 <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1H9V5zm0 8 2 2 4-4"/>
               </svg>
             </span>
-            <span class="side-txt">Sortir &amp; Harga</span>
+            <span class="side-txt">Sortir & Harga</span>
             <span class="bdg-sortir-all hidden bg-orange-100 text-orange-800 border border-orange-300 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full num">0</span>
           </button>
 
-          <div class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Kas &amp; Mitra</div>
+          <div class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Kas & Mitra</div>
           <button type="button" id="navDesk_Keuangan" onclick="switchMainView('Keuangan')" class="nav-side-btn w-full flex items-center text-left">
             <span class="side-ico">
               <svg viewBox="0 0 24 24" fill="none">
@@ -1078,7 +1084,7 @@
                 <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8a2.5 2.5 0 0 1 2.5-2.5h13A2.5 2.5 0 0 1 21 8v8.5A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5V8zm12 4.25a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 0 0-2.5 0zM3 9.5h18"/>
               </svg>
             </span>
-            <span class="side-txt">Uang &amp; Mitra</span>
+            <span class="side-txt">Keuangan</span>
           </button>
 
           <div id="navDeskOwnerHead" class="px-2.5 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Khusus Owner</div>
@@ -1089,7 +1095,7 @@
                 <path class="ico-stroke" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" d="M8.5 16.5v-4.5m3.5 4.5V7.5m3.5 9v-3M4 20h16"/>
               </svg>
             </span>
-            <span class="side-txt">Laporan &amp; Kontrol</span>
+            <span class="side-txt">Kontrol Owner</span>
             <span class="bdg-audit hidden bg-red-600 text-white text-[11px] font-extrabold px-1.5 py-0.5 rounded-full num">0</span>
           </button>
         </div>
@@ -1167,9 +1173,9 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="navMob_Audit" onclick="switchMainView('Audit')" aria-label="Laporan & Kontrol Owner" title="Laporan & Kontrol" class="hidden mob-hdr-btn mob-hdr-owner relative !w-auto px-2.5 gap-1">
+          <button type="button" id="navMob_Audit" onclick="switchMainView('Audit')" aria-label="Kontrol Owner" title="Kontrol Owner" class="hidden mob-hdr-btn mob-hdr-owner relative !w-auto px-2.5 gap-1">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-5m4 5V7m4 10v-3M4 20h16"/></svg>
-            <span class="text-[11px] font-extrabold tracking-tight">Kontrol</span>
+            <span class="mob-owner-txt text-[11px] font-extrabold tracking-tight">Kontrol</span>
             <span class="bdg-audit hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white border-[1.5px] border-white text-[9.5px] font-extrabold inline-flex items-center justify-center shadow num">0</span>
           </button>
           <button type="button" onclick="refreshManual()" aria-label="Muat Ulang Data" title="Muat Ulang" class="mob-hdr-btn mob-hdr-refresh">
@@ -1242,11 +1248,24 @@
         <!-- ========================================================= -->
         <!-- VIEW 2: KIRIMAN & PINDAH MOBIL (SEMUA ROLE; GUIDED SOPIR) -->
         <!-- ========================================================= -->
-        <section id="viewMuatan" class="hidden space-y-4">
-          <div id="muatanSubTabBar" class="subtab-bar flex gap-1 overflow-x-auto">
-            <button type="button" id="btnMSubDaftar" onclick="switchMuatanSub('DAFTAR')" class="subtab active flex-1">Daftar Kiriman</button>
-            <button type="button" id="btnMSubBaru" onclick="switchMuatanSub('BARU')" class="subtab flex-1">+ Muat Barang</button>
-            <button type="button" id="btnMSubEstafet" onclick="switchMuatanSub('ESTAFET')" class="subtab flex-1">Pindah Mobil <span class="bdg-estafet hidden ml-1 bg-amber-500 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
+        <section id="viewMuatan" class="hidden space-y-3.5">
+          <!-- BAR AKSI DAFTAR KIRIMAN (ADMIN & OWNER · LIST-FIRST) -->
+          <div id="muatanListHeader" class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">Daftar Kiriman</h3>
+                <p class="text-[11px] text-slate-600 truncate">Ketuk baris kiriman untuk rincian, edit, bagi BS, atau cetak nota.</p>
+              </div>
+              <button type="button" onclick="switchMuatanSub('BARU')" class="min-h-[44px] sm:min-h-[40px] px-4 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-extrabold shrink-0">+ Muat Barang</button>
+            </div>
+            <!-- BANNER ESTAFET KONTEKSTUAL (MUNCUL OTOMATIS HANYA SAAT ADA ESTAFET > 0) -->
+            <div id="muatanEstafetBanner" class="hidden p-3 rounded-xl bg-amber-50 border-2 border-amber-400 flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="font-extrabold text-xs text-amber-950">Ada <span class="bdg-estafet-txt num">0</span> Kiriman Menunggu Pindah Mobil</div>
+                <div class="text-[11px] text-amber-900">Konfirmasi jumlah wadah fisik saat barang berpindah ke mobil kita.</div>
+              </div>
+              <button type="button" onclick="switchMuatanSub('ESTAFET')" class="min-h-[40px] px-3.5 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-extrabold shrink-0">Terima Estafet →</button>
+            </div>
           </div>
 
           <!-- LAYAR AWAL KHUSUS SOPIR: ENTERPRISE CLEAN + 2 AKSI TERPANDU -->
@@ -1279,7 +1298,7 @@
                 </div>
                 <div>
                   <div class="text-base font-extrabold text-slate-900 leading-tight">Terima Pindah Mobil</div>
-                  <div class="text-xs text-slate-600 mt-0.5">Hitung fisik karung/wadah & foto bak mobil.</div>
+                  <div id="supirEstafetSubTxt" class="text-xs text-slate-600 mt-0.5">Belum ada kiriman estafet di jalan saat ini.</div>
                 </div>
               </button>
 
@@ -1327,12 +1346,12 @@
                 <input type="text" id="mSearch" oninput="pager.muatan=1; renderMuatanList()" placeholder="Cari no. kiriman, tanggal, pemasok, pembeli, atau komoditas..." class="flex-1 border border-slate-300 px-3.5 py-2 rounded-xl bg-slate-50 focus:bg-white">
                 <select id="mFilterSelect" onchange="setMuatanFilter(this.value)" class="sm:w-60 border border-slate-300 px-3 py-2 rounded-xl bg-white font-semibold text-slate-800">
                   <option value="ALL">Semua Alur & Status</option>
-                  <option value="ALUR_LANGSUNG">Alur: Pemasok → Customer</option>
+                  <option value="ALUR_LANGSUNG">Alur: Pemasok → Pembeli</option>
                   <option value="ALUR_MASUK_GDG">Alur: Pemasok → Gudang</option>
-                  <option value="ALUR_DARI_GDG">Alur: Gudang → Customer</option>
+                  <option value="ALUR_DARI_GDG">Alur: Gudang → Pembeli</option>
                   <option value="SAYA">Kiriman Saya</option>
                   <option value="OTW">Menunggu Pindah Mobil</option>
-                  <option value="BELUM_SORTIR">Belum Sortir (Kirim Customer)</option>
+                  <option value="BELUM_SORTIR">Belum Sortir (Kirim Pembeli)</option>
                   <option value="PENDING">Belum Harga Jual</option>
                   <option value="PENDING_BELI">Masuk Gudang · Pending Beli</option>
                   <option value="SIAP">Selesai Sortir</option>
@@ -1378,6 +1397,7 @@
                 <p id="mFormSubTxt" class="text-xs text-slate-600">Pilih 1 dari 3 alur di bawah. Semua alur memakai standar timbangan & potongan wadah yang sama.</p>
               </div>
               <div class="flex gap-1.5 shrink-0">
+                <button type="button" id="btnBackStaffMuat" onclick="kembaliDariFormMuat_()" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">← Kembali</button>
                 <button type="button" id="btnResetSupirMuat" onclick="clearMuatFormState_(true); muatWizStep=1; renderMuatWizard_(); showToast('info','Form dikosongkan.')" class="hidden min-h-[40px] px-3 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold">Reset</button>
                 <button type="button" id="btnBackSupirMuat" onclick="switchSupirNav('TUGAS')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">← Tugas</button>
               </div>
@@ -1411,9 +1431,9 @@
                   <input type="hidden" id="mAlur" value="">
                   <select id="mAlurSelect" onchange="setMuatAlur_(this.value); saveMuatDraft_()" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white font-bold text-slate-900">
                     <option value="">-- Pilih Alur Barang --</option>
-                    <option value="PEMASOK_CUSTOMER">Pemasok → Customer (Kirim Langsung)</option>
+                    <option value="PEMASOK_CUSTOMER">Pemasok → Pembeli (Kirim Langsung)</option>
                     <option value="PEMASOK_GUDANG">Pemasok → Gudang (Masuk Stok Gudang)</option>
-                    <option value="GUDANG_CUSTOMER">Gudang → Customer (Kirim dari Stok)</option>
+                    <option value="GUDANG_CUSTOMER">Gudang → Pembeli (Kirim dari Stok)</option>
                   </select>
                 </div>
 
@@ -1469,14 +1489,14 @@
               <div id="mStep2" class="hidden space-y-3.5 pt-3 border-t border-slate-100">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div id="mAsalWrap">
-                    <label for="mAsal" class="block text-xs font-bold text-slate-700 mb-1">Nama Pemasok / Petani <span class="req-star">*</span></label>
+                    <label for="mAsal" class="block text-xs font-bold text-slate-700 mb-1">Nama Pemasok <span class="req-star">*</span></label>
                     <input type="text" id="mAsal" list="dbMitraOptions" oninput="resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Format: Nama + Wilayah (cth: Pak Wayan Bali)" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
-                    <p class="help-txt">Pilih dari daftar. Jika pemasok baru, format <b>Nama + Wilayah</b>.</p>
+                    <p class="help-txt">Pilih dari daftar Mitra. Jika baru, format <b>Nama + Wilayah</b>.</p>
                   </div>
                   <div id="mTujuanWrap">
-                    <label for="mTujuan" class="block text-xs font-bold text-slate-700 mb-1">Tujuan Kirim (Customer / Kota / Pasar) <span class="req-star">*</span></label>
+                    <label for="mTujuan" class="block text-xs font-bold text-slate-700 mb-1">Tujuan Kirim (Pembeli / Kota / Pasar) <span class="req-star">*</span></label>
                     <input type="text" id="mTujuan" list="dbMitraOptions" oninput="resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Contoh: Surabaya, Pasar Besar, atau Toko Jaya" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
-                    <p id="mTujuanHelp" class="help-txt">Isi kota/rute atau nama Customer untuk lanjut ke Timbangan.</p>
+                    <p id="mTujuanHelp" class="help-txt">Isi kota/rute atau nama Pembeli untuk lanjut ke Timbangan.</p>
                   </div>
                 </div>
                 <div id="mAlurInfoBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950"></div>
@@ -1534,7 +1554,7 @@
                         <input type="text" inputmode="numeric" id="mHargaBeliAwal" oninput="formatInputRibuan(this); resetReqId('muatan')" placeholder="Kosong = Menyusul" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white num font-bold text-xs">
                       </div>
                       <div id="mHargaJualAwalCol">
-                        <label for="mHargaJualAwal" class="block text-[11px] font-bold text-slate-700 mb-1">Harga Jual Customer / Kg (Rp)</label>
+                        <label for="mHargaJualAwal" class="block text-[11px] font-bold text-slate-700 mb-1">Harga Jual Pembeli / Kg (Rp)</label>
                         <input type="text" inputmode="numeric" id="mHargaJualAwal" oninput="formatInputRibuan(this); resetReqId('muatan')" placeholder="Kosong = Menyusul" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white num font-bold text-xs">
                       </div>
                     </div>
@@ -1544,7 +1564,7 @@
                   <button type="button" onclick="tambahBarisMuatExtra_()" class="w-full min-h-[44px] border-2 border-dashed border-slate-300 hover:border-[#1E3A8A] text-slate-700 hover:text-[#1E3A8A] rounded-xl text-xs font-extrabold transition">+ Tambah Jenis Komoditas Lain (1 Truk / 1 Nota)</button>
                 </div>
 
-                <!-- OPSI LANGSUNG TOTALAN + PECAH MULTI-CUSTOMER (KHUSUS ADMIN & OWNER) -->
+                <!-- OPSI LANGSUNG TOTALAN + PECAH MULTI-PEMBELI (KHUSUS ADMIN & OWNER) -->
                 <div id="mLangsungTotalanWrap" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 space-y-2.5">
                   <label class="flex items-start gap-2.5 cursor-pointer select-none">
                     <input type="checkbox" id="chkLangsungTotalan" onchange="toggleLangsungTotalanUI_(); resetReqId('muatan')" class="w-4 h-4 mt-0.5 accent-emerald-700 shrink-0">
@@ -1552,8 +1572,8 @@
                   </label>
                   <div id="mMultiCustSplitWrap" class="hidden pt-2 border-t border-emerald-200 space-y-2">
                     <div class="flex justify-between items-center gap-2">
-                      <span class="text-[11px] font-extrabold text-emerald-950">Opsional: Bagi Langsung ke 2+ Customer</span>
-                      <button type="button" onclick="tambahBarisSplitCust_()" class="min-h-[34px] px-3 rounded-lg bg-white border border-emerald-400 text-emerald-900 text-[11px] font-extrabold">+ Tambah Customer</button>
+                      <span class="text-[11px] font-extrabold text-emerald-950">Opsional: Bagi Langsung ke 2+ Pembeli</span>
+                      <button type="button" onclick="tambahBarisSplitCust_()" class="min-h-[34px] px-3 rounded-lg bg-white border border-emerald-400 text-emerald-900 text-[11px] font-extrabold">+ Tambah Pembeli</button>
                     </div>
                     <div id="mCustSplitRows" class="space-y-2"></div>
                   </div>
@@ -1589,9 +1609,12 @@
             <div class="flex items-start justify-between gap-2 mb-3">
               <div>
                 <h3 class="font-extrabold text-base text-slate-900">Terima Pindah Mobil (Estafet)</h3>
-                <p class="text-xs text-slate-600">Hitung karung/wadah secara fisik saat pindah ke mobil kita, lalu foto muatan di bak mobil.</p>
+                <p class="text-xs text-slate-600">Hitung wadah secara fisik saat pindah ke mobil kita, lalu foto muatan di bak mobil.</p>
               </div>
-              <button type="button" id="btnBackSupirEstafet" onclick="switchSupirNav('TUGAS')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold shrink-0">← Tugas</button>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" id="btnBackStaffEstafet" onclick="switchMuatanSub('DAFTAR')" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">← Kembali</button>
+                <button type="button" id="btnBackSupirEstafet" onclick="switchSupirNav('TUGAS')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">← Tugas</button>
+              </div>
             </div>
 
             <!-- STEPPER VISUAL 3 LANGKAH ESTAFET (KHUSUS SOPIR) -->
@@ -1658,19 +1681,31 @@
         <!-- ========================================================= -->
         <!-- VIEW 3: SORTIR & HARGA (OWNER & ADMIN)                    -->
         <!-- ========================================================= -->
-        <section id="viewSortir" class="hidden space-y-4">
-          <div class="subtab-bar grid grid-cols-2 sm:flex gap-1">
-            <button type="button" id="btnSSubInput" onclick="switchSortirSub('INPUT')" class="subtab active sm:flex-1">+ Catat Sortir</button>
-            <button type="button" id="btnSSubPending" onclick="switchSortirSub('PENDING')" class="subtab sm:flex-1">Harga Jual <span class="bdg-sortir hidden ml-1 bg-orange-500 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
-            <button type="button" id="btnSSubBeli" onclick="switchSortirSub('BELI')" class="subtab sm:flex-1">Harga Beli <span class="bdg-keu hidden ml-1 bg-blue-600 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
-            <button type="button" id="btnSSubRiwayat" onclick="switchSortirSub('RIWAYAT')" class="subtab sm:flex-1">Cek Susut & BS</button>
+        <section id="viewSortir" class="hidden space-y-3.5">
+          <!-- BAR HEADER & 3 SUBTAB DATA SORTIR (PAS 1 BARIS DI HP 360PX) -->
+          <div id="sortirListHeader" class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">Sortir & Harga</h3>
+                <p class="text-[11px] text-slate-600 truncate">Tetapkan harga jual/beli menyusul atau atur susut & BS.</p>
+              </div>
+              <button type="button" onclick="switchSortirSub('INPUT')" class="min-h-[44px] sm:min-h-[40px] px-4 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-extrabold shrink-0">+ Catat Sortir</button>
+            </div>
+            <div class="subtab-bar grid grid-cols-3 gap-1">
+              <button type="button" id="btnSSubPending" onclick="switchSortirSub('PENDING')" class="subtab !px-1.5">Harga Jual <span class="bdg-sortir hidden ml-0.5 bg-orange-500 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
+              <button type="button" id="btnSSubBeli" onclick="switchSortirSub('BELI')" class="subtab !px-1.5">Harga Beli <span class="bdg-keu hidden ml-0.5 bg-blue-600 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
+              <button type="button" id="btnSSubRiwayat" onclick="switchSortirSub('RIWAYAT')" class="subtab !px-1.5">Susut & BS</button>
+            </div>
           </div>
 
           <!-- SUB 3A: FORM SORTIR MULTI-BARIS (CEPAT & MINIM SALAH KETIK) -->
-          <div id="sSubInput" class="card p-4 lg:p-6 max-w-3xl space-y-5">
-            <div class="pb-3 border-b border-slate-200">
-              <h3 class="font-extrabold text-base text-slate-900">Catat Hasil Sortir</h3>
-              <p class="text-xs text-slate-600 mt-0.5">Kolom bertanda <span class="req-star">*</span> wajib diisi. Tambah baris baru otomatis menyalin nama pembeli terakhir agar input lebih cepat.</p>
+          <div id="sSubInput" class="hidden card p-4 lg:p-6 max-w-3xl mx-auto space-y-5">
+            <div class="pb-3 border-b border-slate-200 flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-extrabold text-base text-slate-900">Catat Hasil Sortir</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Kolom bertanda <span class="req-star">*</span> wajib diisi. Tambah baris baru otomatis menyalin nama Pembeli terakhir.</p>
+              </div>
+              <button type="button" onclick="kembaliDariFormSortir_()" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold shrink-0">← Kembali</button>
             </div>
 
             <!-- TANGGAL SORTIR (OPSIONAL INPUT MUNDUR) -->
@@ -1762,21 +1797,33 @@
         <!-- ========================================================= -->
         <!-- VIEW 4: UANG & BUKU SALDO MITRA (OWNER & ADMIN)           -->
         <!-- ========================================================= -->
-        <section id="viewKeuangan" class="hidden space-y-4">
-          <div class="subtab-bar flex gap-1 overflow-x-auto">
-            <button type="button" id="btnKSubMitra" onclick="switchKeuSub('MITRA')" class="subtab active flex-1">Buku Saldo</button>
-            <button type="button" id="btnKSubCatat" onclick="switchKeuSub('CATAT')" class="subtab flex-1">+ Catat Uang</button>
-            <button type="button" id="btnKSubRiwayat" onclick="switchKeuSub('RIWAYAT')" class="subtab flex-1">Riwayat Kas</button>
+        <section id="viewKeuangan" class="hidden space-y-3.5">
+          <!-- BAR HEADER & 2 SUBTAB DATA KEUANGAN -->
+          <div id="keuListHeader" class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900 leading-tight">Keuangan & Buku Saldo</h3>
+                <p class="text-[11px] text-slate-600 truncate">Saldo bersih Mitra (Pemasok & Pembeli) serta riwayat kas.</p>
+              </div>
+              <button type="button" onclick="switchKeuSub('CATAT')" class="min-h-[44px] sm:min-h-[40px] px-4 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-extrabold shrink-0">+ Catat Uang</button>
+            </div>
+            <div class="subtab-bar grid grid-cols-2 gap-1">
+              <button type="button" id="btnKSubMitra" onclick="switchKeuSub('MITRA')" class="subtab active">Buku Saldo Mitra</button>
+              <button type="button" id="btnKSubRiwayat" onclick="switchKeuSub('RIWAYAT')" class="subtab">Riwayat Kas</button>
+            </div>
           </div>
 
           <!-- SUB 4A: FORM CATAT UANG TERPISAH JELAS (MASUK / KELUAR / BIAYA) -->
-          <div id="kSubCatat" class="hidden card p-4 lg:p-5 max-w-2xl space-y-4">
+          <div id="kSubCatat" class="hidden card p-4 lg:p-5 max-w-2xl mx-auto space-y-4">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <h3 id="kFormTitle" class="font-extrabold text-base text-slate-900">Catat Uang Masuk</h3>
-                <p id="kFormSub" class="text-xs text-slate-600">Pilih arah uang terlebih dahulu agar tidak tertukar antara masuk dan keluar.</p>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 id="kFormTitle" class="font-extrabold text-base text-slate-900">Catat Uang Masuk</h3>
+                  <span id="kDirBadge" class="badge b-ok shrink-0">+ MASUK</span>
+                </div>
+                <p id="kFormSub" class="text-xs text-slate-600 mt-0.5">Pilih arah uang terlebih dahulu agar tidak tertukar antara masuk dan keluar.</p>
               </div>
-              <span id="kDirBadge" class="badge b-ok shrink-0">+ MASUK</span>
+              <button type="button" onclick="kembaliDariFormKeu_()" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold shrink-0">← Kembali</button>
             </div>
 
             <!-- TANGGAL TRANSAKSI UANG (OPSIONAL INPUT MUNDUR) -->
@@ -1937,10 +1984,10 @@
         <!-- VIEW 5: LAPORAN, AUDIT & PENGATURAN (KHUSUS OWNER)        -->
         <!-- ========================================================= -->
         <section id="viewAudit" class="hidden space-y-4">
-          <div class="subtab-bar flex gap-1 overflow-x-auto">
-            <button type="button" id="btnASubAlert" onclick="switchAuditSub('ALERT')" class="subtab st-red active flex-1">Peringatan & Setor <span class="bdg-audit hidden ml-1 bg-red-600 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
-            <button type="button" id="btnASubLaporan" onclick="switchAuditSub('LAPORAN')" class="subtab flex-1">Laporan Periode</button>
-            <button type="button" id="btnASubMaster" onclick="switchAuditSub('MASTER')" class="subtab flex-1">Pengaturan</button>
+          <div class="subtab-bar grid grid-cols-3 gap-1">
+            <button type="button" id="btnASubAlert" onclick="switchAuditSub('ALERT')" class="subtab st-red active !px-1.5">Peringatan <span class="bdg-audit hidden ml-0.5 bg-red-600 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
+            <button type="button" id="btnASubLaporan" onclick="switchAuditSub('LAPORAN')" class="subtab !px-1.5">Laporan</button>
+            <button type="button" id="btnASubMaster" onclick="switchAuditSub('MASTER')" class="subtab !px-1.5">Pengaturan</button>
           </div>
 
           <!-- SUB 5D: LAPORAN REKAP RENTANG TANGGAL -->
@@ -2205,7 +2252,7 @@
             <circle class="ico-fill ico-stroke" cx="17.5" cy="17.5" r="2" stroke-width="2"/>
           </svg>
         </span>
-        <span class="mob-lbl">Muat</span>
+        <span class="mob-lbl">Kiriman</span>
         <span class="bdg-estafet hidden absolute bg-amber-500 text-white text-[9.5px] font-extrabold rounded-full num">0</span>
       </button>
 
@@ -2234,7 +2281,7 @@
             <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 8a2.5 2.5 0 0 1 2.5-2.5h13A2.5 2.5 0 0 1 21 8v8.5A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5V8zm12 4.25a1.25 1.25 0 1 0 2.5 0 1.25 1.25 0 0 0-2.5 0zM3 9.5h18"/>
           </svg>
         </span>
-        <span class="mob-lbl">Uang</span>
+        <span class="mob-lbl">Keuangan</span>
       </button>
     </nav>
 
@@ -2325,10 +2372,10 @@
             </div>
             <span class="text-base font-black">→</span>
           </button>
-          <button type="button" onclick="pilihQuickCatat_('Muatan','ESTAFET')" class="w-full min-h-[54px] px-4 py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-400 text-amber-950 text-left flex items-center justify-between gap-3">
+          <button type="button" id="btnQuickEstafet" onclick="pilihQuickCatat_('Muatan','ESTAFET')" class="hidden w-full min-h-[54px] px-4 py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-400 text-amber-950 text-left flex items-center justify-between gap-3">
             <div>
               <div class="font-extrabold text-sm">Terima Pindah Mobil (Estafet)</div>
-              <div class="text-[11px] text-amber-900">Konfirmasi fisik karung saat pindah mobil</div>
+              <div class="text-[11px] text-amber-900">Konfirmasi fisik wadah saat pindah mobil</div>
             </div>
             <span class="bdg-estafet hidden bg-amber-600 text-white text-xs font-extrabold px-2 py-0.5 rounded-full num">0</span>
           </button>
@@ -2433,8 +2480,8 @@
 
         <div id="korHargaBaruWrap" class="hidden space-y-2">
           <div id="korCustEditWrap" class="hidden">
-            <label for="korCustBaru" class="block font-bold text-slate-700 mb-1">Nama Customer / Pembeli</label>
-            <input type="text" id="korCustBaru" list="dbMitraOptions" oninput="updatePreviewKoreksiHarga()" placeholder="Pilih atau ketik nama Customer yang benar" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold">
+            <label for="korCustBaru" class="block font-bold text-slate-700 mb-1">Nama Pembeli</label>
+            <input type="text" id="korCustBaru" list="dbMitraOptions" oninput="updatePreviewKoreksiHarga()" placeholder="Pilih atau ketik nama Pembeli yang benar" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold">
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
@@ -2492,7 +2539,7 @@
             <button type="button" id="pbsChkPem" onclick="togglePbsPihak('PEM')" class="chip">Pemasok</button>
             <button type="button" id="pbsChkDist" onclick="togglePbsPihak('DIST')" class="chip">Distributor (Susut Kita)</button>
             <span id="pbsTicketCustChips" class="contents"></span>
-            <button type="button" onclick="tambahBarisBsCust('', '', '', 'BS (Tanggungan)', true)" class="chip border-dashed border-[#1E3A8A] text-[#1E3A8A]">+ Customer Lain</button>
+            <button type="button" onclick="tambahBarisBsCust('', '', '', 'BS (Tanggungan)', true)" class="chip border-dashed border-[#1E3A8A] text-[#1E3A8A]">+ Pembeli Lain</button>
           </div>
           <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-200">
             <button type="button" onclick="bagiRataPotBs('PIHAK')" class="flex-1 min-h-[36px] px-3 rounded-lg bg-[#1E3A8A] hover:bg-[#172554] text-white font-bold text-[11.5px]">Bagi Rata per Pihak</button>
@@ -2528,10 +2575,10 @@
           </div>
         </div>
 
-        <!-- 3B. PORSI MULTI-CUSTOMER (LANGSUNG MASUK HASIL SORTIR & NOTA PEMBELI) -->
+        <!-- 3B. PORSI MULTI-PEMBELI (LANGSUNG MASUK HASIL SORTIR & NOTA PEMBELI) -->
         <div id="pbsSecCust" class="hidden p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
           <div class="flex justify-between items-center">
-            <span class="font-extrabold text-[#1E3A8A]">Customer · Masuk Hasil Sortir & Nota</span>
+            <span class="font-extrabold text-[#1E3A8A]">Pembeli · Masuk Hasil Sortir & Nota</span>
             <span id="pbsKgCustBadge" class="badge b-info num">0 kg</span>
           </div>
           <div id="pbsCustRows" class="space-y-2"></div>
@@ -2639,7 +2686,7 @@
     <div class="app-modal-panel bg-white shadow-2xl max-w-md border border-slate-200">
       <div class="bg-[#1E3A8A] text-white px-5 py-3.5 border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
         <div>
-          <div class="font-extrabold text-sm">Ubah Alur / Status / Batalkan Kiriman</div>
+          <div class="font-extrabold text-sm">Edit / Batalkan Kiriman</div>
           <div id="emSubId" class="text-[11px] text-blue-100">MT-...</div>
         </div>
         <button type="button" onclick="tutupModalEditMuatan()" class="min-h-[34px] px-3 rounded-xl bg-white/15 text-xs font-bold">Tutup</button>
@@ -2650,9 +2697,9 @@
         <div id="emAlurWrap" class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5">
           <label for="emUbahAlur" class="block font-bold text-amber-950">Alur Barang</label>
           <select id="emUbahAlur" onchange="toggleEmAlur_()" class="w-full border border-amber-300 px-2.5 py-2 rounded-xl bg-white font-bold">
-            <option value="LANGSUNG">Pemasok → Customer (Kirim Langsung)</option>
+            <option value="LANGSUNG">Pemasok → Pembeli (Kirim Langsung)</option>
             <option value="PEMASOK_GUDANG">Pemasok → Gudang (Masuk Stok Gudang)</option>
-            <option value="GUDANG_CUSTOMER">Gudang → Customer (Kirim dari Stok Gudang)</option>
+            <option value="GUDANG_CUSTOMER">Gudang → Pembeli (Kirim dari Stok Gudang)</option>
           </select>
         </div>
         <div id="emJalurBlock" class="grid grid-cols-1 gap-2">
@@ -2673,7 +2720,7 @@
           <input type="text" id="emAsal" list="dbMitraOptions" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
         </div>
         <div id="emTujuanWrap">
-          <label for="emTujuan" class="block font-bold text-slate-700 mb-1">Tujuan / Customer</label>
+          <label for="emTujuan" class="block font-bold text-slate-700 mb-1">Tujuan / Pembeli</label>
           <input type="text" id="emTujuan" list="dbMitraOptions" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
         </div>
         <div class="grid grid-cols-2 gap-2">
@@ -3731,7 +3778,7 @@
       if (tHelp) {
         tHelp.innerText = isSupir
           ? 'Isi tujuan kirim (nama pembeli, pasar, atau kota tujuan).'
-          : 'Isi kota/rute atau nama Customer untuk lanjut ke Timbangan.';
+          : 'Isi kota/rute atau nama Pembeli untuk lanjut ke Timbangan.';
       }
 
       const banner = document.getElementById('mAlurInfoBanner');
@@ -3743,7 +3790,7 @@
             : '<b>Pemasok → Gudang:</b> Masuk stok gudang per Jenis (tanpa Grade). Centang <b>Langsung Totalan</b> jika harga sudah deal, atau kosongkan untuk menyusul.';
         } else if (isGC) {
           banner.classList.remove('hidden');
-          banner.innerHTML = '<b>Gudang → Customer:</b> Pilih Jenis Komoditas & timbang keluar. Stok Gudang otomatis berkurang per Jenis.';
+          banner.innerHTML = '<b>Gudang → Pembeli:</b> Pilih Jenis Komoditas & timbang keluar. Stok Gudang otomatis berkurang per Jenis.';
         } else {
           banner.classList.add('hidden');
         }
@@ -3770,6 +3817,8 @@
       document.getElementById('btnResetSupirMuat')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('btnBackSupirMuat')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('btnBackSupirEstafet')?.classList.toggle('hidden', !isMuatWizardMode);
+      document.getElementById('btnBackStaffMuat')?.classList.toggle('hidden', isMuatWizardMode);
+      document.getElementById('btnBackStaffEstafet')?.classList.toggle('hidden', isMuatWizardMode);
       document.getElementById('mWizSummary')?.classList.toggle('hidden', !isMuatWizardMode || muatWizStep !== 4);
 
       setMuatAlur_(muatAlur);
@@ -3948,8 +3997,9 @@
       document.getElementById('desktopQuickActions').classList.toggle('hidden', isSupir);
       document.getElementById('mobileBottomNav').classList.toggle('hidden', isSupir);
       document.getElementById('supirBottomNav')?.classList.toggle('hidden', !isSupir);
-      document.getElementById('muatanSubTabBar')?.classList.toggle('hidden', isSupir);
-      document.getElementById('btnMSubDaftar').classList.remove('hidden');
+      document.getElementById('muatanListHeader')?.classList.toggle('hidden', isSupir);
+      document.getElementById('btnBackStaffMuat')?.classList.toggle('hidden', isSupir);
+      document.getElementById('btnBackStaffEstafet')?.classList.toggle('hidden', isSupir);
 
       document.getElementById('supirFilterBar')?.classList.toggle('hidden', !isSupir);
       document.getElementById('mFilterSelect')?.classList.toggle('hidden', isSupir);
@@ -3974,10 +4024,10 @@
       const views = ['Dashboard', 'Muatan', 'Sortir', 'Keuangan', 'Audit'];
       const titles = {
         Dashboard: ['Beranda Operasional', 'Pantau antrean kerja harian, stok gudang, saldo mitra, dan kiriman terbaru'],
-        Muatan: ['Muat & Estafet', 'Daftar kiriman, catat muat barang (langsung / gudang), dan terima pindah mobil'],
-        Sortir: ['Sortir & Harga', 'Catat sortir, tetapkan harga jual pembeli & harga beli pemasok, serta cek susut dan BS'],
-        Keuangan: ['Uang & Mitra', 'Pantau Buku Saldo mitra, catat uang masuk/keluar, dan cetak Rekening Koran'],
-        Audit: ['Laporan & Kontrol Owner', 'Peringatan & setor tunai, laporan periode, catatan aktivitas, dan pengaturan']
+        Muatan: ['Daftar Kiriman', 'Pantau kiriman berjalan, catat muat barang baru, dan konfirmasi pindah mobil'],
+        Sortir: ['Sortir & Harga', 'Tetapkan harga jual/beli menyusul, catat sortir, serta atur susut dan BS'],
+        Keuangan: ['Keuangan & Buku Saldo', 'Pantau saldo bersih Mitra (Pemasok & Pembeli), catat uang, dan cetak Rekening Koran'],
+        Audit: ['Kontrol Owner', 'Peringatan & setor tunai, laporan periode, catatan aktivitas, dan pengaturan']
       };
       views.forEach(v => {
         document.getElementById('view' + v).classList.toggle('hidden', v !== name);
@@ -4058,25 +4108,68 @@
 
     function toggleSubTabs_(map, activeKey) {
       Object.keys(map).forEach(k => {
-        document.getElementById(map[k][0]).classList.toggle('hidden', k !== activeKey);
-        document.getElementById(map[k][1]).classList.toggle('active', k === activeKey);
+        document.getElementById(map[k][0])?.classList.toggle('hidden', k !== activeKey);
+        if (map[k][1]) document.getElementById(map[k][1])?.classList.toggle('active', k === activeKey);
       });
     }
     function switchMuatanSub(k) {
+      const isSupir = currentUser && currentUser.role === 'SUPIR';
       document.getElementById('mSubSupirTugas')?.classList.add('hidden');
       document.getElementById('mSubSupirAkun')?.classList.add('hidden');
+      document.getElementById('muatanListHeader')?.classList.toggle('hidden', isSupir || k !== 'DAFTAR');
       toggleSubTabs_({
-        DAFTAR: ['mSubDaftar', 'btnMSubDaftar'],
-        BARU: ['mSubBaru', 'btnMSubBaru'],
-        ESTAFET: ['mSubEstafet', 'btnMSubEstafet']
+        DAFTAR: ['mSubDaftar', ''],
+        BARU: ['mSubBaru', ''],
+        ESTAFET: ['mSubEstafet', '']
       }, k);
       if (k === 'BARU') setMuatAlur_(muatAlur);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function switchSortirSub(k) {
-      toggleSubTabs_({ INPUT: ['sSubInput', 'btnSSubInput'], PENDING: ['sSubPending', 'btnSSubPending'], BELI: ['kSubBeli', 'btnSSubBeli'], RIWAYAT: ['sSubRiwayat', 'btnSSubRiwayat'] }, k);
+      document.getElementById('sortirListHeader')?.classList.toggle('hidden', k === 'INPUT');
+      toggleSubTabs_({ INPUT: ['sSubInput', ''], PENDING: ['sSubPending', 'btnSSubPending'], BELI: ['kSubBeli', 'btnSSubBeli'], RIWAYAT: ['sSubRiwayat', 'btnSSubRiwayat'] }, k);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function switchKeuSub(k) {
-      toggleSubTabs_({ CATAT: ['kSubCatat', 'btnKSubCatat'], MITRA: ['kSubMitra', 'btnKSubMitra'], RIWAYAT: ['kSubRiwayat', 'btnKSubRiwayat'] }, k);
+      document.getElementById('keuListHeader')?.classList.toggle('hidden', k === 'CATAT');
+      toggleSubTabs_({ CATAT: ['kSubCatat', ''], MITRA: ['kSubMitra', 'btnKSubMitra'], RIWAYAT: ['kSubRiwayat', 'btnKSubRiwayat'] }, k);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function kembaliDariFormMuat_() {
+      const dirty = !!(
+        (document.getElementById('mBerat')?.value || '').trim() ||
+        (document.getElementById('mAsal')?.value || '').trim() ||
+        (document.getElementById('mTujuan')?.value || '').trim() ||
+        (document.getElementById('mFotoData')?.value || '').trim()
+      );
+      if (dirty) {
+        const ok = await askConfirm('Tutup Form Muat Barang?', 'Isian yang belum disimpan tetap aman jika Anda membuka form lagi sebelum keluar akun.', [['Status', 'Belum disimpan']], 'Ya, Kembali ke Daftar');
+        if (!ok) return;
+      }
+      switchMuatanSub('DAFTAR');
+    }
+
+    async function kembaliDariFormSortir_() {
+      let totB = 0;
+      document.querySelectorAll('#sortirRowsContainer .row-berat').forEach(el => { totB += Number(el.value || 0); });
+      const dirty = totB > 0 || !!(document.getElementById('sFotoData')?.value || '').trim();
+      if (dirty) {
+        const ok = await askConfirm('Tutup Form Catat Sortir?', 'Angka sortir yang sedang diketik belum disimpan.', [['Status', 'Belum disimpan']], 'Ya, Kembali');
+        if (!ok) return;
+      }
+      const hasPendJual = (appData.pendingHargaList || []).length > 0;
+      const hasPendBeli = ((appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length) > 0;
+      switchSortirSub(hasPendJual ? 'PENDING' : (hasPendBeli ? 'BELI' : 'RIWAYAT'));
+    }
+
+    async function kembaliDariFormKeu_() {
+      const dirty = parseRibuan(document.getElementById('kNominal')?.value || '') > 0 || !!(document.getElementById('kFotoData')?.value || '').trim();
+      if (dirty) {
+        const ok = await askConfirm('Tutup Form Catat Uang?', 'Data pembayaran yang sedang diketik belum disimpan.', [['Status', 'Belum disimpan']], 'Ya, Kembali ke Buku Saldo');
+        if (!ok) return;
+      }
+      switchKeuSub('MITRA');
     }
     function switchAuditSub(k) {
       const key = k === 'SALDO_AWAL' ? 'MASTER' : k;
@@ -4168,8 +4261,16 @@
     }
 
     function renderAllViews() {
-      // Update badge antrean di sidebar & bottom nav
-      setBadgeCount_('bdg-estafet', (appData.estafetList || []).length);
+      // Update badge antrean di sidebar, bottom nav, & banner Estafet kontekstual
+      const nEstafetAll = (appData.estafetList || []).length;
+      setBadgeCount_('bdg-estafet', nEstafetAll);
+      const estBan = document.getElementById('muatanEstafetBanner');
+      if (estBan) {
+        estBan.classList.toggle('hidden', nEstafetAll <= 0);
+        const txt = estBan.querySelector('.bdg-estafet-txt');
+        if (txt) txt.innerText = nEstafetAll;
+      }
+      document.getElementById('btnQuickEstafet')?.classList.toggle('hidden', nEstafetAll <= 0);
       setBadgeCount_('bdg-sortir', (appData.pendingHargaList || []).length);
       const nBeliAll = (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length;
       setBadgeCount_('bdg-keu', nBeliAll);
@@ -4213,11 +4314,18 @@
         syncMuatStep1Cards_();
         renderEstafetSupirCards_();
         const cardEst = document.getElementById('btnSupirCardEstafet');
+        const subEst = document.getElementById('supirEstafetSubTxt');
         if (cardEst) {
-          const adaEst = (appData.estafetList || []).length > 0;
+          const adaEst = nEstafetAll > 0;
           cardEst.classList.toggle('border-amber-500', adaEst);
           cardEst.classList.toggle('bg-amber-50/40', adaEst);
           cardEst.classList.toggle('border-slate-300', !adaEst);
+          cardEst.classList.toggle('opacity-75', !adaEst);
+          if (subEst) {
+            subEst.innerText = adaEst
+              ? `${nEstafetAll} kiriman menunggu diterima — hitung fisik wadah & foto bak.`
+              : 'Belum ada kiriman estafet di jalan saat ini.';
+          }
         }
         renderActiveViewIfDirty_();
         return;
@@ -4267,7 +4375,7 @@
         { label: 'Pindah Mobil di Jalan', val: nEstafet + ' kiriman', sub: 'Menunggu diterima', tone: nEstafet ? 'border-t-amber-500 text-amber-950' : 'border-t-slate-300 text-slate-900', action: `jumpToForm('Muatan','ESTAFET')` },
         { label: 'Belum Sortir', val: nBelumSortir + ' kiriman', sub: 'Siap dibongkar', tone: nBelumSortir ? 'border-t-sky-600 text-sky-950' : 'border-t-slate-300 text-slate-900', action: `switchMainView('Muatan'); switchMuatanSub('DAFTAR'); setMuatanFilter('BELUM_SORTIR')` },
         { label: 'Belum Harga Jual', val: nPendingJual + ' item', sub: 'Harga susulan', tone: nPendingJual ? 'border-t-orange-500 text-orange-950' : 'border-t-slate-300 text-slate-900', action: `jumpToForm('Sortir','PENDING')` },
-        { label: 'Belum Harga Beli', val: nPendingBeli + ' kiriman', sub: 'Pemasok belum isi', tone: nPendingBeli ? 'border-t-[#1E3A8A] text-[#1E3A8A]' : 'border-t-slate-300 text-slate-900', action: `jumpToForm('Sortir','BELI')` },
+        { label: 'Belum Harga Beli', val: nPendingBeli + ' item', sub: 'Menunggu ditetapkan', tone: nPendingBeli ? 'border-t-[#1E3A8A] text-[#1E3A8A]' : 'border-t-slate-300 text-slate-900', action: `jumpToForm('Sortir','BELI')` },
         { label: 'Piutang Pembeli', val: formatRp(totalPiutang), sub: 'Tagihan beredar', tone: 'border-t-[#DC2626] text-red-900', action: `jumpToForm('Keuangan','MITRA'); setMitraFilter('PIUTANG')` },
         { label: 'Utang Pemasok', val: formatRp(totalHutang), sub: 'Kewajiban bayar', tone: 'border-t-slate-600 text-slate-950', action: `jumpToForm('Keuangan','MITRA'); setMitraFilter('HUTANG')` }
       ];
@@ -6770,7 +6878,7 @@
           if (!isSupirView) {
             quickBtns.push(`<button type="button" onclick="openShortcut('BAYAR','${escHtml(m.id)}')" class="min-h-[40px] px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">+ Catat Bayar</button>`);
             if (!String(m.status || '').startsWith('BATAL')) {
-              quickBtns.push(`<button type="button" onclick="bukaModalEditMuatan()" class="min-h-[40px] px-3 rounded-xl bg-white border border-slate-300 hover:border-[#1E3A8A] text-[#1E3A8A] text-xs font-bold">Ubah Alur / Hapus</button>`);
+              quickBtns.push(`<button type="button" onclick="bukaModalEditMuatan()" class="min-h-[40px] px-3 rounded-xl bg-white border border-slate-300 hover:border-[#1E3A8A] text-[#1E3A8A] text-xs font-bold">Edit / Batal Kiriman</button>`);
             }
           }
 
@@ -6865,12 +6973,18 @@
                     const hrgVal = isMgRow ? Number(s.hargaBeli || 0) : Number(s.harga || 0);
                     const subVal = isMgRow ? Number(s.subtotalBeli || 0) : Number(s.subtotal || 0);
                     const hrgHtml = isStokGudang ? 'Stok' : (isBsPemRow ? '<span class="badge b-neutral">Rp 0 (BS)</span>' : (hrgVal > 0 ? formatRp(hrgVal) : '<span class="badge b-warn">Menyusul</span>'));
-                    const editLbl = (isStokGudang || isBsPemRow) ? 'Ubah Berat' : (isMgRow ? 'Ubah Berat/Harga Beli' : 'Ubah Customer/Berat/Harga');
+                    const editLbl = (isStokGudang || isBsPemRow) ? 'Ubah Berat' : (isMgRow ? 'Ubah Berat/Harga Beli' : 'Ubah Pembeli/Berat/Harga');
                     return `
                     <tr class="${isVoid ? 'opacity-50 line-through bg-slate-50' : ''}">
                       <td class="p-2">
                         <div class="font-bold text-slate-900">${escHtml(s.customer)} ${isVoid ? '<span class="badge b-neutral ml-1">BATAL</span>' : ''}</div>
-                        <div class="text-[11px] text-slate-500">${escHtml(s.grade)} · ${escHtml(s.tgl)}${!isSupirView && s.foto && String(s.foto).startsWith('http') ? ` · <button type="button" data-url="${escHtml(s.foto)}" data-title="Nota Sortir · ${escHtml(s.customer)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="text-[#1E40AF] font-bold underline">Nota</button>` : ''}${canEditRow ? ` · <button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${hrgVal}" data-subtotal="${subVal}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="text-[#1E3A8A] font-bold underline">${editLbl}</button>` : ''}${canVoid ? ` · <button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-info="${escHtml(s.customer)} · ${escHtml(s.grade)} ${s.berat} kg" onclick="bukaModalKoreksi('VOID_SORTIR', this.dataset)" class="text-red-700 font-bold underline">Batal</button>` : ''}</div>
+                        <div class="text-[11px] text-slate-500">${escHtml(s.grade)} · ${escHtml(s.tgl)}</div>
+                        ${!isSupirView && ((s.foto && String(s.foto).startsWith('http')) || canEditRow || canVoid) ? `
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                          ${s.foto && String(s.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(s.foto)}" data-title="Nota Sortir · ${escHtml(s.customer)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="min-h-[30px] px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1E40AF] text-[11px] font-bold">Foto Nota</button>` : ''}
+                          ${canEditRow ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${hrgVal}" data-subtotal="${subVal}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="min-h-[30px] px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] text-[11px] font-bold">${editLbl}</button>` : ''}
+                          ${canVoid ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-info="${escHtml(s.customer)} · ${escHtml(s.grade)} ${s.berat} kg" onclick="bukaModalKoreksi('VOID_SORTIR', this.dataset)" class="min-h-[30px] px-2.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold">Batal</button>` : ''}
+                        </div>` : ''}
                       </td>
                       <td class="p-2 text-right num font-bold">${s.berat} kg</td>
                       ${isSupirView ? '' : `<td class="p-2 text-right num">${hrgHtml}</td><td class="p-2 text-right num font-bold">${subVal > 0 ? formatRp(subVal) : '-'}</td>`}
@@ -6897,7 +7011,7 @@
                 const hrgVal = isMgRow ? Number(s.hargaBeli || 0) : Number(s.harga || 0);
                 const subVal = isMgRow ? Number(s.subtotalBeli || 0) : Number(s.subtotal || 0);
                 const hrgHtml = isStokGudang ? 'Stok Gudang' : (isBsPemRow ? '<span class="badge b-neutral">Rp 0 (BS)</span>' : (hrgVal > 0 ? '@ ' + formatRp(hrgVal) : '<span class="badge b-warn">Harga Menyusul</span>'));
-                const editLbl = (isStokGudang || isBsPemRow) ? 'Ubah Berat' : (isMgRow ? 'Ubah Berat/Harga Beli' : 'Ubah Customer/Berat/Harga');
+                const editLbl = (isStokGudang || isBsPemRow) ? 'Ubah Berat' : (isMgRow ? 'Ubah Berat/Harga Beli' : 'Ubah Pembeli/Berat/Harga');
                 return `
                 <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1.5 ${isVoid ? 'opacity-50 line-through bg-slate-50' : ''}">
                   <div class="flex justify-between items-start gap-2">
@@ -7249,7 +7363,7 @@
         modeWrap.classList.add('hidden');
         document.getElementById('korTitle').innerText = isGudang
           ? 'Ubah Berat'
-          : (isMasukGdgRow ? 'Ubah Berat & Harga Beli Gudang' : (isJual ? 'Ubah Customer, Berat & Harga' : 'Ubah Berat & Harga Beli Pemasok'));
+          : (isMasukGdgRow ? 'Ubah Berat & Harga Beli Gudang' : (isJual ? 'Ubah Pembeli, Berat & Harga' : 'Ubah Berat & Harga Beli Pemasok'));
         document.getElementById('korBeratLbl').innerText = isJual ? 'Berat Sortir Baru (Kg)' : 'Berat Bersih Baru (Kg)';
         document.getElementById('korHargaInputCol').classList.toggle('hidden', isGudang);
         document.getElementById('korCustEditWrap')?.classList.toggle('hidden', !canEditCust);
@@ -8500,8 +8614,8 @@
       row.innerHTML = `
         <div class="flex gap-1.5 items-end">
           <div class="flex-1">
-            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Nama Customer</label>
-            <input type="text" data-mitra-picker="1" value="${escHtml(nama)}" oninput="resetReqId('potBs'); renderBsCustChipsState_()" placeholder="Pilih atau ketik customer" class="pbs-c-nama w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs font-semibold">
+            <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Nama Pembeli</label>
+            <input type="text" data-mitra-picker="1" value="${escHtml(nama)}" oninput="resetReqId('potBs'); renderBsCustChipsState_()" placeholder="Pilih atau ketik Pembeli" class="pbs-c-nama w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs font-semibold">
           </div>
           <button type="button" onclick="this.closest('.pbs-cust-row').remove(); resetReqId('potBs'); syncPbsVisibility_(); hitungPotBs()" class="min-h-[36px] px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-bold text-[11px] shrink-0">Hapus</button>
         </div>
@@ -8720,7 +8834,7 @@
 
       document.getElementById('pbsInfoBox').innerHTML = `
         <div class="font-extrabold text-slate-900">${escHtml(m.id)} · ${escHtml(m.komoditas)}</div>
-        <div class="text-slate-700">Pemasok: <b>${escHtml(m.asal)}</b> · Customer: <b>${ticketCusts.length ? escHtml(ticketCusts.join(', ')) : '-'}</b></div>
+        <div class="text-slate-700">Pemasok: <b>${escHtml(m.asal)}</b> · Pembeli: <b>${ticketCusts.length ? escHtml(ticketCusts.join(', ')) : '-'}</b></div>
         <div class="text-[11px] text-slate-600 num">Bersih <b>${m.netto} kg</b> · Sortir <b>${m.tersortir} kg</b> · Sisa/Susut saat ini: <b class="${sisaBelumSortir > 0 ? 'text-red-700' : 'text-slate-700'}">${sisaBelumSortir} kg</b></div>
         ${existingHtml}
       `;
@@ -9443,7 +9557,7 @@
       const tipeCur = m.tipeAlur || 'LANGSUNG';
 
       document.getElementById('emIdMuatan').value = m.id;
-      document.getElementById('emSubId').innerText = `${m.id} · ${tipeCur === 'PEMASOK_GUDANG' ? 'Pemasok → Gudang' : (tipeCur === 'GUDANG_CUSTOMER' ? 'Gudang → Customer' : 'Pemasok → Customer')}`;
+      document.getElementById('emSubId').innerText = `${m.id} · ${tipeCur === 'PEMASOK_GUDANG' ? 'Pemasok → Gudang' : (tipeCur === 'GUDANG_CUSTOMER' ? 'Gudang → Pembeli' : 'Pemasok → Pembeli')}`;
       document.getElementById('emUbahAlur').value = tipeCur;
       document.getElementById('emAlurWrap').classList.toggle('hidden', hasLink);
       document.getElementById('emAsal').value = m.asal || '';
@@ -9472,7 +9586,7 @@
       if (hasLink) {
         lockEl.classList.remove('hidden');
         lockEl.innerText = hasSortir
-          ? 'Kiriman sudah disortir. Anda tetap bisa mengubah Komoditas/Varietas, Tujuan/Customer, Info Ekspedisi, & Harga Acuan. Untuk hapus atau pindah alur, batalkan sortir terkait dulu.'
+          ? 'Kiriman sudah disortir. Anda tetap bisa mengubah Komoditas/Varietas, Tujuan/Pembeli, Info Ekspedisi, & Harga Acuan. Untuk hapus atau pindah alur, batalkan sortir terkait dulu.'
           : 'Kiriman sudah memiliki catatan BS/Pembayaran. Untuk menghapus atau pindah alur, batalkan catatan terkait terlebih dahulu.';
       } else {
         lockEl.classList.add('hidden');
