@@ -576,7 +576,7 @@
     .kpi-card:active { transform: translateY(1px); box-shadow: 0 1px 0 #9FB5D1; }
 
     .chip {
-      min-height: 38px;
+      min-height: 40px;
       padding: 6px 13px;
       border-radius: 9999px;
       font-size: 12px;
@@ -1355,11 +1355,20 @@
                 </div>
               </div>
               <div id="mArsipPanel" class="hidden p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2 text-xs">
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <input type="date" id="mArsipMulai" aria-label="Dari Tanggal" class="border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
-                  <input type="date" id="mArsipSampai" aria-label="Sampai Tanggal" class="border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
-                  <input type="text" id="mArsipKey" onkeydown="if(event.key==='Enter')cariArsipMuatanServer_()" placeholder="Kata kunci (opsional)" class="col-span-2 sm:col-span-1 border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
-                  <button type="button" id="btnCariArsipMuatan" onclick="cariArsipMuatanServer_()" class="col-span-2 sm:col-span-1 min-h-[40px] px-3 rounded-xl bg-[#1E3A8A] text-white font-extrabold text-xs">Cari di Server</button>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
+                  <div class="min-w-0">
+                    <label for="mArsipMulai" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Dari Tanggal</label>
+                    <input type="date" id="mArsipMulai" class="w-full min-w-0 border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
+                  </div>
+                  <div class="min-w-0">
+                    <label for="mArsipSampai" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Sampai Tanggal</label>
+                    <input type="date" id="mArsipSampai" class="w-full min-w-0 border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
+                  </div>
+                  <div class="col-span-2 sm:col-span-1 min-w-0">
+                    <label for="mArsipKey" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Kata Kunci (Opsional)</label>
+                    <input type="text" id="mArsipKey" onkeydown="if(event.key==='Enter')cariArsipMuatanServer_()" placeholder="Nama / no. kiriman" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
+                  </div>
+                  <button type="button" id="btnCariArsipMuatan" onclick="cariArsipMuatanServer_()" class="col-span-2 sm:col-span-1 min-h-[44px] px-3 rounded-xl bg-[#1E3A8A] text-white font-extrabold text-xs">Cari di Server</button>
                 </div>
               </div>
             </div>
@@ -1972,11 +1981,20 @@
                 </div>
               </div>
               <div id="kArsipPanel" class="hidden p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2 text-xs">
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <input type="date" id="kArsipMulai" aria-label="Dari Tanggal" class="border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
-                  <input type="date" id="kArsipSampai" aria-label="Sampai Tanggal" class="border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
-                  <input type="text" id="kArsipKey" onkeydown="if(event.key==='Enter')cariArsipKeuServer_()" placeholder="Kata kunci (opsional)" class="col-span-2 sm:col-span-1 border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
-                  <button type="button" id="btnCariArsipKeu" onclick="cariArsipKeuServer_()" class="col-span-2 sm:col-span-1 min-h-[40px] px-3 rounded-xl bg-[#1E3A8A] text-white font-extrabold text-xs">Cari di Server</button>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">
+                  <div class="min-w-0">
+                    <label for="kArsipMulai" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Dari Tanggal</label>
+                    <input type="date" id="kArsipMulai" class="w-full min-w-0 border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
+                  </div>
+                  <div class="min-w-0">
+                    <label for="kArsipSampai" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Sampai Tanggal</label>
+                    <input type="date" id="kArsipSampai" class="w-full min-w-0 border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
+                  </div>
+                  <div class="col-span-2 sm:col-span-1 min-w-0">
+                    <label for="kArsipKey" class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Kata Kunci (Opsional)</label>
+                    <input type="text" id="kArsipKey" onkeydown="if(event.key==='Enter')cariArsipKeuServer_()" placeholder="Nama mitra / ref" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white text-xs">
+                  </div>
+                  <button type="button" id="btnCariArsipKeu" onclick="cariArsipKeuServer_()" class="col-span-2 sm:col-span-1 min-h-[44px] px-3 rounded-xl bg-[#1E3A8A] text-white font-extrabold text-xs">Cari di Server</button>
                 </div>
               </div>
             </div>
@@ -2423,8 +2441,14 @@
             <button type="button" id="preSEMUA" onclick="setPresetFilter('SEMUA')" class="flex-1 min-h-[38px] bg-[#1E3A8A] text-white rounded-lg font-bold">Semua</button>
           </div>
           <div class="grid grid-cols-2 gap-2 flex-1">
-            <input type="date" id="filterTglMulai" aria-label="Dari Tanggal" onchange="terapkanFilterMutasi()" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs">
-            <input type="date" id="filterTglSampai" aria-label="Sampai Tanggal" onchange="terapkanFilterMutasi()" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs">
+            <div class="min-w-0">
+              <label for="filterTglMulai" class="block text-[10px] font-bold text-slate-500 mb-0.5">Dari</label>
+              <input type="date" id="filterTglMulai" onchange="terapkanFilterMutasi()" class="w-full min-w-0 border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs">
+            </div>
+            <div class="min-w-0">
+              <label for="filterTglSampai" class="block text-[10px] font-bold text-slate-500 mb-0.5">Sampai</label>
+              <input type="date" id="filterTglSampai" onchange="terapkanFilterMutasi()" class="w-full min-w-0 border border-slate-300 px-2.5 py-1.5 rounded-lg bg-white text-xs">
+            </div>
           </div>
         </div>
         <label class="flex items-center justify-between gap-2 pt-1 cursor-pointer select-none border-t border-slate-200/80">
@@ -2462,7 +2486,7 @@
   </div>
 
   <!-- MODAL KOREKSI & PEMBATALAN (KHUSUS OWNER) -->
-  <div id="koreksiModal" onclick="if(event.target===this)tutupModalKoreksi()" class="hidden app-modal z-[94] bg-slate-900/65">
+  <div id="koreksiModal" class="hidden app-modal z-[94] bg-slate-900/65">
     <div class="app-modal-panel bg-white shadow-2xl max-w-md border border-slate-200">
       <div class="bg-slate-900 text-white px-5 py-3.5">
         <div id="korTitle" class="font-extrabold text-base">Koreksi Transaksi</div>
@@ -2514,14 +2538,14 @@
   </div>
 
   <!-- MODAL BAGI / POTONGAN BS FLEKSIBEL (PEMASOK · DISTRIBUTOR · MULTI-CUSTOMER) -->
-  <div id="potBsModal" onclick="if(event.target===this)tutupModalPotBs()" class="hidden app-modal z-[92] bg-slate-900/60 backdrop-blur-[1px]">
+  <div id="potBsModal" class="hidden app-modal z-[92] bg-slate-900/60 backdrop-blur-[1px]">
     <div class="app-modal-panel bg-white shadow-2xl max-w-lg border border-slate-200">
       <div class="px-5 py-3.5 bg-[#1E3A8A] text-white border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
         <div>
           <div class="font-extrabold text-sm">Pembagian BS / Sisa Barang</div>
           <div class="text-[11px] text-blue-100">Pilih siapa saja penanggungnya, lalu klik Bagi Rata atau atur Kg manual.</div>
         </div>
-        <button type="button" onclick="tutupModalPotBs()" class="min-h-[34px] px-3 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">Tutup</button>
+        <button type="button" onclick="tutupModalPotBs()" class="min-h-[44px] px-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0">Tutup</button>
       </div>
 
       <div class="p-4 overflow-y-auto space-y-3 text-xs">
@@ -2627,7 +2651,7 @@
           <div id="tpTitle" class="font-extrabold text-sm">Pilih No. Kiriman</div>
           <div id="tpSub" class="text-[11px] text-slate-300">Ketuk salah satu kiriman di bawah ini.</div>
         </div>
-        <button type="button" onclick="tutupTicketPicker()" class="min-h-[36px] px-3 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">Tutup</button>
+        <button type="button" onclick="tutupTicketPicker()" class="min-h-[44px] px-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0">Tutup</button>
       </div>
       <div class="p-3 bg-slate-50 border-b border-slate-200 flex gap-2">
         <input type="text" id="tpSearch" oninput="renderTicketPickerList()" placeholder="Cari tanggal, komoditas, pemasok, pembeli, atau no. kiriman..." class="flex-1 border border-slate-300 px-3 py-2 rounded-xl bg-white text-xs">
@@ -2686,14 +2710,14 @@
   </div>
   
 <!-- MODAL UBAH ALUR / STATUS / BATAL KIRIMAN (ADMIN & OWNER) -->
-  <div id="editMuatanModal" onclick="if(event.target===this)tutupModalEditMuatan()" class="hidden app-modal z-[94] bg-slate-900/65">
+  <div id="editMuatanModal" class="hidden app-modal z-[94] bg-slate-900/65">
     <div class="app-modal-panel bg-white shadow-2xl max-w-md border border-slate-200">
       <div class="bg-[#1E3A8A] text-white px-5 py-3.5 border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
         <div>
           <div class="font-extrabold text-sm">Edit / Batalkan Kiriman</div>
           <div id="emSubId" class="text-[11px] text-blue-100">MT-...</div>
         </div>
-        <button type="button" onclick="tutupModalEditMuatan()" class="min-h-[34px] px-3 rounded-xl bg-white/15 text-xs font-bold">Tutup</button>
+        <button type="button" onclick="tutupModalEditMuatan()" class="min-h-[44px] px-3.5 rounded-xl bg-white/15 text-xs font-bold shrink-0">Tutup</button>
       </div>
       <div class="p-4 space-y-3 text-xs overflow-y-auto">
         <input type="hidden" id="emIdMuatan">
@@ -2743,16 +2767,16 @@
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-2">
-          <div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div class="min-w-0">
             <label for="emBruto" class="block font-bold text-slate-700 mb-1">Kotor (Kg)</label>
             <input type="number" inputmode="decimal" step="0.1" id="emBruto" oninput="hitungPreviewEditMuatan_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold num">
           </div>
-          <div>
+          <div class="min-w-0">
             <label for="emColi" class="block font-bold text-slate-700 mb-1">Wadah</label>
             <input type="number" inputmode="numeric" id="emColi" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold num">
           </div>
-          <div>
+          <div class="col-span-2 sm:col-span-1 min-w-0">
             <label for="emPot" class="block font-bold text-slate-700 mb-1">Potong (Kg)</label>
             <input type="number" inputmode="decimal" step="0.1" id="emPot" oninput="hitungPreviewEditMuatan_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold num">
           </div>
@@ -2777,21 +2801,21 @@
         </div>
       </div>
       <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-between gap-2">
-        <button type="button" id="btnVoidMuatan" onclick="submitVoidMuatan_()" class="min-h-[42px] px-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs">Batalkan Kiriman</button>
-        <button type="button" id="btnSaveMuatanEdit" onclick="submitEditMuatan_()" class="min-h-[42px] px-4 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white font-bold text-xs">Simpan Perubahan</button>
+        <button type="button" id="btnVoidMuatan" onclick="submitVoidMuatan_()" class="min-h-[44px] px-3.5 rounded-xl bg-white hover:bg-red-50 border border-red-300 text-red-700 font-bold text-xs">Batalkan Kiriman</button>
+        <button type="button" id="btnSaveMuatanEdit" onclick="submitEditMuatan_()" class="min-h-[44px] px-4 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white font-bold text-xs">Simpan Perubahan</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL VERIFIKASI USULAN VARIETAS BARU (ADMIN & OWNER) -->
-  <div id="verifKomModal" onclick="if(event.target===this)tutupModalVerifKom()" class="hidden app-modal z-[94] bg-slate-900/65">
+  <div id="verifKomModal" class="hidden app-modal z-[94] bg-slate-900/65">
     <div class="app-modal-panel bg-white shadow-2xl max-w-md border border-slate-200">
       <div class="bg-[#1E3A8A] text-white px-5 py-3.5 border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
         <div>
           <div class="font-extrabold text-sm">Verifikasi Varietas Baru</div>
           <div id="vkSub" class="text-[11px] text-blue-100">Usulan dari tim lapangan</div>
         </div>
-        <button type="button" onclick="tutupModalVerifKom()" class="min-h-[34px] px-3 rounded-xl bg-white/15 text-xs font-bold">Tutup</button>
+        <button type="button" onclick="tutupModalVerifKom()" class="min-h-[44px] px-3.5 rounded-xl bg-white/15 text-xs font-bold shrink-0">Tutup</button>
       </div>
       <div class="p-4 space-y-3 text-xs overflow-y-auto">
         <input type="hidden" id="vkNamaLama">
@@ -5153,7 +5177,7 @@ const SVG_ICO = {
             <span class="mx-title text-xs font-extrabold text-[#1E3A8A] shrink-0">Barang #${idx}</span>
             <span class="mx-netto badge b-ok num">Bersih 0,0 kg</span>
           </div>
-          <button type="button" onclick="hapusBarisMuatExtra_(this)" class="min-h-[32px] px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold shrink-0">Hapus</button>
+          <button type="button" onclick="hapusBarisMuatExtra_(this)" class="min-h-[40px] px-3 rounded-lg bg-white hover:bg-red-50 border border-red-200 text-red-700 text-xs font-bold shrink-0">Hapus</button>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div class="mx-kat-col col-span-2">
@@ -5856,11 +5880,11 @@ const SVG_ICO = {
       row.innerHTML = `
         <div class="flex gap-2 items-end">
           <div class="flex-1">
-            <div class="flex justify-between items-center mb-1">
+            <div class="flex flex-wrap justify-between items-center gap-1.5 mb-1.5">
               <label class="row-cust-lbl text-[11px] font-bold text-slate-700">${isMG ? 'Tujuan Stok' : 'Pembeli Penerima'} <span class="req-star">*</span></label>
-              <div class="flex gap-1">
-                <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-btn-retur ${isMG ? 'hidden' : ''} min-h-[28px] px-2 rounded-md bg-blue-50 text-[10.5px] font-bold text-[#1E3A8A]">Retur Gudang</button>
-                <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='BS PEMASOK'; r.querySelector('.row-grade').value='BS'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=true; hitungTotalSortirPreview(); resetReqId('sortir')" class="min-h-[28px] px-2 rounded-md bg-red-50 text-[10.5px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-btn-retur ${isMG ? 'hidden' : ''} min-h-[38px] px-2.5 rounded-lg bg-blue-50 border border-blue-200 text-[11px] font-bold text-[#1E3A8A]">Retur Gudang</button>
+                <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='BS PEMASOK'; r.querySelector('.row-grade').value='BS'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=true; hitungTotalSortirPreview(); resetReqId('sortir')" class="min-h-[38px] px-2.5 rounded-lg bg-white border border-red-200 text-[11px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
               </div>
             </div>
             <input type="text" list="dbMitraOptions" value="${escHtml(defaultCustomer)}" ${isMG ? 'readonly' : ''} oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Format: Nama + Wilayah (cth: Toko Jaya Malang)" class="row-cust w-full border border-slate-300 px-3 py-2 rounded-xl ${isMG ? 'bg-slate-100 font-bold text-slate-700' : 'bg-white'}">
@@ -9082,8 +9106,8 @@ const SVG_ICO = {
           </div>
           <button type="button" onclick="this.closest('.pbs-cust-row').remove(); resetReqId('potBs'); syncPbsVisibility_(); hitungPotBs()" class="min-h-[36px] px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 font-bold text-[11px] shrink-0">Hapus</button>
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div class="col-span-2 sm:col-span-1 min-w-0">
             <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Grade</label>
             <select onchange="resetReqId('potBs')" class="pbs-c-grade w-full border border-slate-300 px-2 py-1.5 rounded-lg bg-white text-xs">
               <option value="BS (Tanggungan)" ${grade === 'BS (Tanggungan)' ? 'selected' : ''}>BS (Tanggungan)</option>
@@ -9094,11 +9118,11 @@ const SVG_ICO = {
               <option value="G1 (Super)" ${grade === 'G1 (Super)' ? 'selected' : ''}>G1 (Super)</option>
             </select>
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Berat (Kg)</label>
             <input type="number" step="0.1" value="${berat}" oninput="resetReqId('potBs'); hitungPotBs()" placeholder="0" class="pbs-c-berat w-full border border-slate-300 px-2 py-1.5 rounded-lg bg-white font-bold num text-xs">
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block text-[10.5px] font-bold text-[#1E3A8A] mb-0.5">Harga / Kg (0=Susulan)</label>
             <input type="text" inputmode="numeric" value="${hrgInit ? Math.round(hrgInit).toLocaleString('id-ID') : ''}" oninput="formatInputRibuan(this); resetReqId('potBs'); hitungPotBs()" placeholder="0" class="pbs-c-harga w-full border border-blue-300 px-2 py-1.5 rounded-lg bg-white font-bold text-[#1E3A8A] num text-xs">
           </div>
