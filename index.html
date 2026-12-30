@@ -9380,7 +9380,12 @@
       document.getElementById('emAlurWrap').classList.toggle('hidden', hasLink);
       document.getElementById('emAsal').value = m.asal || '';
       document.getElementById('emTujuan').value = m.tujuan || '';
-      document.getElementById('emKomoditas').innerHTML = getKomoditasOptionsHtml_(m.komoditas);
+      const emKomSel = document.getElementById('emKomoditas');
+      emKomSel.innerHTML = getKomoditasOptionsHtml_(m.komoditas, true);
+      if (m.komoditas && ![...emKomSel.options].some(o => o.value === m.komoditas)) {
+        emKomSel.insertAdjacentHTML('afterbegin', `<option value="${escHtml(m.komoditas)}" selected>${escHtml(m.komoditas)} (Nama Lama)</option>`);
+      }
+      emKomSel.value = m.komoditas || '';
       document.getElementById('emKemasan').value = m.kemasan || 'Karung';
       document.getElementById('emBruto').value = m.bruto || 0;
       document.getElementById('emColi').value = m.coli || 0;
@@ -9399,15 +9404,16 @@
       if (hasLink) {
         lockEl.classList.remove('hidden');
         lockEl.innerText = hasSortir
-          ? 'Kiriman sudah memiliki Hasil Sortir. Untuk menghapus atau pindah alur, batalkan baris sortir (dan BS/bayar terkait) terlebih dahulu.'
+          ? 'Kiriman sudah disortir. Anda tetap bisa mengubah Komoditas/Varietas, Tujuan/Customer, Info Ekspedisi, & Harga Acuan. Untuk hapus atau pindah alur, batalkan sortir terkait dulu.'
           : 'Kiriman sudah memiliki catatan BS/Pembayaran. Untuk menghapus atau pindah alur, batalkan catatan terkait terlebih dahulu.';
       } else {
         lockEl.classList.add('hidden');
       }
 
-      ['emAsal', 'emKomoditas', 'emBruto', 'emKemasan', 'emColi', 'emPot', 'emJalur'].forEach(id => {
+      ['emAsal', 'emBruto', 'emKemasan', 'emColi', 'emPot', 'emJalur'].forEach(id => {
         document.getElementById(id).disabled = hasSortir;
       });
+      emKomSel.disabled = false;
       document.getElementById('btnVoidMuatan').classList.toggle('hidden', hasLink);
 
       toggleEmAlur_();
