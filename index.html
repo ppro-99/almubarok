@@ -1431,11 +1431,28 @@
                     <input type="text" id="mInfoEkspedisi" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Ekspedisi Jaya · N 1234 AB · Pak Joko 0812xxx" class="w-full border border-blue-300 px-3.5 py-2.5 rounded-xl bg-white">
                   </div>
 
-                  <div id="mKomoditasWrap" class="hidden">
-                    <label for="mKomoditas" class="block text-xs font-extrabold text-slate-800 mb-1">Komoditas Utama <span class="req-star">*</span></label>
-                    <select id="mKomoditas" onchange="syncMuatStep1Cards_(); syncMuatGuidedUI_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white font-bold text-slate-900">
-                      <option value="">-- Pilih Komoditas Utama --</option>
-                    </select>
+                  <div id="mKomoditasWrap" class="hidden space-y-2.5">
+                    <input type="hidden" id="mKomoditas" value="">
+                    <input type="hidden" id="mKategoriAktif" value="">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label for="mKategori" class="block text-xs font-extrabold text-slate-800 mb-1">Jenis Komoditas <span class="req-star">*</span></label>
+                        <select id="mKategori" onchange="onSelectMuatKategori_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                          <option value="">-- Pilih Jenis --</option>
+                        </select>
+                      </div>
+                      <div id="mVarietasWrap" class="hidden">
+                        <label for="mVarietas" class="block text-xs font-extrabold text-slate-800 mb-1">Varietas / Tipe <span class="req-star">*</span></label>
+                        <select id="mVarietas" onchange="onSelectMuatVarietas_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                          <option value="">-- Pilih Varietas --</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div id="mKomoditasBaruWrap" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+                      <label for="mKomoditasBaru" class="block text-xs font-extrabold text-amber-950">Tulis Nama Varietas / Komoditas Baru <span class="req-star">*</span></label>
+                      <input type="text" id="mKomoditasBaru" oninput="onInputMuatKomoditasBaru_(); saveMuatDraft_()" placeholder="Contoh: Ori 212 (atau tulis Umum jika belum tahu)" class="w-full border border-amber-300 px-3 py-2 rounded-xl bg-white font-bold text-xs">
+                      <p class="text-[11px] text-amber-900">Surat Jalan tetap bisa langsung dibuat. Admin/Owner akan meninjau & menyeragamkan namanya nanti.</p>
+                    </div>
                     <p class="help-txt">Jika 1 truk membawa beberapa jenis, Anda bisa menambah jenis lain pada langkah Timbangan.</p>
                   </div>
                 </div>
@@ -2712,6 +2729,62 @@
     </div>
   </div>
 
+  <!-- MODAL VERIFIKASI USULAN VARIETAS BARU (ADMIN & OWNER) -->
+  <div id="verifKomModal" onclick="if(event.target===this)tutupModalVerifKom()" class="hidden app-modal z-[94] bg-slate-900/65">
+    <div class="app-modal-panel bg-white shadow-2xl max-w-md border border-slate-200">
+      <div class="bg-[#1E3A8A] text-white px-5 py-3.5 border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
+        <div>
+          <div class="font-extrabold text-sm">Verifikasi Varietas Baru</div>
+          <div id="vkSub" class="text-[11px] text-blue-100">Usulan dari tim lapangan</div>
+        </div>
+        <button type="button" onclick="tutupModalVerifKom()" class="min-h-[34px] px-3 rounded-xl bg-white/15 text-xs font-bold">Tutup</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs overflow-y-auto">
+        <input type="hidden" id="vkNamaLama">
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-300">
+          <div class="text-[10.5px] font-bold text-amber-900 uppercase">Nama yang Diinput Lapangan</div>
+          <div id="vkNamaLamaTxt" class="text-sm font-extrabold text-slate-900 mt-0.5">-</div>
+        </div>
+        <div>
+          <label for="vkMode" class="block font-bold text-slate-700 mb-1">Tindakan Verifikasi <span class="req-star">*</span></label>
+          <select id="vkMode" onchange="toggleVkMode_()" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-bold">
+            <option value="APPROVE">Setujui & Bakukan sebagai Varietas Baru</option>
+            <option value="MERGE">Gabungkan ke Varietas yang Sudah Ada</option>
+          </select>
+        </div>
+        <div id="vkApproveWrap" class="space-y-2.5">
+          <div>
+            <label for="vkNamaBaru" class="block font-bold text-slate-700 mb-1">Nama Lengkap Baku (Database & Nota) <span class="req-star">*</span></label>
+            <input type="text" id="vkNamaBaru" placeholder="Contoh: Cabe Merah Besar Ori 212" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-bold">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="vkKategori" class="block font-bold text-slate-700 mb-1">Kelompok / Jenis</label>
+              <input type="text" id="vkKategori" placeholder="Contoh: Cabe Merah Besar" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+            </div>
+            <div>
+              <label for="vkSingkat" class="block font-bold text-slate-700 mb-1">Singkatan Layar HP</label>
+              <input type="text" id="vkSingkat" placeholder="Contoh: CMB · Ori" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+            </div>
+          </div>
+          <div>
+            <label for="vkBatas" class="block font-bold text-slate-700 mb-1">Batas Susut Wajar (%)</label>
+            <input type="number" step="0.5" id="vkBatas" value="5" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-bold num">
+          </div>
+        </div>
+        <div id="vkMergeWrap" class="hidden space-y-1.5">
+          <label for="vkTargetMerge" class="block font-bold text-slate-700">Gabungkan ke Varietas Baku <span class="req-star">*</span></label>
+          <select id="vkTargetMerge" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-bold"></select>
+          <p class="text-[11px] text-slate-600">Seluruh kiriman & stok gudang yang memakai nama sementara otomatis dipindahkan ke varietas baku ini.</p>
+        </div>
+      </div>
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="tutupModalVerifKom()" class="min-h-[42px] px-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs">Batal</button>
+        <button type="button" id="btnSubmitVerifKom" onclick="submitVerifKom_()" class="min-h-[42px] px-5 rounded-xl bg-[#1E3A8A] text-white font-bold text-xs">Simpan Verifikasi</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ==========================================
     // ADAPTER API GITHUB PAGES -> GAS doPost + PWA SW
@@ -2890,11 +2963,18 @@
       if (/kiwi/.test(s)) return '🥝';
       return '📦';
     }
-    function formatKomoditasVisual_(nama) {
+    function getKomoditasMeta_(nama) {
+      const low = String(nama || '').trim().toLowerCase();
+      return (appData.komoditasList || []).find(k => String(k.nama || '').trim().toLowerCase() === low) || null;
+    }
+    function formatKomoditasVisual_(nama, compact = true) {
       const raw = String(nama || '').trim();
       if (!raw) return '-';
+      const meta = getKomoditasMeta_(raw);
+      const teks = (compact && meta && meta.labelSingkat) ? meta.labelSingkat : raw;
       const emo = getKomoditasEmoji_(raw);
-      return emo ? `${emo} ${raw}` : raw;
+      const tagPending = (meta && meta.statusVerif === 'PENDING_VERIF') ? ' (Menunggu Verif)' : '';
+      return (emo ? `${emo} ${teks}` : teks) + tagPending;
     }
     function labelJenisKeu(kode) {
       const m = {
@@ -2974,7 +3054,8 @@
         'EDIT_LOT_GUDANG': 'Ubah Data Lot Gudang',
         'BATAL_LOT_GUDANG': 'Batal / Hapus Lot Gudang',
         'UBAH_ALUR_LOT': 'Pindah Lot Gudang ke Kirim Langsung',
-        'PINDAH_CUSTOMER_SORTIR': 'Pindah Nama Customer (Sortir)'
+        'PINDAH_CUSTOMER_SORTIR': 'Pindah Nama Customer (Sortir)',
+        'VERIFIKASI_KOMODITAS': 'Verifikasi Varietas Baru'
       };
       return m[aksi] || aksi;
     }
@@ -3455,6 +3536,7 @@
         if (d.jalur !== undefined) document.getElementById('mJalur').value = d.jalur;
         if (d.infoEkspedisi && document.getElementById('mInfoEkspedisi')) document.getElementById('mInfoEkspedisi').value = d.infoEkspedisi;
         if (d.komoditas) document.getElementById('mKomoditas').value = d.komoditas;
+        renderMuatKomoditasCascade_();
         syncMuatStep1Cards_();
         if (d.asal) document.getElementById('mAsal').value = d.asal;
         if (d.tujuan) document.getElementById('mTujuan').value = d.tujuan;
@@ -3608,6 +3690,7 @@
       document.querySelectorAll('#mExtraItemsWrap .mx-hrg-beli-col').forEach(el => el.classList.toggle('hidden', isSupir || isGC));
       document.querySelectorAll('#mExtraItemsWrap .mx-hrg-jual-col').forEach(el => el.classList.toggle('hidden', isSupir || isPG));
       toggleLangsungTotalanUI_();
+      renderMuatKomoditasCascade_();
       updateStokJenisHint_();
 
       const tHelp = document.getElementById('mTujuanHelp');
@@ -4050,21 +4133,13 @@
         '<option value="GUDANG SENDIRI"></option>' +
         (appData.mitraList || []).map(mt => `<option value="${escHtml(mt.nama)}"></option>`).join('');
 
-      // Populate dropdown komoditas (emoji hanya visual label, value tetap teks polos untuk database)
+      // Populate dropdown komoditas bertingkat (mKategori -> mVarietas) & Saldo Awal Stok
       if (appData.komoditasList && appData.komoditasList.length) {
-        const mKomOpts = '<option value="">-- Pilih Komoditas Utama --</option>' +
-          appData.komoditasList.map(k => `<option value="${escHtml(k.nama)}">${escHtml(formatKomoditasVisual_(k.nama))}</option>`).join('');
-        const saKomOpts = appData.komoditasList.map(k => `<option value="${escHtml(k.nama)}">${escHtml(formatKomoditasVisual_(k.nama))}</option>`).join('');
-        const mEl = document.getElementById('mKomoditas');
-        if (mEl) {
-          const prevM = mEl.value;
-          mEl.innerHTML = mKomOpts;
-          mEl.value = (prevM && appData.komoditasList.some(k => k.nama === prevM)) ? prevM : '';
-        }
+        renderMuatKomoditasCascade_();
         const saEl = document.getElementById('saKomoditas');
         if (saEl) {
           const prevS = saEl.value;
-          saEl.innerHTML = saKomOpts;
+          saEl.innerHTML = getKomoditasOptionsHtml_(prevS, false);
           if (prevS) saEl.value = prevS;
         }
       }
@@ -4188,8 +4263,11 @@
       (appData.pendingMasukGudangList || []).slice(0, 3).forEach(g => {
         tasks.push({ badge: 'b-ok', tag: 'Masuk Gudang', title: `${g.pemasok} · ${formatKomoditasVisual_(g.komoditas)} ${g.netto} kg`, sub: `Belum diakui Grade & Harga Beli · ${g.idMuatan}`, action: `openShortcut('SORTIR','${escHtml(g.idMuatan)}')`, btn: 'Akui' });
       });
+      (appData.pendingKomoditasList || []).forEach(pk => {
+        tasks.unshift({ badge: 'b-warn', tag: 'Varietas Baru', title: pk.nama, sub: `Usulan lapangan (${pk.kategori}) · perlu verifikasi nama baku`, tid: pk.nama, action: `bukaModalVerifKom(this.dataset.tid)`, btn: 'Verifikasi', primary: true });
+      });
 
-      const totalTasks = nEstafet + nBelumSortir + nPendingJual + nPendingBeli + (isOwner ? (appData.redFlags || []).length : 0);
+      const totalTasks = nEstafet + nBelumSortir + nPendingJual + nPendingBeli + (appData.pendingKomoditasList || []).length + (isOwner ? (appData.redFlags || []).length : 0);
       document.getElementById('dashTaskTotal').innerText = totalTasks + ' item';
       document.getElementById('dashTasksBox').innerHTML = tasks.length ? tasks.map(t => `
         <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
@@ -4486,11 +4564,146 @@
       });
     }
 
-    function getKomoditasOptionsHtml_(selected = '') {
-      const list = (appData.komoditasList && appData.komoditasList.length)
-        ? appData.komoditasList.map(k => k.nama)
-        : ['Cabe Besar Merah', 'Cabe Besar Hijau', 'Cabe Rawit/Kecil', 'Jeruk', 'Alpukat', 'Tomat'];
-      return list.map(n => `<option value="${escHtml(n)}" ${n === selected ? 'selected' : ''}>${escHtml(formatKomoditasVisual_(n))}</option>`).join('');
+    function getKomoditasOptionsHtml_(selected = '', includePending = false) {
+      const src = (appData.komoditasList || []).filter(k => includePending || k.statusVerif !== 'PENDING_VERIF' || k.nama === selected);
+      if (!src.length) return `<option value="${escHtml(selected)}">${escHtml(selected || 'Belum ada komoditas')}</option>`;
+      const groups = {};
+      src.forEach(k => {
+        const kat = k.kategori || k.nama;
+        if (!groups[kat]) groups[kat] = [];
+        groups[kat].push(k);
+      });
+      return Object.keys(groups).map(kat => {
+        const items = groups[kat];
+        if (items.length === 1 && items[0].nama.toLowerCase() === kat.toLowerCase()) {
+          const it = items[0];
+          return `<option value="${escHtml(it.nama)}" ${it.nama === selected ? 'selected' : ''}>${escHtml(formatKomoditasVisual_(it.nama, false))}</option>`;
+        }
+        return `<optgroup label="${escHtml(getKomoditasEmoji_(kat) + ' ' + kat)}">${items.map(it => {
+          const shortVar = it.nama.toLowerCase().startsWith(kat.toLowerCase()) ? (it.nama.slice(kat.length).trim() || it.nama) : it.nama;
+          return `<option value="${escHtml(it.nama)}" ${it.nama === selected ? 'selected' : ''}>${escHtml(shortVar)}${it.labelSingkat ? ' (' + escHtml(it.labelSingkat) + ')' : ''}</option>`;
+        }).join('')}</optgroup>`;
+      }).join('');
+    }
+
+    function renderMuatKomoditasCascade_() {
+      const katSel = document.getElementById('mKategori');
+      if (!katSel) return;
+      const prevKat = katSel.value;
+      const prevKom = document.getElementById('mKomoditas')?.value || '';
+      const aktif = (appData.komoditasList || []).filter(k => k.statusVerif !== 'PENDING_VERIF');
+      const kats = [...new Set(aktif.map(k => k.kategori || k.nama))];
+      const allowNew = muatAlur !== 'GUDANG_CUSTOMER';
+
+      katSel.innerHTML = '<option value="">-- Pilih Jenis Komoditas --</option>' +
+        kats.map(kat => `<option value="${escHtml(kat)}">${escHtml(getKomoditasEmoji_(kat) + ' ' + kat)}</option>`).join('') +
+        (allowNew ? '<option value="__NEW_KAT__">+ Tambah Jenis / Komoditas Baru...</option>' : '');
+
+      if (prevKat && [...katSel.options].some(o => o.value === prevKat)) {
+        katSel.value = prevKat;
+      } else if (prevKom) {
+        const meta = getKomoditasMeta_(prevKom);
+        if (meta && [...katSel.options].some(o => o.value === meta.kategori)) katSel.value = meta.kategori;
+      }
+      onSelectMuatKategori_(prevKom);
+    }
+
+    function onSelectMuatKategori_(presetFullNama = '') {
+      const kat = document.getElementById('mKategori')?.value || '';
+      const varWrap = document.getElementById('mVarietasWrap');
+      const varSel = document.getElementById('mVarietas');
+      const baruWrap = document.getElementById('mKomoditasBaruWrap');
+      const baruInp = document.getElementById('mKomoditasBaru');
+      const komHidden = document.getElementById('mKomoditas');
+      const katHidden = document.getElementById('mKategoriAktif');
+      const allowNew = muatAlur !== 'GUDANG_CUSTOMER';
+
+      if (katHidden) katHidden.value = kat === '__NEW_KAT__' ? '' : kat;
+
+      if (!kat) {
+        varWrap?.classList.add('hidden');
+        baruWrap?.classList.add('hidden');
+        if (komHidden) komHidden.value = '';
+        syncMuatGuidedUI_();
+        updateStokJenisHint_();
+        return;
+      }
+
+      if (kat === '__NEW_KAT__') {
+        varWrap?.classList.add('hidden');
+        baruWrap?.classList.remove('hidden');
+        if (baruInp) {
+          baruInp.placeholder = 'Contoh: Terong Ungu / Bawang Merah';
+          if (komHidden) komHidden.value = baruInp.value.trim();
+        }
+        syncMuatGuidedUI_();
+        updateStokJenisHint_();
+        return;
+      }
+
+      const aktif = (appData.komoditasList || []).filter(k => k.statusVerif !== 'PENDING_VERIF' && (k.kategori || k.nama) === kat);
+
+      // Auto-skip dropdown ke-2 jika kelompok hanya punya 1 komoditas tunggal (mis. Kunir, Cabe Merah Keriting)
+      if (aktif.length === 1 && aktif[0].nama.toLowerCase() === kat.toLowerCase()) {
+        varWrap?.classList.add('hidden');
+        baruWrap?.classList.add('hidden');
+        if (komHidden) komHidden.value = aktif[0].nama;
+        syncMuatGuidedUI_();
+        updateStokJenisHint_();
+        return;
+      }
+
+      varWrap?.classList.remove('hidden');
+      varSel.innerHTML = '<option value="">-- Pilih Varietas --</option>' +
+        aktif.map(k => {
+          const shortVar = k.nama.toLowerCase().startsWith(kat.toLowerCase()) ? (k.nama.slice(kat.length).trim() || k.nama) : k.nama;
+          return `<option value="${escHtml(k.nama)}">${escHtml(shortVar)}</option>`;
+        }).join('') +
+        (allowNew ? '<option value="__NEW_VAR__">+ Usulkan Varietas Baru...</option>' : '');
+
+      if (presetFullNama && [...varSel.options].some(o => o.value === presetFullNama)) {
+        varSel.value = presetFullNama;
+      }
+      onSelectMuatVarietas_();
+    }
+
+    function onSelectMuatVarietas_() {
+      const kat = document.getElementById('mKategori')?.value || '';
+      const vVal = document.getElementById('mVarietas')?.value || '';
+      const baruWrap = document.getElementById('mKomoditasBaruWrap');
+      const baruInp = document.getElementById('mKomoditasBaru');
+      const komHidden = document.getElementById('mKomoditas');
+
+      if (vVal === '__NEW_VAR__') {
+        baruWrap?.classList.remove('hidden');
+        if (baruInp) {
+          baruInp.placeholder = `Ketik nama varietas ${kat} (atau tulis "Umum")`;
+          onInputMuatKomoditasBaru_();
+        }
+      } else {
+        baruWrap?.classList.add('hidden');
+        if (baruInp) baruInp.value = '';
+        if (komHidden) komHidden.value = vVal;
+      }
+      syncMuatGuidedUI_();
+      updateStokJenisHint_();
+      resetReqId('muatan');
+    }
+
+    function onInputMuatKomoditasBaru_() {
+      const kat = document.getElementById('mKategori')?.value || '';
+      const raw = (document.getElementById('mKomoditasBaru')?.value || '').trim().replace(/\s+/g, ' ');
+      const komHidden = document.getElementById('mKomoditas');
+      if (!raw) {
+        if (komHidden) komHidden.value = '';
+      } else if (kat && kat !== '__NEW_KAT__' && !raw.toLowerCase().startsWith(kat.toLowerCase())) {
+        if (komHidden) komHidden.value = `${kat} ${raw}`;
+      } else {
+        if (komHidden) komHidden.value = raw;
+      }
+      syncMuatGuidedUI_();
+      updateStokJenisHint_();
+      resetReqId('muatan');
     }
 
     function tambahBarisMuatExtra_() {
@@ -4880,12 +5093,20 @@
         }).join('') : '<div class="text-slate-500 text-center py-4">Tidak ada catatan aktivitas pada filter ini.</div>';
       }
 
-      document.getElementById('listKomoditasOwner').innerHTML = (appData.komoditasList || []).map(k => `
-        <div class="border border-slate-200 p-2.5 rounded-xl flex justify-between items-center bg-slate-50">
-          <span><b class="text-slate-900">${escHtml(formatKomoditasVisual_(k.nama))}</b> · Batas susut <b class="text-red-700 num">${k.batasSusut}%</b></span>
-          <button type="button" data-nama="${escHtml(k.nama)}" onclick="isiEditKomoditas(this.dataset.nama, ${k.batasSusut})" class="min-h-[40px] px-3.5 bg-white border border-slate-300 rounded-xl text-[#1E3A8A] font-bold">Ubah</button>
+      document.getElementById('listKomoditasOwner').innerHTML = (appData.komoditasList || []).map(k => {
+        const isPend = k.statusVerif === 'PENDING_VERIF';
+        return `
+        <div class="border ${isPend ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50'} p-2.5 rounded-xl flex justify-between items-center gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900">${escHtml(formatKomoditasVisual_(k.nama, false))}</div>
+            <div class="text-[11px] text-slate-600">${escHtml(k.labelSingkat || '-')} · Batas susut <b class="text-red-700 num">${k.batasSusut}%</b></div>
+          </div>
+          ${isPend
+            ? `<button type="button" data-nama="${escHtml(k.nama)}" onclick="bukaModalVerifKom(this.dataset.nama)" class="min-h-[40px] px-3.5 bg-[#1E3A8A] text-white rounded-xl font-bold shrink-0">Verifikasi</button>`
+            : `<button type="button" data-nama="${escHtml(k.nama)}" onclick="isiEditKomoditas(this.dataset.nama, ${k.batasSusut})" class="min-h-[40px] px-3.5 bg-white border border-slate-300 rounded-xl text-[#1E3A8A] font-bold shrink-0">Ubah</button>`}
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       document.getElementById('listStokOwner').innerHTML = (appData.stokList && appData.stokList.length) ? appData.stokList.map(st => `
         <div class="border border-slate-200 p-2.5 rounded-xl flex justify-between items-center bg-slate-50">
@@ -5856,7 +6077,8 @@
 
       const hBeliUtama = (isSupir || isGC) ? 0 : parseRibuan(document.getElementById('mHargaBeliAwal')?.value || '');
       const hJualUtama = (isSupir || isPG) ? 0 : parseRibuan(document.getElementById('mHargaJualAwal')?.value || '');
-      const items = [{ komoditas: komUtama, beratBerangkat: brUtama, jenisKemasan: kemUtama, jmlColi: clUtama, potonganColi: potUtama, hargaBeli: hBeliUtama, hargaJual: hJualUtama }];
+      const katUtama = document.getElementById('mKategoriAktif')?.value || '';
+      const items = [{ komoditas: komUtama, kategori: katUtama, beratBerangkat: brUtama, jenisKemasan: kemUtama, jmlColi: clUtama, potonganColi: potUtama, hargaBeli: hBeliUtama, hargaJual: hJualUtama }];
 
       const extraRows = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')];
       for (let i = 0; i < extraRows.length; i++) {
@@ -5936,6 +6158,9 @@
           if (document.getElementById('mAlur')) document.getElementById('mAlur').value = '';
           if (document.getElementById('mAlurSelect')) document.getElementById('mAlurSelect').value = '';
           if (document.getElementById('mJalur')) document.getElementById('mJalur').value = '';
+          if (document.getElementById('mKategori')) document.getElementById('mKategori').value = '';
+          if (document.getElementById('mKategoriAktif')) document.getElementById('mKategoriAktif').value = '';
+          if (document.getElementById('mKomoditasBaru')) document.getElementById('mKomoditasBaru').value = '';
           if (document.getElementById('mKomoditas')) document.getElementById('mKomoditas').value = '';
           setMuatAlur_('');
           toggleLangsungTotalanUI_();
@@ -6453,7 +6678,7 @@
           const isMasukGdg = m.tipeAlur === 'PEMASOK_GUDANG';
           const isGudangAsal = m.tipeAlur === 'GUDANG_CUSTOMER' || String(m.asal).trim().toUpperCase() === 'GUDANG SENDIRI';
           const sisaBelumSortir = Number((Number(m.netto || 0) - Number(m.tersortir || 0)).toFixed(1));
-          document.getElementById('detailMuatanTitle').innerText = `${m.id} · ${formatKomoditasVisual_(m.komoditas)}`;
+          document.getElementById('detailMuatanTitle').innerText = `${m.id} · ${formatKomoditasVisual_(m.komoditas, false)}`;
 
           // Tombol tindakan cepat kontekstual (ringkas & seragam)
           const quickBtns = [];
@@ -6755,7 +6980,7 @@
                   <span class="num font-bold ${String(m.flag).includes('RED') ? 'text-red-700' : 'text-slate-800'}">Sortir ${m.tersortir} / ${m.netto} kg · Susut ${m.susutKg} kg (${m.susutPersen}%)</span>
                   <div class="flex gap-1.5">
                     ${!String(m.status).includes('OTW') && (sisaBelumSortir > 0 || !res.sortirList.length) ? `<button type="button" onclick="openShortcut('SORTIR','${escHtml(m.id)}')" class="min-h-[36px] px-3 rounded-lg bg-[#1E40AF] text-white text-[11px] font-bold">+ Sortir</button>` : ''}
-                    ${!String(m.status).includes('OTW') ? `<button type="button" onclick="bukaModalPotBs()" class="min-h-[36px] px-3 rounded-lg bg-amber-600 text-white text-[11px] font-bold">Bagi BS</button>` : ''}
+                    ${!isMasukGdg && !String(m.status).includes('OTW') ? `<button type="button" onclick="bukaModalPotBs()" class="min-h-[36px] px-3 rounded-lg bg-amber-600 text-white text-[11px] font-bold">Bagi BS</button>` : ''}
                   </div>
                 </div>
                 ${sortirHtml}
@@ -9080,7 +9305,67 @@
     // PENGUNCI POP-UP OTOMATIS UNTUK LAYAR HP & IFRAME GAS
     // ==========================================
     let savedModalScrollY = 0;
-    const APP_MODAL_IDS = ['detailMuatanModal', 'modalMutasiMitra', 'fotoPreviewModal', 'koreksiModal', 'potBsModal', 'ticketPickerModal', 'docShareModal', 'editMuatanModal', 'confirmModal'];
+    const APP_MODAL_IDS = ['detailMuatanModal', 'modalMutasiMitra', 'fotoPreviewModal', 'koreksiModal', 'potBsModal', 'ticketPickerModal', 'docShareModal', 'editMuatanModal', 'verifKomModal', 'confirmModal'];
+
+    function bukaModalVerifKom(namaLama) {
+      if (!currentUser || !['OWNER', 'ADMIN'].includes(currentUser.role)) return;
+      const meta = getKomoditasMeta_(namaLama) || { nama: namaLama, kategori: '', labelSingkat: '', batasSusut: 5 };
+      document.getElementById('vkNamaLama').value = meta.nama;
+      document.getElementById('vkNamaLamaTxt').innerText = meta.nama;
+      document.getElementById('vkMode').value = 'APPROVE';
+      document.getElementById('vkNamaBaru').value = meta.nama;
+      document.getElementById('vkKategori').value = meta.kategori || '';
+      document.getElementById('vkSingkat').value = meta.labelSingkat || '';
+      document.getElementById('vkBatas').value = meta.batasSusut || 5;
+      document.getElementById('vkTargetMerge').innerHTML = '<option value="">-- Pilih Varietas Baku --</option>' + getKomoditasOptionsHtml_('', false);
+      toggleVkMode_();
+      document.getElementById('verifKomModal').classList.remove('hidden');
+    }
+
+    function tutupModalVerifKom() {
+      document.getElementById('verifKomModal').classList.add('hidden');
+    }
+
+    function toggleVkMode_() {
+      const isMerge = document.getElementById('vkMode')?.value === 'MERGE';
+      document.getElementById('vkApproveWrap')?.classList.toggle('hidden', isMerge);
+      document.getElementById('vkMergeWrap')?.classList.toggle('hidden', !isMerge);
+    }
+
+    async function submitVerifKom_() {
+      if (activeSubmitLocks.verifKom) return;
+      const mode = document.getElementById('vkMode').value;
+      const namaLama = document.getElementById('vkNamaLama').value;
+      const namaBaru = mode === 'MERGE'
+        ? document.getElementById('vkTargetMerge').value
+        : document.getElementById('vkNamaBaru').value.trim();
+      const kategori = document.getElementById('vkKategori').value.trim();
+      const labelSingkat = document.getElementById('vkSingkat').value.trim();
+      const batasSusut = Number(document.getElementById('vkBatas').value || 5);
+
+      if (!namaBaru) return showToast('warn', mode === 'MERGE' ? 'Pilih varietas tujuan penggabungan.' : 'Nama lengkap baku wajib diisi.');
+      const ok = await askConfirm(
+        mode === 'MERGE' ? 'Gabungkan Varietas?' : 'Setujui Varietas Baru?',
+        'Seluruh kiriman & stok gudang yang memakai nama sementara akan otomatis disinkronkan.',
+        [['Nama Usulan', namaLama], ['Menjadi', namaBaru]],
+        'Ya, Simpan'
+      );
+      if (!ok) return;
+
+      callServerSafe_({
+        lockKey: 'verifKom', btn: 'btnSubmitVerifKom', btnBusyText: 'Menyimpan...',
+        loaderTitle: 'Memverifikasi varietas', loaderSub: 'Menyinkronkan master, kiriman, & stok gudang...',
+        method: 'verifikasiKomoditas',
+        args: [{ mode, namaLama, namaBaru, kategori, labelSingkat, batasSusut }, currentUser.token],
+        fallbackErr: 'Gagal memverifikasi varietas',
+        onSuccess: async res => {
+          if (!res || !res.success) { hideLoader(); return showToast('error', (res && res.message) || 'Gagal.'); }
+          tutupModalVerifKom();
+          await loadData(true); hideLoader();
+          showToast('success', `Varietas "${namaBaru}" diverifikasi (${res.muatanUpdated || 0} kiriman disinkronkan).`);
+        }
+      });
+    }
 
     function bukaModalEditMuatan() {
       if (!lastDetailMuatan || !currentUser || !['OWNER', 'ADMIN'].includes(currentUser.role)) return;
