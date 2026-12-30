@@ -3581,6 +3581,13 @@
     function saveMuatDraft_() {
       if (!currentUser || currentUser.role !== 'SUPIR') return;
       try {
+        const extraItems = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')].map(r => ({
+          kom: r.querySelector('.mx-kom')?.value || '',
+          kemasan: r.querySelector('.mx-kemasan')?.value || 'Karung',
+          berat: r.querySelector('.mx-berat')?.value || '',
+          coli: r.querySelector('.mx-coli')?.value || '',
+          pot: r.querySelector('.mx-pot')?.value || ''
+        }));
         localStorage.setItem('almubarok_muat_draft', JSON.stringify({
           alur: document.getElementById('mAlur')?.value || '',
           jalur: document.getElementById('mJalur').value,
@@ -3594,7 +3601,8 @@
           berat: document.getElementById('mBerat').value,
           kemasan: document.getElementById('mKemasan').value,
           coli: document.getElementById('mJmlColi').value,
-          potongan: document.getElementById('mPotongan').value
+          potongan: document.getElementById('mPotongan').value,
+          extraItems: extraItems
         }));
       } catch (e) {}
     }
@@ -3625,6 +3633,11 @@
         if (d.kemasan) document.getElementById('mKemasan').value = d.kemasan;
         if (d.coli !== undefined) document.getElementById('mJmlColi').value = d.coli;
         if (d.potongan !== undefined && d.potongan !== '') document.getElementById('mPotongan').value = d.potongan;
+        const mxW = document.getElementById('mExtraItemsWrap');
+        if (mxW) {
+          mxW.innerHTML = '';
+          if (Array.isArray(d.extraItems)) d.extraItems.forEach(it => tambahBarisMuatExtra_(it));
+        }
         updatePreviewNetto();
         syncMuatGuidedUI_();
       } catch (e) {}
@@ -3877,6 +3890,17 @@
           const p = Number(document.getElementById('mPotongan').value || 0);
           if (isNaN(b) || b <= 0 || isNaN(c) || c <= 0 || isNaN(p) || p < 0 || p >= b) {
             return showToast('warn', 'Isi Berat Kotor (>0), Jumlah Wadah (>0), dan Potongan yang valid.');
+          }
+          const extraRows = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')];
+          for (let i = 0; i < extraRows.length; i++) {
+            const r = extraRows[i];
+            const ek = r.querySelector('.mx-kom')?.value || '';
+            const eb = Number(r.querySelector('.mx-berat')?.value);
+            const ec = Number(r.querySelector('.mx-coli')?.value);
+            const ep = Number(r.querySelector('.mx-pot')?.value || 0);
+            if (!ek || isNaN(eb) || eb <= 0 || isNaN(ec) || ec <= 0 || isNaN(ep) || ep < 0 || ep >= eb) {
+              return showToast('warn', `Jenis Komoditas ke-${i + 2}: Pastikan Komoditas, Kotor (>0), Jml Wadah (>0), dan Potongan valid (atau hapus baris jika tidak dipakai).`);
+            }
           }
         }
       }
@@ -4872,7 +4896,7 @@
       resetReqId('muatan');
     }
 
-    function tambahBarisMuatExtra_() {
+    function tambahBarisMuatExtra_(preset = null) {
       const wrap = document.getElementById('mExtraItemsWrap');
       if (!wrap) return;
       const idx = wrap.children.length + 2;
@@ -4880,17 +4904,20 @@
       row.className = 'mx-row p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2.5';
       row.innerHTML = `
         <div class="flex justify-between items-center gap-2">
-          <span class="text-xs font-extrabold text-[#1E3A8A]">Jenis Komoditas ke-${idx}</span>
-          <button type="button" onclick="this.closest('.mx-row').remove(); resetReqId('muatan')" class="min-h-[32px] px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold">Hapus</button>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-[#1E3A8A]">Jenis Komoditas ke-${idx}</span>
+            <span class="mx-netto badge b-info num">Bersih: 0,0 kg</span>
+          </div>
+          <button type="button" onclick="this.closest('.mx-row').remove(); resetReqId('muatan'); saveMuatDraft_()" class="min-h-[32px] px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold">Hapus</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Komoditas <span class="req-star">*</span></label>
-            <select onchange="resetReqId('muatan')" class="mx-kom w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs">${getKomoditasOptionsHtml_()}</select>
+            <select onchange="resetReqId('muatan'); saveMuatDraft_()" class="mx-kom w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs">${getKomoditasOptionsHtml_(preset ? preset.kom : '')}</select>
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Jenis Wadah</label>
-            <select onchange="hitungTaraExtra_(this); resetReqId('muatan')" class="mx-kemasan w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white text-xs">
+            <select onchange="hitungTaraExtra_(this); resetReqId('muatan'); saveMuatDraft_()" class="mx-kemasan w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white text-xs">
               <option value="Karung">Karung (1–2 kg)</option>
               <option value="Kardus">Kardus (1 kg)</option>
               <option value="Krat">Krat (2 kg)</option>
@@ -4902,15 +4929,15 @@
         <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Kotor (Kg) <span class="req-star">*</span></label>
-            <input type="number" inputmode="decimal" step="0.1" oninput="hitungTaraExtra_(this); resetReqId('muatan')" placeholder="0" class="mx-berat w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
+            <input type="number" inputmode="decimal" step="0.1" oninput="hitungTaraExtra_(this); resetReqId('muatan'); saveMuatDraft_()" placeholder="0" class="mx-berat w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Jml Wadah <span class="req-star">*</span></label>
-            <input type="number" inputmode="numeric" oninput="hitungTaraExtra_(this); resetReqId('muatan')" placeholder="0" class="mx-coli w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
+            <input type="number" inputmode="numeric" oninput="hitungTaraExtra_(this); resetReqId('muatan'); saveMuatDraft_()" placeholder="0" class="mx-coli w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Potong (Kg)</label>
-            <input type="number" inputmode="decimal" step="0.1" oninput="resetReqId('muatan')" placeholder="0" class="mx-pot w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
+            <input type="number" inputmode="decimal" step="0.1" oninput="updateNettoExtra_(this); resetReqId('muatan'); saveMuatDraft_()" placeholder="0" class="mx-pot w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
           </div>
         </div>
         <div class="mx-hrg-wrap ${currentUser && currentUser.role === 'SUPIR' ? 'hidden' : ''} grid grid-cols-2 gap-2 pt-1">
@@ -4925,6 +4952,31 @@
         </div>
       `;
       wrap.appendChild(row);
+      if (preset) {
+        if (preset.kemasan) row.querySelector('.mx-kemasan').value = preset.kemasan;
+        if (preset.berat !== undefined) row.querySelector('.mx-berat').value = preset.berat;
+        if (preset.coli !== undefined) row.querySelector('.mx-coli').value = preset.coli;
+        if (preset.pot !== undefined) row.querySelector('.mx-pot').value = preset.pot;
+        updateNettoExtra_(row);
+      } else {
+        saveMuatDraft_();
+      }
+    }
+
+    function updateNettoExtra_(el) {
+      const r = el.classList && el.classList.contains('mx-row') ? el : el.closest('.mx-row');
+      if (!r) return;
+      const br = parseFloat(r.querySelector('.mx-berat').value) || 0;
+      const pot = parseFloat(r.querySelector('.mx-pot').value) || 0;
+      const bdg = r.querySelector('.mx-netto');
+      if (!bdg) return;
+      if (pot < 0 || (br > 0 && pot >= br)) {
+        bdg.innerText = 'Potongan salah';
+        bdg.className = 'mx-netto badge b-danger num';
+      } else {
+        bdg.innerText = `Bersih: ${(br - pot).toFixed(1).replace('.', ',')} kg`;
+        bdg.className = 'mx-netto badge b-info num';
+      }
     }
 
     function hitungTaraExtra_(el) {
@@ -4941,6 +4993,7 @@
         else if (kem === 'Kresek') pot = Number((cl * 0.2).toFixed(1));
       }
       r.querySelector('.mx-pot').value = pot;
+      updateNettoExtra_(r);
     }
 
     function setMitraFilter(val) {
