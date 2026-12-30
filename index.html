@@ -3950,6 +3950,23 @@
       if (sub === 'BARU') {
         document.getElementById('desktopPageTitle').innerText = 'Catat Muat Barang';
         document.getElementById('desktopPageSub').innerText = 'Ikuti 3 langkah: pengiriman & rute, barang & timbangan, lalu foto nota';
+        isMuatWizardMode = true;
+        muatWizStep = 1;
+        restoreMuatDraft_();
+        document.getElementById('mSubBaru').classList.remove('hidden');
+        renderMuatWizard_();
+      } else {
+        document.getElementById('desktopPageTitle').innerText = 'Terima Pindah Mobil (Estafet)';
+        document.getElementById('desktopPageSub').innerText = 'Hitung fisik wadah dan foto muatan di bak mobil';
+        isMuatWizardMode = true;
+        estafetWizStep = 1;
+        document.getElementById('mSubEstafet').classList.remove('hidden');
+        renderTicketTrigger_('ESTAFET');
+        updateInfoEstafet();
+        renderEstafetWizard_();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     function switchSupirNav(tab) {
       document.getElementById('navSupir_ESTAFET')?.classList.remove('mob-active');
