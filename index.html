@@ -1377,7 +1377,10 @@
                 <h3 class="font-extrabold text-base text-slate-900">Catat Muat Barang</h3>
                 <p id="mFormSubTxt" class="text-xs text-slate-600">Pilih 1 dari 3 alur di bawah. Semua alur memakai standar timbangan & potongan wadah yang sama.</p>
               </div>
-              <button type="button" id="btnBackSupirMuat" onclick="switchSupirNav('TUGAS')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold shrink-0">← Tugas</button>
+              <div class="flex gap-1.5 shrink-0">
+                <button type="button" id="btnResetSupirMuat" onclick="clearMuatFormState_(true); muatWizStep=1; renderMuatWizard_(); showToast('info','Form dikosongkan.')" class="hidden min-h-[40px] px-3 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold">Reset</button>
+                <button type="button" id="btnBackSupirMuat" onclick="switchSupirNav('TUGAS')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">← Tugas</button>
+              </div>
             </div>
 
             <!-- STEPPER VISUAL 4 LANGKAH (KHUSUS MODE WIZARD SOPIR) -->
@@ -3509,13 +3512,35 @@
       setMuatanFilter(val);
     }
 
+    function clearMuatFormState_(clearDraft = false) {
+      if (clearDraft) {
+        try { localStorage.removeItem('almubarok_muat_draft'); } catch (e) {}
+      }
+      muatAlur = '';
+      ['mAlur', 'mAlurSelect', 'mJalur', 'mInfoEkspedisi', 'mKategori', 'mKategoriAktif', 'mVarietas', 'mKomoditasBaru', 'mKomoditas', 'mAsal', 'mTujuan', 'mBerat', 'mJmlColi', 'mPotongan', 'mHargaBeliAwal', 'mHargaJualAwal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      if (document.getElementById('mKemasan')) document.getElementById('mKemasan').value = 'Karung';
+      const mxW = document.getElementById('mExtraItemsWrap'); if (mxW) mxW.innerHTML = '';
+      const csW = document.getElementById('mCustSplitRows'); if (csW) csW.innerHTML = '';
+      if (document.getElementById('chkLangsungTotalan')) document.getElementById('chkLangsungTotalan').checked = false;
+      isTaraManual = false; lastTaraSaran = 0;
+      renderTaraSaran_();
+      updatePreviewNetto();
+      setMuatAlur_('');
+    }
+
     function saveMuatDraft_() {
       if (!currentUser || currentUser.role !== 'SUPIR') return;
       try {
         localStorage.setItem('almubarok_muat_draft', JSON.stringify({
-          alur: document.getElementById('mAlur')?.value || 'PEMASOK_CUSTOMER',
+          alur: document.getElementById('mAlur')?.value || '',
           jalur: document.getElementById('mJalur').value,
           infoEkspedisi: document.getElementById('mInfoEkspedisi')?.value || '',
+          kategori: document.getElementById('mKategori')?.value || '',
+          varietas: document.getElementById('mVarietas')?.value || '',
+          komoditasBaru: document.getElementById('mKomoditasBaru')?.value || '',
           komoditas: document.getElementById('mKomoditas').value,
           asal: document.getElementById('mAsal').value,
           tujuan: document.getElementById('mTujuan').value,
@@ -3530,19 +3555,28 @@
     function restoreMuatDraft_() {
       try {
         const raw = localStorage.getItem('almubarok_muat_draft');
-        if (!raw) return;
+        if (!raw) {
+          clearMuatFormState_(false);
+          return;
+        }
         const d = JSON.parse(raw);
         setMuatAlur_(d.alur || '');
         if (d.jalur !== undefined) document.getElementById('mJalur').value = d.jalur;
-        if (d.infoEkspedisi && document.getElementById('mInfoEkspedisi')) document.getElementById('mInfoEkspedisi').value = d.infoEkspedisi;
-        if (d.komoditas) document.getElementById('mKomoditas').value = d.komoditas;
-        renderMuatKomoditasCascade_();
+        if (d.infoEkspedisi !== undefined && document.getElementById('mInfoEkspedisi')) document.getElementById('mInfoEkspedisi').value = d.infoEkspedisi;
+        const katSel = document.getElementById('mKategori');
+        if (d.kategori && katSel && [...katSel.options].some(o => o.value === d.kategori)) {
+          katSel.value = d.kategori;
+          onSelectMuatKategori_(d.komoditas || '', d.varietas || '', d.komoditasBaru || '');
+        } else if (d.komoditas) {
+          document.getElementById('mKomoditas').value = d.komoditas;
+          renderMuatKomoditasCascade_();
+        }
         syncMuatStep1Cards_();
-        if (d.asal) document.getElementById('mAsal').value = d.asal;
-        if (d.tujuan) document.getElementById('mTujuan').value = d.tujuan;
-        if (d.berat) document.getElementById('mBerat').value = d.berat;
+        if (d.asal !== undefined) document.getElementById('mAsal').value = d.asal;
+        if (d.tujuan !== undefined) document.getElementById('mTujuan').value = d.tujuan;
+        if (d.berat !== undefined) document.getElementById('mBerat').value = d.berat;
         if (d.kemasan) document.getElementById('mKemasan').value = d.kemasan;
-        if (d.coli) document.getElementById('mJmlColi').value = d.coli;
+        if (d.coli !== undefined) document.getElementById('mJmlColi').value = d.coli;
         if (d.potongan !== undefined && d.potongan !== '') document.getElementById('mPotongan').value = d.potongan;
         updatePreviewNetto();
         syncMuatGuidedUI_();
@@ -3733,6 +3767,7 @@
       ];
       document.getElementById('mWizardBar')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('mWizardNav')?.classList.toggle('hidden', !isMuatWizardMode);
+      document.getElementById('btnResetSupirMuat')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('btnBackSupirMuat')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('btnBackSupirEstafet')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('mWizSummary')?.classList.toggle('hidden', !isMuatWizardMode || muatWizStep !== 4);
@@ -4069,6 +4104,7 @@
       currentMitraData = null;
       lastLaporanData = null;
       try { localStorage.removeItem('almubarok_user'); } catch (e) {}
+      clearMuatFormState_(true);
       document.getElementById('userInput').value = '';
       document.getElementById('pinInput').value = '';
       document.getElementById('loginErr').classList.add('hidden');
