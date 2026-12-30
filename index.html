@@ -4070,6 +4070,8 @@
       document.getElementById('fotoPreviewModal').classList.add('hidden');
       document.getElementById('modalMutasiMitra').classList.add('hidden');
       document.getElementById('detailMuatanModal').classList.add('hidden');
+      document.getElementById('editMuatanModal')?.classList.add('hidden');
+      document.getElementById('verifKomModal')?.classList.add('hidden');
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
     }
@@ -4590,6 +4592,8 @@
       const katSel = document.getElementById('mKategori');
       if (!katSel) return;
       const prevKat = katSel.value;
+      const prevVar = document.getElementById('mVarietas')?.value || '';
+      const prevBaru = document.getElementById('mKomoditasBaru')?.value || '';
       const prevKom = document.getElementById('mKomoditas')?.value || '';
       const aktif = (appData.komoditasList || []).filter(k => k.statusVerif !== 'PENDING_VERIF');
       const kats = [...new Set(aktif.map(k => k.kategori || k.nama))];
@@ -4605,10 +4609,10 @@
         const meta = getKomoditasMeta_(prevKom);
         if (meta && [...katSel.options].some(o => o.value === meta.kategori)) katSel.value = meta.kategori;
       }
-      onSelectMuatKategori_(prevKom);
+      onSelectMuatKategori_(prevKom, prevVar, prevBaru);
     }
 
-    function onSelectMuatKategori_(presetFullNama = '') {
+    function onSelectMuatKategori_(presetFullNama = '', presetVar = '', presetBaru = '') {
       const kat = document.getElementById('mKategori')?.value || '';
       const varWrap = document.getElementById('mVarietasWrap');
       const varSel = document.getElementById('mVarietas');
@@ -4634,6 +4638,7 @@
         baruWrap?.classList.remove('hidden');
         if (baruInp) {
           baruInp.placeholder = 'Contoh: Terong Ungu / Bawang Merah';
+          if (presetBaru && !baruInp.value) baruInp.value = presetBaru;
           if (komHidden) komHidden.value = baruInp.value.trim();
         }
         syncMuatGuidedUI_();
@@ -4661,7 +4666,10 @@
         }).join('') +
         (allowNew ? '<option value="__NEW_VAR__">+ Usulkan Varietas Baru...</option>' : '');
 
-      if (presetFullNama && [...varSel.options].some(o => o.value === presetFullNama)) {
+      if (presetVar === '__NEW_VAR__' && allowNew) {
+        varSel.value = '__NEW_VAR__';
+        if (baruInp && presetBaru && !baruInp.value) baruInp.value = presetBaru;
+      } else if (presetFullNama && [...varSel.options].some(o => o.value === presetFullNama)) {
         varSel.value = presetFullNama;
       }
       onSelectMuatVarietas_();
