@@ -4675,6 +4675,7 @@
     // ==========================================
     function renderPendingHargaBeli() {
       const list = appData.pendingBeliList || [];
+      const mgList = appData.pendingMasukGudangList || [];
       document.getElementById('listPendingBeli').innerHTML = list.length ? list.map(b => `
         <div class="card p-4 border-l-4 border-l-[#1E3A8A] space-y-2.5">
           <div class="flex justify-between items-start gap-2">
@@ -4695,9 +4696,8 @@
           </div>
           <div class="prev-subtotal-inline text-xs text-slate-600 num">Ketik harga beli/Kg lalu klik Tetapkan, atau klik Rp 0 (BS) jika ditanggung pemasok.</div>
         </div>
-      `).join('') : '<div class="md:col-span-2 card p-6 text-center text-xs font-semibold text-blue-800">Semua barang tersortir sudah memiliki harga beli pemasok.</div>';
+      `).join('') : (mgList.length ? '' : '<div class="md:col-span-2 card p-6 text-center text-xs font-semibold text-blue-800">Semua barang sudah memiliki harga beli pemasok.</div>');
 
-      const mgList = appData.pendingMasukGudangList || [];
       if (mgList.length) {
         document.getElementById('listPendingBeli').innerHTML += `
           <div class="md:col-span-2 pt-3 border-t border-slate-200 font-extrabold text-xs text-emerald-800 uppercase tracking-wide">Masuk Gudang Belum Diakui Grade & Harga Beli (${mgList.length})</div>
@@ -5727,13 +5727,13 @@
         <div class="flex gap-2 items-end">
           <div class="flex-1">
             <div class="flex justify-between items-center mb-1">
-              <label class="text-[11px] font-bold text-slate-700">Pembeli Penerima <span class="req-star">*</span></label>
+              <label class="row-cust-lbl text-[11px] font-bold text-slate-700">${isMG ? 'Tujuan Stok' : 'Pembeli Penerima'} <span class="req-star">*</span></label>
               <div class="flex gap-1">
-                <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="min-h-[28px] px-2 rounded-md bg-blue-50 text-[10.5px] font-bold text-[#1E3A8A]">Retur Gudang</button>
+                <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-btn-retur ${isMG ? 'hidden' : ''} min-h-[28px] px-2 rounded-md bg-blue-50 text-[10.5px] font-bold text-[#1E3A8A]">Retur Gudang</button>
                 <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='BS PEMASOK'; r.querySelector('.row-grade').value='BS'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=true; hitungTotalSortirPreview(); resetReqId('sortir')" class="min-h-[28px] px-2 rounded-md bg-red-50 text-[10.5px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
               </div>
             </div>
-            <input type="text" list="dbMitraOptions" value="${escHtml(defaultCustomer)}" oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Format: Nama + Wilayah (cth: Toko Jaya Malang)" class="row-cust w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+            <input type="text" list="dbMitraOptions" value="${escHtml(defaultCustomer)}" ${isMG ? 'readonly' : ''} oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Format: Nama + Wilayah (cth: Toko Jaya Malang)" class="row-cust w-full border border-slate-300 px-3 py-2 rounded-xl ${isMG ? 'bg-slate-100 font-bold text-slate-700' : 'bg-white'}">
           </div>
           <button type="button" onclick="hapusBarisSortir(this)" class="min-h-[44px] px-3 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl text-xs font-extrabold shrink-0">Hapus</button>
         </div>
@@ -5790,9 +5790,21 @@
         const isMG = m.tipeAlur === 'PEMASOK_GUDANG';
         document.querySelectorAll('#sortirRowsContainer .sortir-row').forEach(r => {
           const cInp = r.querySelector('.row-cust');
+          const cLbl = r.querySelector('.row-cust-lbl');
+          const btnRetur = r.querySelector('.row-btn-retur');
           const lbl = r.querySelector('.row-hrg-lbl');
           if (lbl) lbl.innerText = isMG ? 'Harga Beli / Kg (Rp)' : 'Harga Jual / Kg (Rp)';
-          if (isMG && cInp && cInp.value.toUpperCase() !== 'BS PEMASOK') cInp.value = 'MASUK GUDANG';
+          if (cLbl) cLbl.innerHTML = (isMG ? 'Tujuan Stok' : 'Pembeli Penerima') + ' <span class="req-star">*</span>';
+          if (btnRetur) btnRetur.classList.toggle('hidden', isMG);
+          if (cInp) {
+            cInp.readOnly = isMG;
+            cInp.classList.toggle('bg-slate-100', isMG);
+            cInp.classList.toggle('font-bold', isMG);
+            cInp.classList.toggle('text-slate-700', isMG);
+            cInp.classList.toggle('bg-white', !isMG);
+            if (isMG && cInp.value.toUpperCase() !== 'BS PEMASOK') cInp.value = 'MASUK GUDANG';
+            else if (!isMG && cInp.value.toUpperCase() === 'MASUK GUDANG') cInp.value = '';
+          }
         });
         if (!isMG) {
           const firstCust = document.querySelector('#sortirRowsContainer .row-cust');
@@ -6141,11 +6153,13 @@
       if (mode === 'ESTAFET') {
         list = [...(appData.estafetList || [])];
       } else if (mode === 'SORTIR') {
-        list = [...(appData.muatanList || [])].sort((a, b) => {
-          const sisaA = Number(a.beratAwal || 0) - Number(a.tersortir || 0);
-          const sisaB = Number(b.beratAwal || 0) - Number(b.tersortir || 0);
-          return (sisaB > 0 ? 1 : 0) - (sisaA > 0 ? 1 : 0);
-        });
+        list = (appData.muatanList || [])
+          .filter(m => !String(m.status).includes('OTW'))
+          .sort((a, b) => {
+            const sisaA = Number(a.beratAwal || 0) - Number(a.tersortir || 0);
+            const sisaB = Number(b.beratAwal || 0) - Number(b.tersortir || 0);
+            return (sisaB > 0 ? 1 : 0) - (sisaA > 0 ? 1 : 0);
+          });
       } else {
         const jenisKeu = document.getElementById('kJenis').value;
         const isPemasokMode = keuDirection === 'KELUAR' && jenisKeu !== 'ONGKIR_PEMBELI';
@@ -6642,8 +6656,11 @@
         rowsConf.push(['PERHATIAN', `Selisih ${payload.jmlColiEstafet - Number(m.coli || 0)} wadah dari nota awal (akan dilaporkan ke Owner)`]);
       }
 
-      const ok = await askConfirm('Konfirmasi Terima Pindah Mobil', 'Pastikan jumlah karung/wadah sesuai hitungan fisik di bak mobil.', rowsConf, 'Ya, Barang Diterima', !!adaSelisih);
-      if (!ok) return;
+      // Pada wizard Sopir, Langkah 3 sudah menjadi layar ringkasan; pop-up hanya perlu muncul jika ada selisih wadah atau mode Admin
+      if (!isMuatWizardMode || adaSelisih) {
+        const ok = await askConfirm('Konfirmasi Terima Pindah Mobil', 'Pastikan jumlah wadah sesuai hitungan fisik di bak mobil.', rowsConf, 'Ya, Barang Diterima', !!adaSelisih);
+        if (!ok) return;
+      }
 
       callServerSafe_({
         lockKey: 'estafet',
@@ -6780,6 +6797,9 @@
           await loadData(true);
           hideLoader();
           showToast('success', `${res.count} baris hasil sortir berhasil disimpan.`);
+          const hasPendJual = (appData.pendingHargaList || []).length > 0;
+          const hasPendBeli = ((appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length) > 0;
+          switchSortirSub(hasPendJual ? 'PENDING' : (hasPendBeli ? 'BELI' : 'RIWAYAT'));
           if (lanjutBs) bukaDetailMuatan(idMuatan, true);
         }
       });
@@ -6909,6 +6929,7 @@
           await loadData(true);
           hideLoader();
           showToast('success', 'Transaksi uang berhasil dicatat.');
+          switchKeuSub(isOps ? 'RIWAYAT' : 'MITRA');
         }
       });
     }
@@ -9100,7 +9121,11 @@
 
       document.getElementById('pbsOwnerHargaWrap').classList.remove('hidden');
       document.getElementById('pbsAdminHargaNote').classList.add('hidden');
-      document.getElementById('pbsChkPem').innerText = `Pemasok (${m.asal})`;
+      const chkPemEl = document.getElementById('pbsChkPem');
+      if (chkPemEl) {
+        chkPemEl.classList.toggle('hidden', isGudangAsal);
+        chkPemEl.innerText = `Pemasok (${m.asal})`;
+      }
 
       document.getElementById('pbsTicketCustChips').innerHTML = ticketCusts.map(c =>
         `<button type="button" data-bs-cust="${escHtml(c)}" onclick="toggleChipCustBs(this.dataset.bsCust)" class="chip">${escHtml(c)}</button>`
