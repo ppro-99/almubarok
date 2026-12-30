@@ -1656,11 +1656,11 @@
         <!-- VIEW 3: SORTIR & HARGA (OWNER & ADMIN)                    -->
         <!-- ========================================================= -->
         <section id="viewSortir" class="hidden space-y-4">
-          <div class="subtab-bar flex gap-1 overflow-x-auto">
-            <button type="button" id="btnSSubInput" onclick="switchSortirSub('INPUT')" class="subtab active flex-1">Catat Sortir</button>
-            <button type="button" id="btnSSubPending" onclick="switchSortirSub('PENDING')" class="subtab flex-1">Harga Jual <span class="bdg-sortir hidden ml-1 bg-orange-500 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
-            <button type="button" id="btnSSubBeli" onclick="switchSortirSub('BELI')" class="subtab flex-1">Harga Beli <span class="bdg-keu hidden ml-1 bg-blue-600 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
-            <button type="button" id="btnSSubRiwayat" onclick="switchSortirSub('RIWAYAT')" class="subtab flex-1">Cek Susut & BS</button>
+          <div class="subtab-bar grid grid-cols-2 sm:flex gap-1">
+            <button type="button" id="btnSSubInput" onclick="switchSortirSub('INPUT')" class="subtab active sm:flex-1">+ Catat Sortir</button>
+            <button type="button" id="btnSSubPending" onclick="switchSortirSub('PENDING')" class="subtab sm:flex-1">Harga Jual <span class="bdg-sortir hidden ml-1 bg-orange-500 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
+            <button type="button" id="btnSSubBeli" onclick="switchSortirSub('BELI')" class="subtab sm:flex-1">Harga Beli <span class="bdg-keu hidden ml-1 bg-blue-600 text-white px-1.5 py-0.5 rounded-full text-[10px] num">0</span></button>
+            <button type="button" id="btnSSubRiwayat" onclick="switchSortirSub('RIWAYAT')" class="subtab sm:flex-1">Cek Susut & BS</button>
           </div>
 
           <!-- SUB 3A: FORM SORTIR MULTI-BARIS (CEPAT & MINIM SALAH KETIK) -->
@@ -3813,12 +3813,16 @@
         document.getElementById(id)?.classList.add('hidden');
       });
       if (sub === 'BARU') {
+        document.getElementById('desktopPageTitle').innerText = 'Catat Muat Barang';
+        document.getElementById('desktopPageSub').innerText = 'Ikuti 4 langkah timbang awal dan foto nota keberangkatan';
         isMuatWizardMode = true;
         muatWizStep = 1;
         restoreMuatDraft_();
         document.getElementById('mSubBaru').classList.remove('hidden');
         renderMuatWizard_();
       } else {
+        document.getElementById('desktopPageTitle').innerText = 'Terima Pindah Mobil (Estafet)';
+        document.getElementById('desktopPageSub').innerText = 'Hitung fisik karung/wadah dan foto muatan di bak mobil';
         isMuatWizardMode = true;
         estafetWizStep = 1;
         document.getElementById('mSubEstafet').classList.remove('hidden');
@@ -3947,9 +3951,15 @@
         if (dNav) dNav.classList.toggle('nav-active', v === name);
         if (mNav) mNav.classList.toggle('mob-active', v === name);
       });
-      // Klik menu utama selalu membuka halaman daftar/ringkasan (shortcut jumpToForm akan langsung menimpa jika menuju form)
+      // Klik menu utama selalu membuka halaman daftar/antrean (shortcut jumpToForm langsung menimpa jika menuju form)
       if (name === 'Muatan' && currentUser && currentUser.role !== 'SUPIR') switchMuatanSub('DAFTAR');
+      if (name === 'Sortir') {
+        const hasPendJual = (appData.pendingHargaList || []).length > 0;
+        const hasPendBeli = ((appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length) > 0;
+        switchSortirSub(hasPendJual ? 'PENDING' : (hasPendBeli ? 'BELI' : 'RIWAYAT'));
+      }
       if (name === 'Keuangan') switchKeuSub('MITRA');
+      if (name === 'Audit') switchAuditSub('ALERT');
       document.getElementById('desktopPageTitle').innerText = titles[name][0];
       document.getElementById('desktopPageSub').innerText = titles[name][1];
       renderActiveViewIfDirty_();
@@ -4388,8 +4398,12 @@
       document.getElementById('mListMobile').innerHTML = slice.length ? slice.map(m => `
         <div onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="card p-3.5 cursor-pointer active:bg-slate-50 ${String(m.flag).includes('RED') ? 'border-red-300 bg-red-50/50' : ''}">
           <div class="flex justify-between items-start gap-2">
-            <div>
-              <div class="font-extrabold text-sm text-slate-900">${escHtml(m.id)} · <span class="text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span></div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold text-sm text-slate-900">${escHtml(m.id)}</span>
+                <span class="font-extrabold text-sm text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
+                ${badgeAlurMuatan_(m)}
+              </div>
               <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m, true)}</div>
               ${m.infoEkspedisi ? `<div class="text-[10.5px] text-[#1E3A8A] font-semibold mt-0.5">Ekspedisi: ${escHtml(m.infoEkspedisi)}</div>` : ''}
             </div>
@@ -5869,6 +5883,16 @@
         ? 'Nama Pembeli'
         : (cleanVal === 'ONGKIR_PEMBELI' ? 'Nama Pembeli yang Ditagih Ongkir' : 'Nama Pemasok / Petani');
       document.getElementById('kPihakLabel').innerHTML = lblPihak + ' <span class="req-star">*</span>';
+      const mLinked = cachedMuatanMap[document.getElementById('kIdMuatan')?.value || ''];
+      const inpPihak = document.getElementById('kPihak');
+      if (mLinked && inpPihak && !inpPihak.value.trim() && keuDirection !== 'OPS') {
+        const isUntukPemasok = keuDirection === 'KELUAR' && cleanVal !== 'ONGKIR_PEMBELI';
+        if (isUntukPemasok) {
+          if (String(mLinked.asal || '').toUpperCase() !== 'GUDANG SENDIRI') inpPihak.value = mLinked.asal;
+        } else if (Array.isArray(mLinked.pembeliList) && mLinked.pembeliList.length === 1) {
+          inpPihak.value = mLinked.pembeliList[0];
+        }
+      }
       renderKeuTiketDropdown_();
       updateSaldoPreview();
       syncKeuMetodeLabels_();
