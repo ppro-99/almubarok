@@ -43,7 +43,7 @@
     }
 
     body {
-      font-family: 'Google Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background: var(--bg-base);
       color: var(--ink);
       -webkit-tap-highlight-color: transparent;
@@ -316,11 +316,9 @@
       border-radius: 20px !important;
       padding: 6px 6px !important;
       gap: 2px;
-      background: rgba(249, 251, 255, 0.96) !important;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: #F9FBFF !important;
       border: 1.5px solid #8FA9CC !important;
-      box-shadow: 0 3px 0 #8FA9CC, 0 10px 26px rgba(15, 30, 69, .22) !important;
+      box-shadow: 0 3px 0 #8FA9CC, 0 8px 20px rgba(15, 30, 69, .18) !important;
     }
     #mobileBottomNav button, #supirBottomNav button {
       border: 0 !important;
@@ -558,9 +556,9 @@
        ================================================================ */
     .card {
       background: var(--bg-card);
-      border: 1.5px solid var(--border-light);
+      border: 1px solid #C5D4E8;
       border-radius: 14px;
-      box-shadow: var(--sh1);
+      box-shadow: 0 1px 3px rgba(15, 30, 69, .07);
     }
     .kpi-card {
       position: relative;
@@ -581,9 +579,9 @@
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 700;
-      border: 1.5px solid #A8BCD6;
-      background: linear-gradient(180deg, #FFFFFF 0%, #EAF1FA 100%);
-      box-shadow: 0 1.5px 0 #A8BCD6;
+      border: 1px solid #B8C8DF;
+      background: #FFFFFF;
+      box-shadow: none;
       color: #2C4166;
       white-space: nowrap;
       transition: all .1s;
@@ -849,6 +847,8 @@
       from { transform: translateX(0); }
       to   { transform: translateX(-50%); }
     }
+    #globalLoader.hidden,
+    #globalLoader.hidden * { animation-play-state: paused !important; }
 
     /* Wadah Cetak Langsung (Kompatibel Penuh iOS PWA, Android, & Desktop) */
     #printOnlyArea { display: none; }
@@ -3011,38 +3011,8 @@
       if (num > 0 && plus) return `+Rp ${abs}`;
       return `Rp ${abs}`;
     }
-    function getKomoditasEmoji_(nama) {
-      const s = String(nama || '').toLowerCase();
-      if (!s) return '';
-      if (/paprika/.test(s) || (/(cabe|cabai)/.test(s) && /hijau|ijo/.test(s))) return '🫑';
-      if (/cabe|cabai|rawit|lombok/.test(s)) return '🌶️';
-      if (/alpukat|avocado/.test(s)) return '🥑';
-      if (/tomat/.test(s)) return '🍅';
-      if (/lemon/.test(s)) return '🍋';
-      if (/jeruk|siem|mandarin|nipis|limau/.test(s)) return '🍊';
-      if (/kunir|kunyit|jahe|lengkuas|kencur|temulawak/.test(s)) return '🫚';
-      if (/bawang putih/.test(s)) return '🧄';
-      if (/bawang|brambang/.test(s)) return '🧅';
-      if (/kentang|ubi/.test(s)) return '🥔';
-      if (/wortel/.test(s)) return '🥕';
-      if (/jagung/.test(s)) return '🌽';
-      if (/terong|terung/.test(s)) return '🍆';
-      if (/timun|mentimun/.test(s)) return '🥒';
-      if (/brokoli/.test(s)) return '🥦';
-      if (/kubis|kol|sawi|bayam|kangkung|selada|sayur|seledri|daun/.test(s)) return '🥬';
-      if (/jamur/.test(s)) return '🍄';
-      if (/kacang|buncis|kapri|edamame/.test(s)) return '🫛';
-      if (/mangga/.test(s)) return '🥭';
-      if (/pisang/.test(s)) return '🍌';
-      if (/apel/.test(s)) return '🍎';
-      if (/anggur/.test(s)) return '🍇';
-      if (/semangka/.test(s)) return '🍉';
-      if (/melon/.test(s)) return '🍈';
-      if (/nanas/.test(s)) return '🍍';
-      if (/kelapa/.test(s)) return '🥥';
-      if (/stroberi|strawberry/.test(s)) return '🍓';
-      if (/kiwi/.test(s)) return '🥝';
-      return '📦';
+    function getKomoditasEmoji_() {
+      return '';
     }
     function getKomoditasMeta_(nama) {
       const low = String(nama || '').trim().toLowerCase();
@@ -4893,7 +4863,7 @@ const SVG_ICO = {
           const it = items[0];
           return `<option value="${escHtml(it.nama)}" ${it.nama === selected ? 'selected' : ''}>${escHtml(formatKomoditasVisual_(it.nama, false))}</option>`;
         }
-        return `<optgroup label="${escHtml(getKomoditasEmoji_(kat) + ' ' + kat)}">${items.map(it => {
+        return `<optgroup label="${escHtml(kat)}">${items.map(it => {
           const shortVar = it.nama.toLowerCase().startsWith(kat.toLowerCase()) ? (it.nama.slice(kat.length).trim() || it.nama) : it.nama;
           return `<option value="${escHtml(it.nama)}" ${it.nama === selected ? 'selected' : ''}>${escHtml(shortVar)}${it.labelSingkat ? ' (' + escHtml(it.labelSingkat) + ')' : ''}</option>`;
         }).join('')}</optgroup>`;
@@ -4919,7 +4889,7 @@ const SVG_ICO = {
       const allowNew = muatAlur !== 'GUDANG_CUSTOMER';
 
       katSel.innerHTML = '<option value="">-- Pilih Jenis Komoditas --</option>' +
-        kats.map(kat => `<option value="${escHtml(kat)}">${escHtml(getKomoditasEmoji_(kat) + ' ' + kat)}</option>`).join('') +
+        kats.map(kat => `<option value="${escHtml(kat)}">${escHtml(kat)}</option>`).join('') +
         (allowNew ? '<option value="__NEW_KAT__">+ Tambah Jenis / Komoditas Baru...</option>' : '');
 
       if (prevKat && [...katSel.options].some(o => o.value === prevKat)) {
@@ -5056,7 +5026,7 @@ const SVG_ICO = {
       const allowNew = muatAlur !== 'GUDANG_CUSTOMER';
 
       katSel.innerHTML = '<option value="">-- Pilih Jenis --</option>' +
-        kats.map(kat => `<option value="${escHtml(kat)}">${escHtml(getKomoditasEmoji_(kat) + ' ' + kat)}</option>`).join('') +
+        kats.map(kat => `<option value="${escHtml(kat)}">${escHtml(kat)}</option>`).join('') +
         (allowNew ? '<option value="__NEW_KAT__">+ Jenis Baru...</option>' : '');
 
       if (prevKat && [...katSel.options].some(o => o.value === prevKat)) {
