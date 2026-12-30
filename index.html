@@ -1454,19 +1454,19 @@
                     <input type="text" id="mInfoEkspedisi" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Ekspedisi Jaya · N 1234 AB · Pak Joko 0812xxx" class="w-full border border-blue-300 px-3.5 py-2.5 rounded-xl bg-white">
                   </div>
 
-                  <div id="mKomoditasWrap" class="hidden space-y-2.5">
+                  <div id="mKomoditasWrap" class="hidden space-y-2">
                     <input type="hidden" id="mKomoditas" value="">
                     <input type="hidden" id="mKategoriAktif" value="">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div>
-                        <label for="mKategori" class="block text-xs font-extrabold text-slate-800 mb-1">Jenis Komoditas <span class="req-star">*</span></label>
-                        <select id="mKategori" onchange="onSelectMuatKategori_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                    <div class="grid grid-cols-2 gap-2">
+                      <div id="mKategoriCol" class="col-span-2">
+                        <label for="mKategori" class="block text-[11px] font-extrabold text-slate-800 mb-1">Jenis Komoditas <span class="req-star">*</span></label>
+                        <select id="mKategori" onchange="onSelectMuatKategori_(); saveMuatDraft_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-slate-900">
                           <option value="">-- Pilih Jenis --</option>
                         </select>
                       </div>
                       <div id="mVarietasWrap" class="hidden">
-                        <label for="mVarietas" class="block text-xs font-extrabold text-slate-800 mb-1">Varietas / Tipe <span class="req-star">*</span></label>
-                        <select id="mVarietas" onchange="onSelectMuatVarietas_(); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold text-slate-900">
+                        <label for="mVarietas" class="block text-[11px] font-extrabold text-slate-800 mb-1">Varietas / Tipe <span class="req-star">*</span></label>
+                        <select id="mVarietas" onchange="onSelectMuatVarietas_(); saveMuatDraft_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-slate-900">
                           <option value="">-- Pilih Varietas --</option>
                         </select>
                       </div>
@@ -1504,39 +1504,41 @@
 
               <!-- LANGKAH 3: TIMBANGAN & WADAH -->
               <div id="mStep3" class="hidden space-y-3.5 pt-3 border-t border-slate-100">
-                <!-- 3A. MODE PEMASOK->CUSTOMER, PEMASOK->GUDANG, & GUDANG->CUSTOMER -->
-                <div id="mTimbangStandarWrap" class="space-y-3.5">
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label for="mBerat" class="block text-xs font-bold text-slate-700 mb-1">Berat Kotor (Kg) <span class="req-star">*</span></label>
-                      <input type="number" inputmode="decimal" step="0.1" id="mBerat" oninput="hitungPotonganColi(false); resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Contoh: 520" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl num font-bold bg-white">
+                <!-- 3A. MODE PEMASOK->PEMBELI, PEMASOK->GUDANG, & GUDANG->PEMBELI (COMPACT HP) -->
+                <div id="mTimbangStandarWrap" class="space-y-2.5">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="text-xs font-extrabold text-[#1E3A8A] shrink-0">Barang #1</span>
+                        <span id="mItem1Badge" class="text-xs font-bold text-slate-700 truncate">-</span>
+                      </div>
+                      <span id="mNettoPreview" class="badge b-ok num shrink-0">Bersih 0,0 kg</span>
                     </div>
-                    <div>
-                      <label for="mKemasan" class="block text-xs font-bold text-slate-700 mb-1">Jenis Wadah <span class="req-star">*</span></label>
-                      <select id="mKemasan" onchange="hitungPotonganColi(true); resetReqId('muatan'); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white">
-                        <option value="Karung">Karung (potong 1–2 kg)</option>
-                        <option value="Kardus">Kardus (potong 1 kg)</option>
-                        <option value="Krat">Krat (potong 2 kg)</option>
-                        <option value="Kresek">Kresek (potong 0,2 kg)</option>
-                        <option value="Lainnya">Lainnya (isi manual)</option>
-                      </select>
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label for="mBerat" class="block text-[11px] font-bold text-slate-700 mb-0.5">Berat Kotor (Kg) <span class="req-star">*</span></label>
+                        <input type="number" inputmode="decimal" step="0.1" id="mBerat" oninput="hitungPotonganColi(false); resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="520" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl num font-bold bg-white">
+                      </div>
+                      <div>
+                        <label for="mJmlColi" class="block text-[11px] font-bold text-slate-700 mb-0.5">Jml Wadah <span class="req-star">*</span></label>
+                        <input type="number" inputmode="numeric" id="mJmlColi" oninput="hitungPotonganColi(true); resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="10" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl num font-bold bg-white">
+                      </div>
+                      <div>
+                        <label for="mKemasan" class="block text-[11px] font-bold text-slate-700 mb-0.5">Wadah</label>
+                        <select id="mKemasan" onchange="hitungPotonganColi(true); resetReqId('muatan'); saveMuatDraft_()" class="w-full border border-slate-300 px-2 py-2 rounded-xl bg-white">
+                          <option value="Karung">Karung (1–2 kg)</option>
+                          <option value="Kardus">Kardus (1 kg)</option>
+                          <option value="Krat">Krat (2 kg)</option>
+                          <option value="Kresek">Kresek (0,2 kg)</option>
+                          <option value="Lainnya">Lainnya</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label for="mPotongan" class="block text-[11px] font-bold text-slate-700 mb-0.5">Potong Wadah (Kg)</label>
+                        <input type="number" inputmode="decimal" step="0.1" id="mPotongan" oninput="onManualPotongan(); resetReqId('muatan'); saveMuatDraft_()" placeholder="10" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold num">
+                      </div>
                     </div>
-                    <div>
-                      <label for="mJmlColi" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Karung / Wadah <span class="req-star">*</span></label>
-                      <input type="number" inputmode="numeric" id="mJmlColi" oninput="hitungPotonganColi(true); resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Contoh: 10" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl num font-bold bg-white">
-                    </div>
-                  </div>
-
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center bg-slate-50 border border-slate-200 p-3.5 rounded-xl">
-                    <div>
-                      <label for="mPotongan" class="block text-xs font-bold text-slate-700 mb-1">Potongan Wadah (Kg)</label>
-                      <input type="number" inputmode="decimal" step="0.1" id="mPotongan" oninput="onManualPotongan(); resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: 10" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-bold num">
-                      <div id="mTaraSaran" class="help-txt num">Terisi otomatis. Ubah manual hanya jika ada kesepakatan khusus.</div>
-                    </div>
-                    <div class="p-3 rounded-xl bg-white border border-blue-200 text-right">
-                      <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Berat Bersih</div>
-                      <div id="mNettoPreview" class="text-2xl font-extrabold text-[#1E3A8A] num mt-0.5">0,0 Kg</div>
-                    </div>
+                    <div id="mTaraSaran" class="text-[11px] text-slate-500 num leading-tight">Terisi otomatis. Ubah manual hanya jika ada kesepakatan khusus.</div>
                   </div>
 
                   <!-- INFO STOK PER JENIS (KHUSUS ALUR GUDANG -> CUSTOMER) -->
@@ -1561,7 +1563,11 @@
                   </div>
 
                   <div id="mExtraItemsWrap" class="space-y-2.5"></div>
-                  <button type="button" onclick="tambahBarisMuatExtra_()" class="w-full min-h-[44px] border-2 border-dashed border-slate-300 hover:border-[#1E3A8A] text-slate-700 hover:text-[#1E3A8A] rounded-xl text-xs font-extrabold transition">+ Tambah Jenis Komoditas Lain (1 Truk / 1 Nota)</button>
+                  <div id="mTrukTotalBar" class="hidden p-2.5 rounded-xl bg-[#1E3A8A] text-white flex justify-between items-center text-xs font-extrabold num">
+                    <span id="mTrukTotalLbl">Total Truk (2 jenis)</span>
+                    <span id="mTrukTotalVal">0,0 kg</span>
+                  </div>
+                  <button type="button" onclick="tambahBarisMuatExtra_()" class="w-full min-h-[44px] border-2 border-dashed border-[#1E3A8A]/50 bg-blue-50/40 hover:border-[#1E3A8A] text-[#1E3A8A] rounded-xl text-xs font-extrabold transition">+ Tambah Barang / Varietas Lain (1 Truk)</button>
                 </div>
 
                 <!-- OPSI LANGSUNG TOTALAN + PECAH MULTI-PEMBELI (KHUSUS ADMIN & OWNER) -->
@@ -3582,6 +3588,9 @@
       if (!currentUser || currentUser.role !== 'SUPIR') return;
       try {
         const extraItems = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')].map(r => ({
+          kat: r.querySelector('.mx-kat')?.value || '',
+          varietas: r.querySelector('.mx-var')?.value || '',
+          baru: r.querySelector('.mx-baru')?.value || '',
           kom: r.querySelector('.mx-kom')?.value || '',
           kemasan: r.querySelector('.mx-kemasan')?.value || 'Karung',
           berat: r.querySelector('.mx-berat')?.value || '',
@@ -3846,21 +3855,32 @@
       document.getElementById('mWizPrev').classList.toggle('hidden', muatWizStep <= 1);
       document.getElementById('mWizNext').classList.toggle('hidden', muatWizStep >= 4);
 
+      updateItem1Badge_();
+      updateTrukTotalPreview_();
       if (muatWizStep === 4) {
-        const alurLbl = muatAlur === 'PEMASOK_GUDANG' ? 'Pemasok → Gudang' : (muatAlur === 'GUDANG_CUSTOMER' ? 'Gudang → Customer' : 'Pemasok → Customer');
+        const alurLbl = muatAlur === 'PEMASOK_GUDANG' ? 'Pemasok → Gudang' : (muatAlur === 'GUDANG_CUSTOMER' ? 'Gudang → Pembeli' : 'Pemasok → Pembeli');
         const b = Number(document.getElementById('mBerat').value || 0);
+        const c = Number(document.getElementById('mJmlColi').value || 0);
         const p = Number(document.getElementById('mPotongan').value || 0);
-        const extraLines = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')].map(r => {
+        let totNetto = Math.max(0, b - p);
+        let totWadah = c;
+        const extraRows = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')];
+        const extraLines = extraRows.map((r, i) => {
           const k = r.querySelector('.mx-kom')?.value || '-';
           const eb = Number(r.querySelector('.mx-berat')?.value || 0);
+          const ec = Number(r.querySelector('.mx-coli')?.value || 0);
           const ep = Number(r.querySelector('.mx-pot')?.value || 0);
-          return `<div><b>${escHtml(formatKomoditasVisual_(k))}</b> · Kotor ${eb} kg (-${ep} kg) · <b>Bersih ${(eb - ep).toFixed(1)} kg</b></div>`;
+          const en = Math.max(0, eb - ep);
+          totNetto += en;
+          totWadah += ec;
+          return `<div>#${i + 2} <b>${escHtml(formatKomoditasVisual_(k))}</b> · ${ec} wadah · <b>Bersih ${en.toFixed(1)} kg</b></div>`;
         }).join('');
         document.getElementById('mWizSummary').innerHTML = `
           <div class="font-extrabold text-[#1E3A8A]">Ringkasan (${alurLbl})</div>
           <div>${muatAlur === 'GUDANG_CUSTOMER' ? 'GUDANG SENDIRI' : escHtml(document.getElementById('mAsal').value.trim())} → <b>${muatAlur === 'PEMASOK_GUDANG' ? 'GUDANG SENDIRI' : escHtml(document.getElementById('mTujuan').value.trim())}</b></div>
-          <div><b>${escHtml(formatKomoditasVisual_(document.getElementById('mKomoditas').value))}</b> · Kotor ${b} kg (-${p} kg) · <b>Bersih ${(b - p).toFixed(1)} kg</b></div>
+          <div>#1 <b>${escHtml(formatKomoditasVisual_(document.getElementById('mKomoditas').value))}</b> · ${c} wadah · <b>Bersih ${(b - p).toFixed(1)} kg</b></div>
           ${extraLines}
+          ${extraRows.length ? `<div class="pt-1.5 border-t border-slate-300 font-extrabold text-[#1E3A8A]">Total Truk (${extraRows.length + 1} jenis · ${totWadah} wadah): ${totNetto.toFixed(1)} kg</div>` : ''}
         `;
       }
     }
@@ -3889,7 +3909,7 @@
           const c = Number(document.getElementById('mJmlColi').value);
           const p = Number(document.getElementById('mPotongan').value || 0);
           if (isNaN(b) || b <= 0 || isNaN(c) || c <= 0 || isNaN(p) || p < 0 || p >= b) {
-            return showToast('warn', 'Isi Berat Kotor (>0), Jumlah Wadah (>0), dan Potongan yang valid.');
+            return showToast('warn', 'Barang #1: Isi Berat Kotor (>0), Jml Wadah (>0), dan Potongan yang valid.');
           }
           const extraRows = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')];
           for (let i = 0; i < extraRows.length; i++) {
@@ -3899,7 +3919,7 @@
             const ec = Number(r.querySelector('.mx-coli')?.value);
             const ep = Number(r.querySelector('.mx-pot')?.value || 0);
             if (!ek || isNaN(eb) || eb <= 0 || isNaN(ec) || ec <= 0 || isNaN(ep) || ep < 0 || ep >= eb) {
-              return showToast('warn', `Jenis Komoditas ke-${i + 2}: Pastikan Komoditas, Kotor (>0), Jml Wadah (>0), dan Potongan valid (atau hapus baris jika tidak dipakai).`);
+              return showToast('warn', `Barang #${i + 2}: Pilih Jenis & Varietas, lalu isi Kotor (>0), Wadah (>0), & Potongan valid (atau klik Hapus).`);
             }
           }
         }
@@ -4770,6 +4790,13 @@
       }).join('');
     }
 
+    function updateItem1Badge_() {
+      const el = document.getElementById('mItem1Badge');
+      if (!el) return;
+      const kom = document.getElementById('mKomoditas')?.value || '';
+      el.innerText = kom ? formatKomoditasVisual_(kom) : 'Belum dipilih';
+    }
+
     function renderMuatKomoditasCascade_() {
       const katSel = document.getElementById('mKategori');
       if (!katSel) return;
@@ -4792,10 +4819,12 @@
         if (meta && [...katSel.options].some(o => o.value === meta.kategori)) katSel.value = meta.kategori;
       }
       onSelectMuatKategori_(prevKom, prevVar, prevBaru);
+      document.querySelectorAll('#mExtraItemsWrap .mx-row').forEach(r => populateExtraRowCascade_(r));
     }
 
     function onSelectMuatKategori_(presetFullNama = '', presetVar = '', presetBaru = '') {
       const kat = document.getElementById('mKategori')?.value || '';
+      const katCol = document.getElementById('mKategoriCol');
       const varWrap = document.getElementById('mVarietasWrap');
       const varSel = document.getElementById('mVarietas');
       const baruWrap = document.getElementById('mKomoditasBaruWrap');
@@ -4807,15 +4836,18 @@
       if (katHidden) katHidden.value = kat === '__NEW_KAT__' ? '' : kat;
 
       if (!kat) {
+        katCol?.classList.add('col-span-2');
         varWrap?.classList.add('hidden');
         baruWrap?.classList.add('hidden');
         if (komHidden) komHidden.value = '';
+        updateItem1Badge_();
         syncMuatGuidedUI_();
         updateStokJenisHint_();
         return;
       }
 
       if (kat === '__NEW_KAT__') {
+        katCol?.classList.add('col-span-2');
         varWrap?.classList.add('hidden');
         baruWrap?.classList.remove('hidden');
         if (baruInp) {
@@ -4823,6 +4855,7 @@
           if (presetBaru && !baruInp.value) baruInp.value = presetBaru;
           if (komHidden) komHidden.value = baruInp.value.trim();
         }
+        updateItem1Badge_();
         syncMuatGuidedUI_();
         updateStokJenisHint_();
         return;
@@ -4832,14 +4865,17 @@
 
       // Auto-skip dropdown ke-2 jika kelompok hanya punya 1 komoditas tunggal (mis. Kunir, Cabe Merah Keriting)
       if (aktif.length === 1 && aktif[0].nama.toLowerCase() === kat.toLowerCase()) {
+        katCol?.classList.add('col-span-2');
         varWrap?.classList.add('hidden');
         baruWrap?.classList.add('hidden');
         if (komHidden) komHidden.value = aktif[0].nama;
+        updateItem1Badge_();
         syncMuatGuidedUI_();
         updateStokJenisHint_();
         return;
       }
 
+      katCol?.classList.remove('col-span-2');
       varWrap?.classList.remove('hidden');
       varSel.innerHTML = '<option value="">-- Pilih Varietas --</option>' +
         aktif.map(k => {
@@ -4875,6 +4911,7 @@
         if (baruInp) baruInp.value = '';
         if (komHidden) komHidden.value = vVal;
       }
+      updateItem1Badge_();
       syncMuatGuidedUI_();
       updateStokJenisHint_();
       resetReqId('muatan');
@@ -4891,8 +4928,137 @@
       } else {
         if (komHidden) komHidden.value = raw;
       }
+      updateItem1Badge_();
       syncMuatGuidedUI_();
       updateStokJenisHint_();
+      resetReqId('muatan');
+    }
+
+    function populateExtraRowCascade_(row, preset = null) {
+      const katSel = row.querySelector('.mx-kat');
+      if (!katSel) return;
+      const prevKat = preset ? (preset.kat || '') : katSel.value;
+      const prevVar = preset ? (preset.varietas || '') : (row.querySelector('.mx-var')?.value || '');
+      const prevBaru = preset ? (preset.baru || '') : (row.querySelector('.mx-baru')?.value || '');
+      const prevKom = preset ? (preset.kom || '') : (row.querySelector('.mx-kom')?.value || '');
+      const aktif = (appData.komoditasList || []).filter(k => k.statusVerif !== 'PENDING_VERIF');
+      const kats = [...new Set(aktif.map(k => k.kategori || k.nama))];
+      const allowNew = muatAlur !== 'GUDANG_CUSTOMER';
+
+      katSel.innerHTML = '<option value="">-- Pilih Jenis --</option>' +
+        kats.map(kat => `<option value="${escHtml(kat)}">${escHtml(getKomoditasEmoji_(kat) + ' ' + kat)}</option>`).join('') +
+        (allowNew ? '<option value="__NEW_KAT__">+ Jenis Baru...</option>' : '');
+
+      if (prevKat && [...katSel.options].some(o => o.value === prevKat)) {
+        katSel.value = prevKat;
+      } else if (prevKom) {
+        const meta = getKomoditasMeta_(prevKom);
+        if (meta && [...katSel.options].some(o => o.value === meta.kategori)) katSel.value = meta.kategori;
+      }
+      onSelectExtraKat_(katSel, prevKom, prevVar, prevBaru);
+    }
+
+    function onSelectExtraKat_(katSel, presetFullNama = '', presetVar = '', presetBaru = '') {
+      const row = katSel.closest('.mx-row');
+      if (!row) return;
+      const kat = katSel.value || '';
+      const katCol = row.querySelector('.mx-kat-col');
+      const varWrap = row.querySelector('.mx-var-wrap');
+      const varSel = row.querySelector('.mx-var');
+      const baruWrap = row.querySelector('.mx-baru-wrap');
+      const baruInp = row.querySelector('.mx-baru');
+      const komHidden = row.querySelector('.mx-kom');
+      const katHidden = row.querySelector('.mx-kat-aktif');
+      const allowNew = muatAlur !== 'GUDANG_CUSTOMER';
+
+      if (katHidden) katHidden.value = kat === '__NEW_KAT__' ? '' : kat;
+
+      if (!kat) {
+        katCol?.classList.add('col-span-2');
+        varWrap?.classList.add('hidden');
+        baruWrap?.classList.add('hidden');
+        if (komHidden) komHidden.value = '';
+        resetReqId('muatan');
+        return;
+      }
+
+      if (kat === '__NEW_KAT__') {
+        katCol?.classList.add('col-span-2');
+        varWrap?.classList.add('hidden');
+        baruWrap?.classList.remove('hidden');
+        if (baruInp) {
+          baruInp.placeholder = 'Contoh: Terong Ungu / Bawang Merah';
+          if (presetBaru && !baruInp.value) baruInp.value = presetBaru;
+          if (komHidden) komHidden.value = baruInp.value.trim();
+        }
+        resetReqId('muatan');
+        return;
+      }
+
+      const aktif = (appData.komoditasList || []).filter(k => k.statusVerif !== 'PENDING_VERIF' && (k.kategori || k.nama) === kat);
+      if (aktif.length === 1 && aktif[0].nama.toLowerCase() === kat.toLowerCase()) {
+        katCol?.classList.add('col-span-2');
+        varWrap?.classList.add('hidden');
+        baruWrap?.classList.add('hidden');
+        if (komHidden) komHidden.value = aktif[0].nama;
+        resetReqId('muatan');
+        return;
+      }
+
+      katCol?.classList.remove('col-span-2');
+      varWrap?.classList.remove('hidden');
+      varSel.innerHTML = '<option value="">-- Varietas --</option>' +
+        aktif.map(k => {
+          const shortVar = k.nama.toLowerCase().startsWith(kat.toLowerCase()) ? (k.nama.slice(kat.length).trim() || k.nama) : k.nama;
+          return `<option value="${escHtml(k.nama)}">${escHtml(shortVar)}</option>`;
+        }).join('') +
+        (allowNew ? '<option value="__NEW_VAR__">+ Usulkan Baru...</option>' : '');
+
+      if (presetVar === '__NEW_VAR__' && allowNew) {
+        varSel.value = '__NEW_VAR__';
+        if (baruInp && presetBaru && !baruInp.value) baruInp.value = presetBaru;
+      } else if (presetFullNama && [...varSel.options].some(o => o.value === presetFullNama)) {
+        varSel.value = presetFullNama;
+      }
+      onSelectExtraVar_(varSel);
+    }
+
+    function onSelectExtraVar_(varSel) {
+      const row = varSel.closest('.mx-row');
+      if (!row) return;
+      const kat = row.querySelector('.mx-kat')?.value || '';
+      const vVal = varSel.value || '';
+      const baruWrap = row.querySelector('.mx-baru-wrap');
+      const baruInp = row.querySelector('.mx-baru');
+      const komHidden = row.querySelector('.mx-kom');
+
+      if (vVal === '__NEW_VAR__') {
+        baruWrap?.classList.remove('hidden');
+        if (baruInp) {
+          baruInp.placeholder = `Ketik varietas ${kat} (atau "Umum")`;
+          onInputExtraBaru_(baruInp);
+        }
+      } else {
+        baruWrap?.classList.add('hidden');
+        if (baruInp) baruInp.value = '';
+        if (komHidden) komHidden.value = vVal;
+      }
+      resetReqId('muatan');
+    }
+
+    function onInputExtraBaru_(baruInp) {
+      const row = baruInp.closest('.mx-row');
+      if (!row) return;
+      const kat = row.querySelector('.mx-kat')?.value || '';
+      const raw = (baruInp.value || '').trim().replace(/\s+/g, ' ');
+      const komHidden = row.querySelector('.mx-kom');
+      if (!raw) {
+        if (komHidden) komHidden.value = '';
+      } else if (kat && kat !== '__NEW_KAT__' && !raw.toLowerCase().startsWith(kat.toLowerCase())) {
+        if (komHidden) komHidden.value = `${kat} ${raw}`;
+      } else {
+        if (komHidden) komHidden.value = raw;
+      }
       resetReqId('muatan');
     }
 
@@ -4900,24 +5066,45 @@
       const wrap = document.getElementById('mExtraItemsWrap');
       if (!wrap) return;
       const idx = wrap.children.length + 2;
+      const defKem = (preset && preset.kemasan) || document.getElementById('mKemasan')?.value || 'Karung';
       const row = document.createElement('div');
-      row.className = 'mx-row p-3.5 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2.5';
+      row.className = 'mx-row p-3 rounded-xl bg-blue-50/55 border border-blue-200 space-y-2';
       row.innerHTML = `
-        <div class="flex justify-between items-center gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-extrabold text-[#1E3A8A]">Jenis Komoditas ke-${idx}</span>
-            <span class="mx-netto badge b-info num">Bersih: 0,0 kg</span>
+        <input type="hidden" class="mx-kom" value="">
+        <input type="hidden" class="mx-kat-aktif" value="">
+        <div class="flex justify-between items-center gap-2 pb-1.5 border-b border-blue-200/80">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="mx-title text-xs font-extrabold text-[#1E3A8A] shrink-0">Barang #${idx}</span>
+            <span class="mx-netto badge b-ok num">Bersih 0,0 kg</span>
           </div>
-          <button type="button" onclick="this.closest('.mx-row').remove(); resetReqId('muatan'); saveMuatDraft_()" class="min-h-[32px] px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold">Hapus</button>
+          <button type="button" onclick="hapusBarisMuatExtra_(this)" class="min-h-[32px] px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold shrink-0">Hapus</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div class="mx-kat-col col-span-2">
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-0.5">Jenis Komoditas <span class="req-star">*</span></label>
+            <select onchange="onSelectExtraKat_(this); saveMuatDraft_()" class="mx-kat w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs"></select>
+          </div>
+          <div class="mx-var-wrap hidden">
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-0.5">Varietas <span class="req-star">*</span></label>
+            <select onchange="onSelectExtraVar_(this); saveMuatDraft_()" class="mx-var w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs"></select>
+          </div>
+        </div>
+        <div class="mx-baru-wrap hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
+          <label class="block text-[10.5px] font-extrabold text-amber-950">Tulis Nama Varietas / Komoditas Baru <span class="req-star">*</span></label>
+          <input type="text" oninput="onInputExtraBaru_(this); saveMuatDraft_()" placeholder="Contoh: Ori 212" class="mx-baru w-full border border-amber-300 px-2.5 py-1.5 rounded-xl bg-white font-bold text-xs">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Komoditas <span class="req-star">*</span></label>
-            <select onchange="resetReqId('muatan'); saveMuatDraft_()" class="mx-kom w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs">${getKomoditasOptionsHtml_(preset ? preset.kom : '')}</select>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-0.5">Berat Kotor (Kg) <span class="req-star">*</span></label>
+            <input type="number" inputmode="decimal" step="0.1" oninput="hitungTaraExtra_(this); resetReqId('muatan'); saveMuatDraft_()" placeholder="0" class="mx-berat w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Jenis Wadah</label>
-            <select onchange="hitungTaraExtra_(this); resetReqId('muatan'); saveMuatDraft_()" class="mx-kemasan w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white text-xs">
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-0.5">Jml Wadah <span class="req-star">*</span></label>
+            <input type="number" inputmode="numeric" oninput="hitungTaraExtra_(this); resetReqId('muatan'); saveMuatDraft_()" placeholder="0" class="mx-coli w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-0.5">Wadah</label>
+            <select onchange="hitungTaraExtra_(this); resetReqId('muatan'); saveMuatDraft_()" class="mx-kemasan w-full border border-slate-300 px-2 py-2 rounded-xl bg-white text-xs">
               <option value="Karung">Karung (1–2 kg)</option>
               <option value="Kardus">Kardus (1 kg)</option>
               <option value="Krat">Krat (2 kg)</option>
@@ -4925,22 +5112,12 @@
               <option value="Lainnya">Lainnya</option>
             </select>
           </div>
-        </div>
-        <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Kotor (Kg) <span class="req-star">*</span></label>
-            <input type="number" inputmode="decimal" step="0.1" oninput="hitungTaraExtra_(this); resetReqId('muatan'); saveMuatDraft_()" placeholder="0" class="mx-berat w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Jml Wadah <span class="req-star">*</span></label>
-            <input type="number" inputmode="numeric" oninput="hitungTaraExtra_(this); resetReqId('muatan'); saveMuatDraft_()" placeholder="0" class="mx-coli w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Potong (Kg)</label>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-0.5">Potong (Kg)</label>
             <input type="number" inputmode="decimal" step="0.1" oninput="updateNettoExtra_(this); resetReqId('muatan'); saveMuatDraft_()" placeholder="0" class="mx-pot w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white num font-bold text-xs">
           </div>
         </div>
-        <div class="mx-hrg-wrap ${currentUser && currentUser.role === 'SUPIR' ? 'hidden' : ''} grid grid-cols-2 gap-2 pt-1">
+        <div class="mx-hrg-wrap ${currentUser && currentUser.role === 'SUPIR' ? 'hidden' : ''} grid grid-cols-2 gap-2 pt-1.5 border-t border-blue-200/70">
           <div class="mx-hrg-beli-col ${muatAlur === 'GUDANG_CUSTOMER' ? 'hidden' : ''}">
             <label class="block text-[10.5px] font-bold text-slate-600 mb-0.5">Harga Beli / Kg (Opsional)</label>
             <input type="text" inputmode="numeric" oninput="formatInputRibuan(this); resetReqId('muatan')" placeholder="Menyusul" class="mx-hrg-beli w-full border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white num font-bold text-xs">
@@ -4952,31 +5129,66 @@
         </div>
       `;
       wrap.appendChild(row);
+      row.querySelector('.mx-kemasan').value = defKem;
+      populateExtraRowCascade_(row, preset);
       if (preset) {
-        if (preset.kemasan) row.querySelector('.mx-kemasan').value = preset.kemasan;
         if (preset.berat !== undefined) row.querySelector('.mx-berat').value = preset.berat;
         if (preset.coli !== undefined) row.querySelector('.mx-coli').value = preset.coli;
         if (preset.pot !== undefined) row.querySelector('.mx-pot').value = preset.pot;
         updateNettoExtra_(row);
       } else {
+        updateTrukTotalPreview_();
         saveMuatDraft_();
+        row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
 
+    function hapusBarisMuatExtra_(btn) {
+      btn.closest('.mx-row')?.remove();
+      document.querySelectorAll('#mExtraItemsWrap .mx-row').forEach((r, idx) => {
+        const t = r.querySelector('.mx-title');
+        if (t) t.innerText = `Barang #${idx + 2}`;
+      });
+      resetReqId('muatan');
+      updateTrukTotalPreview_();
+      saveMuatDraft_();
+    }
+
     function updateNettoExtra_(el) {
-      const r = el.classList && el.classList.contains('mx-row') ? el : el.closest('.mx-row');
+      const r = (el && el.classList && el.classList.contains('mx-row')) ? el : el?.closest('.mx-row');
       if (!r) return;
-      const br = parseFloat(r.querySelector('.mx-berat').value) || 0;
-      const pot = parseFloat(r.querySelector('.mx-pot').value) || 0;
+      const br = parseFloat(r.querySelector('.mx-berat')?.value) || 0;
+      const pot = parseFloat(r.querySelector('.mx-pot')?.value) || 0;
       const bdg = r.querySelector('.mx-netto');
-      if (!bdg) return;
-      if (pot < 0 || (br > 0 && pot >= br)) {
-        bdg.innerText = 'Potongan salah';
-        bdg.className = 'mx-netto badge b-danger num';
-      } else {
-        bdg.innerText = `Bersih: ${(br - pot).toFixed(1).replace('.', ',')} kg`;
-        bdg.className = 'mx-netto badge b-info num';
+      if (bdg) {
+        if (pot < 0 || (br > 0 && pot >= br)) {
+          bdg.innerText = 'Potongan salah';
+          bdg.className = 'mx-netto badge b-danger num';
+        } else {
+          bdg.innerText = `Bersih ${(br - pot).toFixed(1).replace('.', ',')} kg`;
+          bdg.className = 'mx-netto badge b-ok num';
+        }
       }
+      updateTrukTotalPreview_();
+    }
+
+    function updateTrukTotalPreview_() {
+      const bar = document.getElementById('mTrukTotalBar');
+      if (!bar) return;
+      const extraRows = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')];
+      if (!extraRows.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      let totNetto = Math.max(0, (parseFloat(document.getElementById('mBerat')?.value) || 0) - (parseFloat(document.getElementById('mPotongan')?.value) || 0));
+      let totWadah = parseInt(document.getElementById('mJmlColi')?.value, 10) || 0;
+      extraRows.forEach(r => {
+        totNetto += Math.max(0, (parseFloat(r.querySelector('.mx-berat')?.value) || 0) - (parseFloat(r.querySelector('.mx-pot')?.value) || 0));
+        totWadah += parseInt(r.querySelector('.mx-coli')?.value, 10) || 0;
+      });
+      bar.classList.remove('hidden');
+      document.getElementById('mTrukTotalLbl').innerText = `Total Truk (${extraRows.length + 1} jenis · ${totWadah} wadah)`;
+      document.getElementById('mTrukTotalVal').innerText = `${totNetto.toFixed(1).replace('.', ',')} kg`;
     }
 
     function hitungTaraExtra_(el) {
@@ -5483,13 +5695,16 @@
       const bruto = parseFloat(document.getElementById('mBerat').value) || 0;
       const pot = parseFloat(document.getElementById('mPotongan').value) || 0;
       const el = document.getElementById('mNettoPreview');
-      if (pot < 0 || (bruto > 0 && pot >= bruto)) {
-        el.innerText = 'POTONGAN SALAH';
-        el.className = 'text-lg font-extrabold text-red-700 num';
-        return;
+      if (el) {
+        if (pot < 0 || (bruto > 0 && pot >= bruto)) {
+          el.innerText = 'Potongan salah';
+          el.className = 'badge b-danger num shrink-0';
+        } else {
+          el.innerText = `Bersih ${(bruto - pot).toFixed(1).replace('.', ',')} kg`;
+          el.className = 'badge b-ok num shrink-0';
+        }
       }
-      el.innerText = (bruto - pot).toFixed(1).replace('.', ',') + ' Kg';
-      el.className = 'text-2xl font-extrabold text-[#1E3A8A] num';
+      updateTrukTotalPreview_();
     }
 
     function updateInfoEstafet() {
@@ -6313,6 +6528,7 @@
       for (let i = 0; i < extraRows.length; i++) {
         const r = extraRows[i];
         const kom = r.querySelector('.mx-kom').value;
+        const kat = r.querySelector('.mx-kat-aktif')?.value || '';
         const br = Number(r.querySelector('.mx-berat').value);
         const kem = r.querySelector('.mx-kemasan').value;
         const cl = Number(r.querySelector('.mx-coli').value);
@@ -6320,9 +6536,9 @@
         const hb = (isSupir || isGC) ? 0 : parseRibuan(r.querySelector('.mx-hrg-beli')?.value || '');
         const hj = (isSupir || isPG) ? 0 : parseRibuan(r.querySelector('.mx-hrg-jual')?.value || '');
         if (!kom || isNaN(br) || br <= 0 || isNaN(cl) || cl <= 0 || isNaN(pot) || pot < 0 || pot >= br) {
-          return showToast('warn', `Jenis Tambahan ke-${i + 1}: Pastikan Komoditas, Kotor (>0), Wadah (>0), dan Potongan valid.`);
+          return showToast('warn', `Barang #${i + 2}: Pastikan Jenis & Varietas, Kotor (>0), Wadah (>0), dan Potongan valid.`);
         }
-        items.push({ komoditas: kom, beratBerangkat: br, jenisKemasan: kem, jmlColi: cl, potonganColi: pot, hargaBeli: hb, hargaJual: hj });
+        items.push({ komoditas: kom, kategori: kat, beratBerangkat: br, jenisKemasan: kem, jmlColi: cl, potonganColi: pot, hargaBeli: hb, hargaJual: hj });
       }
 
       // Cek stok gudang di sisi klien untuk Gudang -> Customer (Admin/Owner)
@@ -6373,8 +6589,8 @@
           isTaraManual = false; lastTaraSaran = 0;
           document.getElementById('mPotongan').value = '';
           renderTaraSaran_();
-          document.getElementById('mNettoPreview').innerText = '0,0 Kg';
           const mxW = document.getElementById('mExtraItemsWrap'); if (mxW) mxW.innerHTML = '';
+          updatePreviewNetto();
           const csW = document.getElementById('mCustSplitRows'); if (csW) csW.innerHTML = '';
           if (document.getElementById('mHargaBeliAwal')) document.getElementById('mHargaBeliAwal').value = '';
           if (document.getElementById('mHargaJualAwal')) document.getElementById('mHargaJualAwal').value = '';
