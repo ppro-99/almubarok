@@ -4668,7 +4668,7 @@ const SVG_ICO = {
                 ${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}
               </div>
               <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m, true)}</div>
-              ${m.infoEkspedisi ? `<div class="text-[10.5px] text-[#1E3A8A] font-semibold mt-0.5">Ekspedisi: ${escHtml(m.infoEkspedisi)}</div>` : ''}
+              <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(m.tgl)}${m.infoEkspedisi ? ` · <span class="text-[#1E3A8A] font-semibold">Ekspedisi: ${escHtml(m.infoEkspedisi)}</span>` : ''}</div>
             </div>
             ${badgeStatusMuatan(m.status, m.flag)}
           </div>
@@ -4737,6 +4737,7 @@ const SVG_ICO = {
             <div class="min-w-0">
               <div class="font-extrabold text-sm text-slate-900 truncate">${escHtml(formatKomoditasVisual_(m.komoditas))} · <span class="text-[#1E40AF] text-xs num">${escHtml(m.id)}</span></div>
               <div class="text-xs text-slate-600 truncate">${escHtml(m.asal)} → <b>${escHtml(m.tujuan)}</b></div>
+              <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(m.tgl)}</div>
             </div>
             ${badgeStatusMuatan(m.status, m.flag)}
           </div>
