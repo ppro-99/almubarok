@@ -1282,7 +1282,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button type="button" onclick="openSupirWizard('BARU')" class="min-h-[104px] p-4 rounded-2xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-left shadow-sm active:scale-[0.99] transition flex flex-col justify-between gap-2 border-b-4 border-b-[#DC2626]">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/15 text-[10.5px] font-bold tracking-wide">4 LANGKAH MUDAH</span>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/15 text-[10.5px] font-bold tracking-wide">3 LANGKAH MUDAH</span>
                   <svg class="w-6 h-6 text-blue-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                 </div>
                 <div>
@@ -1403,18 +1403,18 @@
               </div>
             </div>
 
-            <!-- STEPPER VISUAL 4 LANGKAH (KHUSUS MODE WIZARD SOPIR) -->
+            <!-- STEPPER VISUAL 3 LANGKAH (KHUSUS MODE WIZARD SOPIR) -->
             <div id="mWizardBar" class="hidden mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex justify-between items-center text-xs">
-                <span id="mWizStepTitle" class="font-extrabold text-[#1E3A8A]">Langkah 1 dari 4 · Alur & Komoditas</span>
-                <span id="mWizStepPct" class="badge b-info num">1 / 4</span>
+                <span id="mWizStepTitle" class="font-extrabold text-[#1E3A8A]">Langkah 1 dari 3 · Pengiriman & Rute</span>
+                <span id="mWizStepPct" class="badge b-info num">1 / 3</span>
               </div>
-              <div class="prog-track"><div id="mWizProgFill" class="prog-fill bg-[#1E3A8A]" style="width:25%"></div></div>
+              <div class="prog-track"><div id="mWizProgFill" class="prog-fill bg-[#1E3A8A]" style="width:33%"></div></div>
             </div>
 
             <div class="space-y-4">
-              <!-- LANGKAH 1: PILIH ALUR + JENIS KIRIMAN + KOMODITAS -->
-              <div id="mStep1" class="space-y-4">
+              <!-- BAGIAN 1: ALUR PENGIRIMAN & JENIS PENGIRIMAN -->
+              <div id="mStep1" class="space-y-3.5">
                 <!-- TANGGAL TRANSAKSI (KHUSUS ADMIN & OWNER · OPSIONAL INPUT MUNDUR) -->
                 <div id="mTanggalWrap" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
@@ -1425,19 +1425,19 @@
                 </div>
                 <div id="mTanggalWarn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11.5px] font-semibold text-amber-950"></div>
 
-                <!-- 1. ALUR BARANG (DROPDOWN TERPANDU) -->
+                <!-- 1. ALUR PENGIRIMAN (DROPDOWN TERPANDU) -->
                 <div>
-                  <label for="mAlurSelect" class="block text-xs font-extrabold text-slate-800 mb-1">1. Alur Barang <span class="req-star">*</span></label>
+                  <label for="mAlurSelect" class="block text-xs font-extrabold text-slate-800 mb-1">1. Alur Pengiriman <span class="req-star">*</span></label>
                   <input type="hidden" id="mAlur" value="">
                   <select id="mAlurSelect" onchange="setMuatAlur_(this.value); saveMuatDraft_()" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white font-bold text-slate-900">
-                    <option value="">-- Pilih Alur Barang --</option>
+                    <option value="">-- Pilih Alur Pengiriman --</option>
                     <option value="PEMASOK_CUSTOMER">Pemasok → Pembeli (Kirim Langsung)</option>
                     <option value="PEMASOK_GUDANG">Pemasok → Gudang (Masuk Stok Gudang)</option>
                     <option value="GUDANG_CUSTOMER">Gudang → Pembeli (Kirim dari Stok)</option>
                   </select>
                 </div>
 
-                <!-- 2 & 3. DROPDOWN BERJENJANG (SERAGAM ADMIN, OWNER & SOPIR) -->
+                <!-- 2. JENIS PENGIRIMAN & EKSPEDISI -->
                 <div id="mStep1Selects" class="space-y-3">
                   <div id="mJalurWrap" class="hidden">
                     <label for="mJalur" class="block text-xs font-extrabold text-slate-800 mb-1">2. Jenis Pengiriman <span class="req-star">*</span></label>
@@ -1453,41 +1453,16 @@
                     <label for="mInfoEkspedisi" class="block text-xs font-extrabold text-[#1E3A8A] mb-1">Info Ekspedisi / Pengangkut <span class="req-star">*</span></label>
                     <input type="text" id="mInfoEkspedisi" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Ekspedisi Jaya · N 1234 AB · Pak Joko 0812xxx" class="w-full border border-blue-300 px-3.5 py-2.5 rounded-xl bg-white">
                   </div>
-
-                  <div id="mKomoditasWrap" class="hidden space-y-2">
-                    <input type="hidden" id="mKomoditas" value="">
-                    <input type="hidden" id="mKategoriAktif" value="">
-                    <div class="grid grid-cols-2 gap-2">
-                      <div id="mKategoriCol" class="col-span-2">
-                        <label for="mKategori" class="block text-[11px] font-extrabold text-slate-800 mb-1">Jenis Komoditas <span class="req-star">*</span></label>
-                        <select id="mKategori" onchange="onSelectMuatKategori_(); saveMuatDraft_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-slate-900">
-                          <option value="">-- Pilih Jenis --</option>
-                        </select>
-                      </div>
-                      <div id="mVarietasWrap" class="hidden">
-                        <label for="mVarietas" class="block text-[11px] font-extrabold text-slate-800 mb-1">Varietas / Tipe <span class="req-star">*</span></label>
-                        <select id="mVarietas" onchange="onSelectMuatVarietas_(); saveMuatDraft_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-slate-900">
-                          <option value="">-- Pilih Varietas --</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div id="mKomoditasBaruWrap" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
-                      <label for="mKomoditasBaru" class="block text-xs font-extrabold text-amber-950">Tulis Nama Varietas / Komoditas Baru <span class="req-star">*</span></label>
-                      <input type="text" id="mKomoditasBaru" oninput="onInputMuatKomoditasBaru_(); saveMuatDraft_()" placeholder="Contoh: Ori 212 (atau tulis Umum jika belum tahu)" class="w-full border border-amber-300 px-3 py-2 rounded-xl bg-white font-bold text-xs">
-                      <p class="text-[11px] text-amber-900">Surat Jalan tetap bisa langsung dibuat. Admin/Owner akan meninjau & menyeragamkan namanya nanti.</p>
-                    </div>
-                    <p class="help-txt">Jika 1 truk membawa beberapa jenis, Anda bisa menambah jenis lain pada langkah Timbangan.</p>
-                  </div>
                 </div>
 
                 <div id="mStep1GuidedHint" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-[#1E3A8A]">
-                  Pilih Alur Barang terlebih dahulu untuk menampilkan pertanyaan berikutnya.
+                  Pilih Alur Pengiriman terlebih dahulu untuk menampilkan pertanyaan berikutnya.
                 </div>
               </div>
 
-              <!-- LANGKAH 2: ASAL & TUJUAN -->
-              <div id="mStep2" class="hidden space-y-3.5 pt-3 border-t border-slate-100">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <!-- BAGIAN 2: ASAL & TUJUAN (MUNCUL OTOMATIS DI LANGKAH 1 SETELAH ALUR & JENIS DIPILIH) -->
+              <div id="mStep2" class="hidden space-y-3 pt-3 border-t border-slate-100">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div id="mAsalWrap">
                     <label for="mAsal" class="block text-xs font-bold text-slate-700 mb-1">Nama Pemasok <span class="req-star">*</span></label>
                     <input type="text" id="mAsal" list="dbMitraOptions" oninput="resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Format: Nama + Wilayah (cth: Pak Wayan Bali)" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
@@ -1496,24 +1471,49 @@
                   <div id="mTujuanWrap">
                     <label for="mTujuan" class="block text-xs font-bold text-slate-700 mb-1">Tujuan Kirim (Pembeli / Kota / Pasar) <span class="req-star">*</span></label>
                     <input type="text" id="mTujuan" list="dbMitraOptions" oninput="resetReqId('muatan'); syncMuatGuidedUI_(); saveMuatDraft_()" placeholder="Contoh: Surabaya, Pasar Besar, atau Toko Jaya" class="w-full border border-slate-300 px-3.5 py-2.5 rounded-xl bg-white">
-                    <p id="mTujuanHelp" class="help-txt">Isi kota/rute atau nama Pembeli untuk lanjut ke Timbangan.</p>
+                    <p id="mTujuanHelp" class="help-txt">Isi kota/rute atau nama Pembeli untuk lanjut ke Barang & Timbangan.</p>
                   </div>
                 </div>
                 <div id="mAlurInfoBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950"></div>
               </div>
 
-              <!-- LANGKAH 3: TIMBANGAN & WADAH -->
-              <div id="mStep3" class="hidden space-y-3.5 pt-3 border-t border-slate-100">
+              <!-- BAGIAN 3: BARANG & TIMBANGAN (BARANG #1 DAN BARANG #2+ 100% SERAGAM) -->
+              <div id="mStep3" class="hidden space-y-3 pt-3 border-t border-slate-100">
                 <!-- 3A. MODE PEMASOK->PEMBELI, PEMASOK->GUDANG, & GUDANG->PEMBELI (COMPACT HP) -->
                 <div id="mTimbangStandarWrap" class="space-y-2.5">
                   <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                     <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200">
                       <div class="flex items-center gap-1.5 min-w-0">
                         <span class="text-xs font-extrabold text-[#1E3A8A] shrink-0">Barang #1</span>
-                        <span id="mItem1Badge" class="text-xs font-bold text-slate-700 truncate">-</span>
+                        <span id="mItem1Badge" class="text-xs font-bold text-slate-600 truncate"></span>
                       </div>
                       <span id="mNettoPreview" class="badge b-ok num shrink-0">Bersih 0,0 kg</span>
                     </div>
+
+                    <div id="mKomoditasWrap" class="space-y-2">
+                      <input type="hidden" id="mKomoditas" value="">
+                      <input type="hidden" id="mKategoriAktif" value="">
+                      <div class="grid grid-cols-2 gap-2">
+                        <div id="mKategoriCol" class="col-span-2">
+                          <label for="mKategori" class="block text-[11px] font-bold text-slate-700 mb-0.5">Jenis Komoditas <span class="req-star">*</span></label>
+                          <select id="mKategori" onchange="onSelectMuatKategori_(); saveMuatDraft_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs text-slate-900">
+                            <option value="">-- Pilih Jenis --</option>
+                          </select>
+                        </div>
+                        <div id="mVarietasWrap" class="hidden">
+                          <label for="mVarietas" class="block text-[11px] font-bold text-slate-700 mb-0.5">Varietas <span class="req-star">*</span></label>
+                          <select id="mVarietas" onchange="onSelectMuatVarietas_(); saveMuatDraft_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs text-slate-900">
+                            <option value="">-- Pilih Varietas --</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div id="mKomoditasBaruWrap" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1">
+                        <label for="mKomoditasBaru" class="block text-[10.5px] font-extrabold text-amber-950">Tulis Nama Varietas / Komoditas Baru <span class="req-star">*</span></label>
+                        <input type="text" id="mKomoditasBaru" oninput="onInputMuatKomoditasBaru_(); saveMuatDraft_()" placeholder="Contoh: Ori 212 (atau tulis Umum)" class="w-full border border-amber-300 px-2.5 py-1.5 rounded-xl bg-white font-bold text-xs">
+                        <p class="text-[10.5px] text-amber-900">Surat Jalan tetap langsung jadi; Admin/Owner akan membakukan namanya nanti.</p>
+                      </div>
+                    </div>
+
                     <div class="grid grid-cols-2 gap-2">
                       <div>
                         <label for="mBerat" class="block text-[11px] font-bold text-slate-700 mb-0.5">Berat Kotor (Kg) <span class="req-star">*</span></label>
@@ -3666,27 +3666,28 @@
 
       document.getElementById('mJalurWrap')?.classList.toggle('hidden', !hasAlur || isPG);
       document.getElementById('mEkspedisiWrap')?.classList.toggle('hidden', !hasAlur || isPG || jalur !== 'EKSPEDISI');
-      document.getElementById('mKomoditasWrap')?.classList.toggle('hidden', !hasAlur || !hasJalur);
 
       const s1Hint = document.getElementById('mStep1GuidedHint');
       if (s1Hint) {
         if (!hasAlur) {
           s1Hint.classList.remove('hidden');
-          s1Hint.innerText = 'Pilih Alur Barang terlebih dahulu untuk menampilkan pertanyaan berikutnya.';
+          s1Hint.innerText = 'Pilih Alur Pengiriman terlebih dahulu untuk menampilkan pertanyaan berikutnya.';
         } else if (!isPG && !jalur) {
           s1Hint.classList.remove('hidden');
           s1Hint.innerText = 'Lanjut: pilih Jenis Pengiriman di atas.';
-        } else if (!hasKom) {
-          s1Hint.classList.remove('hidden');
-          s1Hint.innerText = 'Lanjut: pilih Komoditas Utama di atas.';
         } else {
           s1Hint.classList.add('hidden');
         }
       }
 
-      if (isMuatWizardMode) return;
+      if (isMuatWizardMode) {
+        if (muatWizStep === 1) {
+          document.getElementById('mStep2')?.classList.toggle('hidden', !(hasAlur && hasJalur));
+        }
+        return;
+      }
 
-      const readyStep2 = hasAlur && hasJalur && hasKom;
+      const readyStep2 = hasAlur && hasJalur;
       document.getElementById('mStep2')?.classList.toggle('hidden', !readyStep2);
 
       const asalVal = (document.getElementById('mAsal')?.value || '').trim();
@@ -3697,7 +3698,7 @@
 
       const br = Number(document.getElementById('mBerat')?.value || 0);
       const cl = Number(document.getElementById('mJmlColi')?.value || 0);
-      document.getElementById('mStep4')?.classList.toggle('hidden', !(readyStep3 && br > 0 && cl > 0));
+      document.getElementById('mStep4')?.classList.toggle('hidden', !(readyStep3 && hasKom && br > 0 && cl > 0));
     }
 
     function updateStokJenisHint_() {
@@ -3827,12 +3828,10 @@
     }
 
     function renderMuatWizard_() {
-      const steps = [1, 2, 3, 4];
       const labels = [
-        'Langkah 1 dari 4 · Alur & Komoditas',
-        'Langkah 2 dari 4 · Pemasok / Tujuan',
-        'Langkah 3 dari 4 · Timbangan & Wadah',
-        'Langkah 4 dari 4 · Foto Nota & Simpan'
+        'Langkah 1 dari 3 · Pengiriman & Rute',
+        'Langkah 2 dari 3 · Barang & Timbangan',
+        'Langkah 3 dari 3 · Foto Nota & Simpan'
       ];
       document.getElementById('mWizardBar')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('mWizardNav')?.classList.toggle('hidden', !isMuatWizardMode);
@@ -3841,23 +3840,30 @@
       document.getElementById('btnBackSupirEstafet')?.classList.toggle('hidden', !isMuatWizardMode);
       document.getElementById('btnBackStaffMuat')?.classList.toggle('hidden', isMuatWizardMode);
       document.getElementById('btnBackStaffEstafet')?.classList.toggle('hidden', isMuatWizardMode);
-      document.getElementById('mWizSummary')?.classList.toggle('hidden', !isMuatWizardMode || muatWizStep !== 4);
+      document.getElementById('mWizSummary')?.classList.toggle('hidden', !isMuatWizardMode || muatWizStep !== 3);
 
       setMuatAlur_(muatAlur);
       if (!isMuatWizardMode) {
         syncMuatGuidedUI_();
         return;
       }
-      steps.forEach(n => document.getElementById('mStep' + n)?.classList.toggle('hidden', n !== muatWizStep));
+      const isPG = muatAlur === 'PEMASOK_GUDANG';
+      const hasAlur = !!muatAlur;
+      const hasJalur = isPG || !!(document.getElementById('mJalur')?.value || '');
+      document.getElementById('mStep1')?.classList.toggle('hidden', muatWizStep !== 1);
+      document.getElementById('mStep2')?.classList.toggle('hidden', muatWizStep !== 1 || !(hasAlur && hasJalur));
+      document.getElementById('mStep3')?.classList.toggle('hidden', muatWizStep !== 2);
+      document.getElementById('mStep4')?.classList.toggle('hidden', muatWizStep !== 3);
+
       document.getElementById('mWizStepTitle').innerText = labels[muatWizStep - 1];
-      document.getElementById('mWizStepPct').innerText = `${muatWizStep} / 4`;
-      document.getElementById('mWizProgFill').style.width = (muatWizStep * 25) + '%';
+      document.getElementById('mWizStepPct').innerText = `${muatWizStep} / 3`;
+      document.getElementById('mWizProgFill').style.width = `${Math.round((muatWizStep / 3) * 100)}%`;
       document.getElementById('mWizPrev').classList.toggle('hidden', muatWizStep <= 1);
-      document.getElementById('mWizNext').classList.toggle('hidden', muatWizStep >= 4);
+      document.getElementById('mWizNext').classList.toggle('hidden', muatWizStep >= 3);
 
       updateItem1Badge_();
       updateTrukTotalPreview_();
-      if (muatWizStep === 4) {
+      if (muatWizStep === 3) {
         const alurLbl = muatAlur === 'PEMASOK_GUDANG' ? 'Pemasok → Gudang' : (muatAlur === 'GUDANG_CUSTOMER' ? 'Gudang → Pembeli' : 'Pemasok → Pembeli');
         const b = Number(document.getElementById('mBerat').value || 0);
         const c = Number(document.getElementById('mJmlColi').value || 0);
@@ -3888,7 +3894,7 @@
     function stepMuatWizard(delta) {
       if (delta > 0) {
         if (muatWizStep === 1) {
-          if (!muatAlur) return showToast('warn', 'Pilih Alur Barang terlebih dahulu.');
+          if (!muatAlur) return showToast('warn', 'Pilih Alur Pengiriman terlebih dahulu.');
           if (muatAlur !== 'PEMASOK_GUDANG') {
             const jVal = document.getElementById('mJalur').value;
             if (!jVal) return showToast('warn', 'Pilih Jenis Pengiriman terlebih dahulu.');
@@ -3896,15 +3902,16 @@
               return showToast('warn', 'Isi Info Ekspedisi terlebih dahulu.');
             }
           }
-          if (!document.getElementById('mKomoditas').value) return showToast('warn', 'Pilih Komoditas Utama terlebih dahulu.');
-        } else if (muatWizStep === 2) {
           if (muatAlur !== 'GUDANG_CUSTOMER' && !document.getElementById('mAsal').value.trim()) {
             return showToast('warn', 'Nama pemasok wajib diisi.');
           }
           if (muatAlur !== 'PEMASOK_GUDANG' && !document.getElementById('mTujuan').value.trim()) {
             return showToast('warn', 'Tujuan kirim wajib diisi.');
           }
-        } else if (muatWizStep === 3) {
+        } else if (muatWizStep === 2) {
+          if (!document.getElementById('mKomoditas').value) {
+            return showToast('warn', 'Barang #1: Pilih Jenis Komoditas & Varietas terlebih dahulu.');
+          }
           const b = Number(document.getElementById('mBerat').value);
           const c = Number(document.getElementById('mJmlColi').value);
           const p = Number(document.getElementById('mPotongan').value || 0);
@@ -3924,7 +3931,7 @@
           }
         }
       }
-      muatWizStep = Math.min(4, Math.max(1, muatWizStep + delta));
+      muatWizStep = Math.min(3, Math.max(1, muatWizStep + delta));
       renderMuatWizard_();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3942,24 +3949,7 @@
       });
       if (sub === 'BARU') {
         document.getElementById('desktopPageTitle').innerText = 'Catat Muat Barang';
-        document.getElementById('desktopPageSub').innerText = 'Ikuti 4 langkah timbang awal dan foto nota keberangkatan';
-        isMuatWizardMode = true;
-        muatWizStep = 1;
-        restoreMuatDraft_();
-        document.getElementById('mSubBaru').classList.remove('hidden');
-        renderMuatWizard_();
-      } else {
-        document.getElementById('desktopPageTitle').innerText = 'Terima Pindah Mobil (Estafet)';
-        document.getElementById('desktopPageSub').innerText = 'Hitung fisik karung/wadah dan foto muatan di bak mobil';
-        isMuatWizardMode = true;
-        estafetWizStep = 1;
-        document.getElementById('mSubEstafet').classList.remove('hidden');
-        renderTicketTrigger_('ESTAFET');
-        updateInfoEstafet();
-        renderEstafetWizard_();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+        document.getElementById('desktopPageSub').innerText = 'Ikuti 3 langkah: pengiriman & rute, barang & timbangan, lalu foto nota';
 
     function switchSupirNav(tab) {
       document.getElementById('navSupir_ESTAFET')?.classList.remove('mob-active');
