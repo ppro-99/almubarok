@@ -2141,6 +2141,11 @@
                 <h3 class="font-extrabold text-sm text-slate-900">Daftar Komoditas & Batas Susut</h3>
                 <p class="text-xs text-slate-600">Jika susut kiriman melebihi batas persentase ini, sistem otomatis memunculkan peringatan ke Owner.</p>
               </div>
+              <input type="hidden" id="kmNamaLama" value="">
+              <div id="kmEditInfo" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-2 text-xs text-amber-950">
+                <span>Mengubah: <b id="kmEditInfoNama">-</b></span>
+                <button type="button" onclick="batalEditKomoditas_()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-bold text-[11px]">Batal Edit</button>
+              </div>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
                 <div class="sm:col-span-6">
                   <label for="kmNama" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Komoditas <span class="req-star">*</span></label>
@@ -5541,7 +5546,10 @@
           </div>
           ${isPend
             ? `<button type="button" data-nama="${escHtml(k.nama)}" onclick="bukaModalVerifKom(this.dataset.nama)" class="min-h-[40px] px-3.5 bg-[#1E3A8A] text-white rounded-xl font-bold shrink-0">Verifikasi</button>`
-            : `<button type="button" data-nama="${escHtml(k.nama)}" onclick="isiEditKomoditas(this.dataset.nama, ${k.batasSusut})" class="min-h-[40px] px-3.5 bg-white border border-slate-300 rounded-xl text-[#1E3A8A] font-bold shrink-0">Ubah</button>`}
+            : `<div class="flex gap-1.5 shrink-0">
+                <button type="button" data-nama="${escHtml(k.nama)}" onclick="isiEditKomoditas(this.dataset.nama, ${k.batasSusut})" class="min-h-[40px] px-3 bg-white border border-slate-300 rounded-xl text-[#1E3A8A] font-bold">Ubah</button>
+                <button type="button" data-nama="${escHtml(k.nama)}" onclick="hapusKomoditasOwner_(this.dataset.nama)" class="min-h-[40px] px-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-bold">Hapus</button>
+              </div>`}
         </div>
       `;
       }).join('');
@@ -6980,13 +6988,28 @@
     }
 
     function isiEditKomoditas(nama, batas) {
+      document.getElementById('kmNamaLama').value = nama;
       document.getElementById('kmNama').value = nama;
       document.getElementById('kmBatas').value = batas;
-      document.getElementById('kmBatas').focus();
+      document.getElementById('kmEditInfoNama').innerText = nama;
+      document.getElementById('kmEditInfo')?.classList.remove('hidden');
+      const btn = document.getElementById('btnSimpanKomoditas');
+      if (btn) btn.innerText = 'Simpan Ubah';
+      document.getElementById('kmNama').focus();
+    }
+
+    function batalEditKomoditas_() {
+      document.getElementById('kmNamaLama').value = '';
+      document.getElementById('kmNama').value = '';
+      document.getElementById('kmBatas').value = '';
+      document.getElementById('kmEditInfo')?.classList.add('hidden');
+      const btn = document.getElementById('btnSimpanKomoditas');
+      if (btn) btn.innerText = 'Simpan';
     }
 
     async function submitKomoditas() {
       if (activeSubmitLocks.komoditas) return;
+      const namaLama = (document.getElementById('kmNamaLama')?.value || '').trim();
       const nama = document.getElementById('kmNama').value.trim();
       const rawBatas = document.getElementById('kmBatas').value;
       const batasNum = Number(rawBatas);
@@ -6994,10 +7017,16 @@
       if (rawBatas === '' || isNaN(batasNum) || batasNum < 0 || batasNum > 100) {
         return showToast('warn', 'Batas susut (%) harus angka antara 0 sampai 100 (contoh: 5).');
       }
-      const ok = await askConfirm('Simpan Komoditas & Batas Susut', 'Perubahan batas susut berlaku untuk deteksi peringatan kiriman berikutnya.', [
-        ['Komoditas', nama],
-        ['Batas Susut Wajar', batasNum + '%']
-      ], 'Ya, Simpan');
+      const isRename = !!(namaLama && namaLama.toLowerCase() !== nama.toLowerCase());
+      const rowsConf = isRename
+        ? [['Nama Lama', namaLama], ['Nama Baru', nama], ['Batas Susut Wajar', batasNum + '%']]
+        : [['Komoditas', nama], ['Batas Susut Wajar', batasNum + '%']];
+      const ok = await askConfirm(
+        isRename ? 'Ubah Nama Komoditas?' : 'Simpan Komoditas & Batas Susut',
+        isRename ? 'Nama baru akan menggantikan nama lama tanpa membuat duplikat, dan riwayat kiriman/stok ikut disinkronkan.' : 'Perubahan batas susut berlaku untuk deteksi peringatan kiriman berikutnya.',
+        rowsConf,
+        'Ya, Simpan'
+      );
       if (!ok) return;
 
       callServerSafe_({
@@ -7005,20 +7034,52 @@
         btn: 'btnSimpanKomoditas',
         btnBusyText: 'Menyimpan...',
         loaderTitle: 'Menyimpan komoditas',
-        loaderSub: 'Memperbarui daftar komoditas...',
+        loaderSub: isRename ? 'Memperbarui nama & menyinkronkan riwayat...' : 'Memperbarui daftar komoditas...',
         method: 'saveMasterKomoditas',
-        args: [{ nama: nama, batasSusut: batasNum }, currentUser.token],
+        args: [{ namaLama: namaLama, nama: nama, batasSusut: batasNum }, currentUser.token],
         fallbackErr: 'Gagal menyimpan komoditas',
         onSuccess: async res => {
           if (!res || !res.success) {
             hideLoader();
             return showToast('error', (res && res.message) || 'Gagal menyimpan komoditas.');
           }
-          document.getElementById('kmNama').value = '';
-          document.getElementById('kmBatas').value = '';
+          batalEditKomoditas_();
           await loadData(true);
           hideLoader();
-          showToast('success', `Komoditas ${nama} (${batasNum}%) tersimpan.`);
+          showToast('success', res.renamed ? `Komoditas diubah ke "${nama}" (${res.muatanUpdated || 0} kiriman disinkronkan).` : `Komoditas ${nama} (${batasNum}%) tersimpan.`);
+        }
+      });
+    }
+
+    async function hapusKomoditasOwner_(nama) {
+      if (!nama || activeSubmitLocks.komoditas) return;
+      const ok = await askConfirm(
+        'Hapus Komoditas?',
+        'Komoditas hanya bisa dihapus jika tidak memiliki stok gudang dan belum dipakai pada kiriman aktif.',
+        [['Komoditas', nama]],
+        'Ya, Hapus',
+        true
+      );
+      if (!ok) return;
+
+      callServerSafe_({
+        lockKey: 'komoditas',
+        loaderTitle: 'Menghapus komoditas',
+        loaderSub: 'Memeriksa stok & riwayat kiriman...',
+        method: 'deleteMasterKomoditas',
+        args: [{ nama: nama }, currentUser.token],
+        fallbackErr: 'Gagal menghapus komoditas',
+        onSuccess: async res => {
+          if (!res || !res.success) {
+            hideLoader();
+            return showToast('error', (res && res.message) || 'Gagal menghapus komoditas.');
+          }
+          if ((document.getElementById('kmNamaLama')?.value || '').toLowerCase() === nama.toLowerCase()) {
+            batalEditKomoditas_();
+          }
+          await loadData(true);
+          hideLoader();
+          showToast('success', `Komoditas "${nama}" berhasil dihapus.`);
         }
       });
     }
