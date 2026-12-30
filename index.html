@@ -3023,9 +3023,21 @@
       if (!raw) return '-';
       const meta = getKomoditasMeta_(raw);
       const teks = (compact && meta && meta.labelSingkat) ? meta.labelSingkat : raw;
-      const emo = getKomoditasEmoji_(raw);
       const tagPending = (meta && meta.statusVerif === 'PENDING_VERIF') ? ' (Menunggu Verif)' : '';
-      return (emo ? `${emo} ${teks}` : teks) + tagPending;
+      return teks + tagPending;
+    }
+    function getKomoditasDotStyle_(nama) {
+      const s = String(nama || '').toLowerCase();
+      if (/hijau|ijo|paprika|kubis|kol|sawi|bayam|kangkung|brokoli|sayur|timun/.test(s)) return 'background:#16A34A;';
+      if (/putih/.test(s)) return 'background:#F8FAFC;border:1.5px solid #64748B;';
+      if (/kunir|kunyit|jahe|lengkuas|kencur|temulawak|lemon|jeruk|jagung/.test(s)) return 'background:#D97706;';
+      if (/cabe|cabai|rawit|lombok|tomat|merah/.test(s)) return 'background:#DC2626;';
+      return 'background:#1E40AF;';
+    }
+    function renderKomoditasHtml_(nama, compact = true) {
+      const teks = formatKomoditasVisual_(nama, compact);
+      if (!teks || teks === '-') return '-';
+      return `<span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="${getKomoditasDotStyle_(nama)}"></span><span>${escHtml(teks)}</span></span>`;
     }
     function labelJenisKeu(kode) {
       const m = {
@@ -4513,7 +4525,7 @@ const SVG_ICO = {
       // Stok Gudang Murni Per Jenis (Tanpa Grade & Tanpa Lot)
       const stokHtml = (appData.stokList && appData.stokList.length) ? appData.stokList.map(st => `
         <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-          <span class="font-extrabold text-slate-900">${escHtml(formatKomoditasVisual_(st.komoditas))}</span>
+          <span class="font-extrabold text-slate-900">${renderKomoditasHtml_(st.komoditas)}</span>
           <span class="font-extrabold text-[#1E40AF] num">${st.stokKg} Kg</span>
         </div>
       `).join('') : '<div class="text-slate-500 text-center py-3">Stok gudang kosong.</div>';
@@ -4526,7 +4538,7 @@ const SVG_ICO = {
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-extrabold text-xs text-slate-900">${escHtml(m.id)}</span>
-              <span class="text-xs font-semibold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
+              <span class="text-xs font-semibold text-[#1E40AF]">${renderKomoditasHtml_(m.komoditas)}</span>
               ${badgeStatusMuatan(m.status, m.flag)}
             </div>
             <div class="text-xs text-slate-700 truncate mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m, true)}</div>
@@ -4641,7 +4653,7 @@ const SVG_ICO = {
             <div class="text-xs text-slate-500 num">${escHtml(m.tgl)}</div>
           </td>
           <td>
-            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}</div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[#1E40AF]">${renderKomoditasHtml_(m.komoditas)}</span>${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}</div>
             <div class="text-xs text-slate-700">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m)}</div>
             ${m.infoEkspedisi ? `<div class="text-[10.5px] text-slate-500">Ekspedisi: <b>${escHtml(m.infoEkspedisi)}</b></div>` : ''}
           </td>
@@ -4661,7 +4673,7 @@ const SVG_ICO = {
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-extrabold text-sm text-slate-900">${escHtml(m.id)}</span>
-                <span class="font-extrabold text-sm text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
+                <span class="font-extrabold text-sm text-[#1E40AF]">${renderKomoditasHtml_(m.komoditas)}</span>
                 ${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}
               </div>
               <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m, true)}</div>
@@ -4696,7 +4708,7 @@ const SVG_ICO = {
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
               <div class="font-extrabold text-sm text-slate-900">${escHtml(p.customer)}</div>
-              <div class="text-xs font-semibold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(p.komoditas))} · ${escHtml(p.grade)} · <b class="num text-slate-900">${p.berat} Kg</b></div>
+              <div class="text-xs font-semibold text-[#1E40AF]">${renderKomoditasHtml_(p.komoditas)} · ${escHtml(p.grade)} · <b class="num text-slate-900">${p.berat} Kg</b></div>
               <div class="text-[11px] text-slate-600 mt-0.5 num">Pemasok: <b>${escHtml(p.asal || '-')}</b> · Kirim: <b>${escHtml(p.tglKirim || '-')}</b> · Sortir: ${escHtml(p.tgl)}</div>
             </div>
             <button type="button" onclick="bukaDetailMuatan('${escHtml(p.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A] shrink-0">${escHtml(p.idMuatan)}</button>
@@ -4739,7 +4751,7 @@ const SVG_ICO = {
         <div class="card p-3.5 space-y-3 ${isRed ? 'border-red-300 bg-red-50/35' : ''}">
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900 truncate">${escHtml(formatKomoditasVisual_(m.komoditas))} · <span class="text-[#1E40AF] text-xs num">${escHtml(m.id)}</span></div>
+              <div class="font-extrabold text-sm text-slate-900 truncate">${renderKomoditasHtml_(m.komoditas)} · <span class="text-[#1E40AF] text-xs num">${escHtml(m.id)}</span></div>
               <div class="text-xs text-slate-600 truncate">${escHtml(m.asal)} → <b>${escHtml(m.tujuan)}</b></div>
               <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(m.tgl)}</div>
             </div>
@@ -4771,7 +4783,7 @@ const SVG_ICO = {
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
               <div class="font-extrabold text-sm text-slate-900">${escHtml(b.supplier)} ${b.tipeAlur === 'PEMASOK_GUDANG' ? '<span class="badge b-ok ml-1">Masuk Gudang</span>' : '<span class="badge b-neutral ml-1">Langsung</span>'}</div>
-              <div class="text-xs font-semibold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(b.komoditas))} · ${escHtml(b.grade)} · <b class="num text-slate-900">${b.berat} Kg</b></div>
+              <div class="text-xs font-semibold text-[#1E40AF]">${renderKomoditasHtml_(b.komoditas)} · ${escHtml(b.grade)} · <b class="num text-slate-900">${b.berat} Kg</b></div>
               <div class="text-[11px] text-slate-600 mt-0.5 num">${b.tipeAlur === 'PEMASOK_GUDANG' ? 'Stok Gudang (Per Grade)' : `Pembeli: <b>${escHtml(b.customer)}</b>`} · Sortir: ${escHtml(b.tgl)}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -4795,7 +4807,7 @@ const SVG_ICO = {
             <div class="card p-4 border-l-4 border-l-emerald-600 flex justify-between items-center gap-2.5">
               <div class="min-w-0">
                 <div class="font-extrabold text-sm text-slate-900">${escHtml(g.pemasok)}</div>
-                <div class="text-xs font-semibold text-emerald-800">${escHtml(formatKomoditasVisual_(g.komoditas))} · Acuan <b class="num text-slate-900">${g.netto} Kg</b></div>
+                <div class="text-xs font-semibold text-emerald-800">${renderKomoditasHtml_(g.komoditas)} · Acuan <b class="num text-slate-900">${g.netto} Kg</b></div>
                 <div class="text-[11px] text-slate-500 num">${escHtml(g.idMuatan)} · ${escHtml(g.tgl)}${g.hargaBeliAcuan > 0 ? ' · Acuan ' + formatRp(g.hargaBeliAcuan) + '/kg' : ''}</div>
               </div>
               <button type="button" onclick="openShortcut('SORTIR','${escHtml(g.idMuatan)}')" class="min-h-[42px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">Akui Grade & Harga →</button>
@@ -5658,7 +5670,7 @@ const SVG_ICO = {
         return `
         <div class="border ${isPend ? 'border-amber-300 bg-amber-50/70' : 'border-slate-200 bg-slate-50'} p-2.5 rounded-xl flex justify-between items-center gap-2">
           <div class="min-w-0">
-            <div class="font-bold text-slate-900">${escHtml(formatKomoditasVisual_(k.nama, false))}</div>
+            <div class="font-bold text-slate-900">${renderKomoditasHtml_(k.nama, false)}</div>
             <div class="text-[11px] text-slate-600">${escHtml(k.labelSingkat || '-')} · Batas susut <b class="text-red-700 num">${k.batasSusut}%</b></div>
           </div>
           ${isPend
@@ -5673,7 +5685,7 @@ const SVG_ICO = {
 
       document.getElementById('listStokOwner').innerHTML = (appData.stokList && appData.stokList.length) ? appData.stokList.map(st => `
         <div class="border border-slate-200 p-2.5 rounded-xl flex justify-between items-center bg-slate-50">
-          <span><b>${escHtml(formatKomoditasVisual_(st.komoditas))}</b> · ${escHtml(st.grade)}</span>
+          <span><b>${renderKomoditasHtml_(st.komoditas)}</b> · ${escHtml(st.grade)}</span>
           <span class="font-extrabold text-[#1E40AF] num">${st.stokKg} Kg</span>
         </div>
       `).join('') : '<div class="text-slate-500 text-center py-3">Stok gudang kosong.</div>';
