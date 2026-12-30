@@ -1100,17 +1100,19 @@
           </button>
         </div>
 
-        <!-- MENU SIDEBAR DESKTOP KHUSUS SOPIR -->
+        <!-- MENU SIDEBAR DESKTOP KHUSUS SOPIR (RINGKAS & LIST-FIRST) -->
         <div id="navDeskSupirGroup" class="hidden space-y-0.5">
           <div class="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Menu Sopir</div>
-          <button type="button" id="navDeskSupir_TUGAS" onclick="switchSupirNav('TUGAS')" class="nav-side-btn w-full flex items-center text-left">
+          <button type="button" id="navDeskSupir_KIRIMAN" onclick="switchSupirNav('KIRIMAN')" class="nav-side-btn w-full flex items-center text-left">
             <span class="side-ico">
               <svg viewBox="0 0 24 24" fill="none">
-                <path class="ico-fill" d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H14.5v-5.5h-5v5.5H5.5A1.5 1.5 0 0 1 4 19v-8.5z"/>
-                <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h3v-5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v5h3A1.5 1.5 0 0 0 19 19V9.5"/>
+                <path class="ico-fill" d="M3 7a1.5 1.5 0 0 1 1.5-1.5h9.5v11H3V7zm11 3h4l3 3.2V16.5h-7V10z"/>
+                <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7a1.5 1.5 0 0 1 1.5-1.5H14v11H3V7zm11 3h3.8a1.5 1.5 0 0 1 1.1.5l2.1 2.5v3.5h-7V10z"/>
+                <circle class="ico-fill ico-stroke" cx="7.5" cy="17.5" r="2" stroke-width="2"/>
+                <circle class="ico-fill ico-stroke" cx="17.5" cy="17.5" r="2" stroke-width="2"/>
               </svg>
             </span>
-            <span class="side-txt">Tugas Lapangan</span>
+            <span class="side-txt">Daftar Kiriman</span>
           </button>
           <button type="button" id="navDeskSupir_MUAT" onclick="openSupirWizard('BARU')" class="nav-side-btn w-full flex items-center text-left">
             <span class="side-ico">
@@ -1127,27 +1129,6 @@
             </span>
             <span class="side-txt">Terima Pindah Mobil</span>
             <span class="bdg-estafet hidden bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-extrabold px-1.5 py-0.5 rounded-full num">0</span>
-          </button>
-          <button type="button" id="navDeskSupir_KIRIMAN" onclick="switchSupirNav('KIRIMAN')" class="nav-side-btn w-full flex items-center text-left">
-            <span class="side-ico">
-              <svg viewBox="0 0 24 24" fill="none">
-                <path class="ico-fill" d="M3 7a1.5 1.5 0 0 1 1.5-1.5h9.5v11H3V7zm11 3h4l3 3.2V16.5h-7V10z"/>
-                <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7a1.5 1.5 0 0 1 1.5-1.5H14v11H3V7zm11 3h3.8a1.5 1.5 0 0 1 1.1.5l2.1 2.5v3.5h-7V10z"/>
-                <circle class="ico-fill ico-stroke" cx="7.5" cy="17.5" r="2" stroke-width="2"/>
-                <circle class="ico-fill ico-stroke" cx="17.5" cy="17.5" r="2" stroke-width="2"/>
-              </svg>
-            </span>
-            <span class="side-txt">Kiriman Saya</span>
-          </button>
-          <button type="button" id="navDeskSupir_AKUN" onclick="switchSupirNav('AKUN')" class="nav-side-btn w-full flex items-center text-left">
-            <span class="side-ico">
-              <svg viewBox="0 0 24 24" fill="none">
-                <circle class="ico-fill ico-stroke" cx="12" cy="8.5" r="3.5" stroke-width="2"/>
-                <path class="ico-fill" d="M5 19.5a7 7 0 0 1 14 0H5z"/>
-                <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 19.5a7 7 0 0 1 14 0"/>
-              </svg>
-            </span>
-            <span class="side-txt">Akun Sopir</span>
           </button>
         </div>
       </nav>
@@ -1415,7 +1396,7 @@
               <div class="flex gap-1.5 shrink-0">
                 <button type="button" id="btnBackStaffMuat" onclick="kembaliDariFormMuat_()" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">← Kembali</button>
                 <button type="button" id="btnResetSupirMuat" onclick="clearMuatFormState_(true); muatWizStep=1; renderMuatWizard_(); showToast('info','Form dikosongkan.')" class="hidden min-h-[40px] px-3 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold">Reset</button>
-                <button type="button" id="btnBackSupirMuat" onclick="switchSupirNav('TUGAS')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">← Tugas</button>
+                <button type="button" id="btnBackSupirMuat" onclick="switchSupirNav('KIRIMAN')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">← Kiriman</button>
               </div>
             </div>
 
@@ -1635,7 +1616,7 @@
               </div>
               <div class="flex gap-1.5 shrink-0">
                 <button type="button" id="btnBackStaffEstafet" onclick="switchMuatanSub('DAFTAR')" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">← Kembali</button>
-                <button type="button" id="btnBackSupirEstafet" onclick="switchSupirNav('TUGAS')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">← Tugas</button>
+                <button type="button" id="btnBackSupirEstafet" onclick="switchSupirNav('KIRIMAN')" class="hidden min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">← Kiriman</button>
               </div>
             </div>
 
@@ -2329,36 +2310,8 @@
       </button>
     </nav>
 
-    <!-- MOBILE BOTTOM NAV KHUSUS SOPIR (DUOTONE 3D SIMETRIS) -->
+    <!-- MOBILE BOTTOM NAV KHUSUS SOPIR (3 TOMBOL SIMETRIS: KIRIMAN · + MUAT · ESTAFET) -->
     <nav id="supirBottomNav" class="hidden lg:hidden fixed bottom-0 inset-x-0 z-30 flex items-stretch">
-      <button type="button" id="navSupir_TUGAS" onclick="switchSupirNav('TUGAS')" class="flex-1 py-1 px-1 flex flex-col items-center justify-center relative">
-        <span class="mob-ico-box">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path class="ico-fill" d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H14.5v-5.5h-5v5.5H5.5A1.5 1.5 0 0 1 4 19v-8.5z"/>
-            <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h3v-5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v5h3A1.5 1.5 0 0 0 19 19V9.5"/>
-          </svg>
-        </span>
-        <span class="mob-lbl">Tugas</span>
-      </button>
-
-      <button type="button" id="navSupir_ESTAFET" onclick="openSupirWizard('ESTAFET')" class="flex-1 py-1 px-1 flex flex-col items-center justify-center relative">
-        <span class="mob-ico-box">
-          <svg viewBox="0 0 24 24" fill="none">
-            <rect class="ico-fill" x="4" y="5" width="16" height="14" rx="4"/>
-            <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7.5 19L4 15.5m0 0L7.5 12M4 15.5h12.5m0-10.5L20 8.5m0 0L16.5 12M20 8.5H7.5"/>
-          </svg>
-        </span>
-        <span class="mob-lbl">Estafet</span>
-        <span class="bdg-estafet hidden absolute bg-amber-500 text-white text-[9.5px] font-extrabold rounded-full num">0</span>
-      </button>
-
-      <button type="button" id="navSupir_MUAT" onclick="openSupirWizard('BARU')" aria-label="Catat Muat Barang" class="mob-fab flex-1 px-1 flex flex-col items-center justify-center relative">
-        <span class="fab-circle">
-          <svg fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>
-        </span>
-        <span class="fab-label">Muat</span>
-      </button>
-
       <button type="button" id="navSupir_KIRIMAN" onclick="switchSupirNav('KIRIMAN')" class="flex-1 py-1 px-1 flex flex-col items-center justify-center relative">
         <span class="mob-ico-box">
           <svg viewBox="0 0 24 24" fill="none">
@@ -2371,15 +2324,22 @@
         <span class="mob-lbl">Kiriman</span>
       </button>
 
-      <button type="button" id="navSupir_AKUN" onclick="switchSupirNav('AKUN')" class="flex-1 py-1 px-1 flex flex-col items-center justify-center relative">
+      <button type="button" id="navSupir_MUAT" onclick="openSupirWizard('BARU')" aria-label="Catat Muat Barang" class="mob-fab flex-1 px-1 flex flex-col items-center justify-center relative">
+        <span class="fab-circle">
+          <svg fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>
+        </span>
+        <span class="fab-label">Muat</span>
+      </button>
+
+      <button type="button" id="navSupir_ESTAFET" onclick="openSupirWizard('ESTAFET')" class="flex-1 py-1 px-1 flex flex-col items-center justify-center relative">
         <span class="mob-ico-box">
           <svg viewBox="0 0 24 24" fill="none">
-            <circle class="ico-fill ico-stroke" cx="12" cy="8.5" r="3.5" stroke-width="2"/>
-            <path class="ico-fill" d="M5 19.5a7 7 0 0 1 14 0H5z"/>
-            <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 19.5a7 7 0 0 1 14 0"/>
+            <rect class="ico-fill" x="4" y="5" width="16" height="14" rx="4"/>
+            <path class="ico-stroke" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7.5 19L4 15.5m0 0L7.5 12M4 15.5h12.5m0-10.5L20 8.5m0 0L16.5 12M20 8.5H7.5"/>
           </svg>
         </span>
-        <span class="mob-lbl">Akun</span>
+        <span class="mob-lbl">Estafet</span>
+        <span class="bdg-estafet hidden absolute bg-amber-500 text-white text-[9.5px] font-extrabold rounded-full num">0</span>
       </button>
     </nav>
 
@@ -3097,9 +3057,18 @@
     }
     function badgeAlurMuatan_(m) {
       const t = String((m && m.tipeAlur) || 'LANGSUNG').toUpperCase();
-      if (t === 'PEMASOK_GUDANG') return '<span class="badge b-ok">Masuk Gudang</span>';
+      if (t === 'PEMASOK_GUDANG') return '<span class="badge b-ok">🏭 Masuk Gudang</span>';
       if (t === 'GUDANG_CUSTOMER') return '<span class="badge b-info">Dari Gudang</span>';
       return '<span class="badge b-neutral">Langsung</span>';
+    }
+    function badgeJalurMuatan_(m) {
+      if (!m) return '';
+      const t = String(m.tipeAlur || 'LANGSUNG').toUpperCase();
+      const st = String(m.status || '');
+      if (t === 'PEMASOK_GUDANG') return '';
+      if (m.infoEkspedisi || st.includes('EKSPEDISI')) return '<span class="badge b-info">📦 Ekspedisi</span>';
+      if (st.includes('OTW') || m.penerimaEstafet) return '<span class="badge b-estafet">🔄 Estafet</span>';
+      return '<span class="badge b-neutral">🚛 Mobil Kita</span>';
     }
     function renderTujuanRouteHtml_(m, compact = false) {
       const list = Array.isArray(m && m.pembeliList) ? m.pembeliList : [];
@@ -3982,7 +3951,7 @@
         document.getElementById('navDeskSupir_' + k)?.classList.toggle('nav-active', (sub === 'BARU' && k === 'MUAT') || (sub === 'ESTAFET' && k === 'ESTAFET'));
       });
       document.getElementById('navSupir_ESTAFET')?.classList.toggle('mob-active', sub === 'ESTAFET');
-      ['mSubSupirTugas', 'mSubSupirAkun', 'mSubDaftar', 'mSubBaru', 'mSubEstafet'].forEach(id => {
+      ['muatanListHeader', 'mSubSupirTugas', 'mSubSupirAkun', 'mSubDaftar', 'mSubBaru', 'mSubEstafet'].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
       });
       if (sub === 'BARU') {
@@ -4007,37 +3976,22 @@
     }
 
     function switchSupirNav(tab) {
+      const target = (tab === 'TUGAS' || !tab) ? 'KIRIMAN' : tab;
       document.getElementById('navSupir_ESTAFET')?.classList.remove('mob-active');
-      ['MUAT', 'ESTAFET'].forEach(k => document.getElementById('navDeskSupir_' + k)?.classList.remove('nav-active'));
-      ['TUGAS', 'KIRIMAN', 'AKUN'].forEach(k => {
-        const b = document.getElementById('navSupir_' + k);
-        if (b) b.classList.toggle('mob-active', k === tab);
-        const d = document.getElementById('navDeskSupir_' + k);
-        if (d) d.classList.toggle('nav-active', k === tab);
-      });
-      const supirTitles = {
-        TUGAS: ['Tugas Lapangan Sopir', 'Catat muat barang baru atau konfirmasi pindah mobil di jalan'],
-        KIRIMAN: ['Kiriman Saya', 'Pantau status kiriman Anda dan cetak Surat Jalan'],
-        AKUN: ['Akun Sopir', 'Informasi akun lapangan dan panduan singkat']
-      };
-      if (supirTitles[tab]) {
-        document.getElementById('desktopPageTitle').innerText = supirTitles[tab][0];
-        document.getElementById('desktopPageSub').innerText = supirTitles[tab][1];
-      }
+      ['MUAT', 'ESTAFET', 'KIRIMAN'].forEach(k => document.getElementById('navDeskSupir_' + k)?.classList.toggle('nav-active', k === target));
+      document.getElementById('navSupir_KIRIMAN')?.classList.toggle('mob-active', target === 'KIRIMAN');
+
+      document.getElementById('desktopPageTitle').innerText = 'Daftar Kiriman';
+      document.getElementById('desktopPageSub').innerText = 'Pantau kiriman Anda / semua kiriman, cek jenis pengiriman, dan cetak Surat Jalan';
       ['mSubSupirTugas', 'mSubSupirAkun', 'mSubDaftar', 'mSubBaru', 'mSubEstafet'].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
       });
-      if (tab === 'TUGAS') {
-        const gEl = document.getElementById('supirGreetNama');
-        if (gEl) gEl.innerText = currentUser ? currentUser.nama : 'Sopir';
-        document.getElementById('mSubSupirTugas').classList.remove('hidden');
-        renderSupirActiveList_();
-      } else if (tab === 'KIRIMAN') {
-        document.getElementById('mSubDaftar').classList.remove('hidden');
-        setSupirKirimanFilter_('SAYA');
+      document.getElementById('muatanListHeader')?.classList.remove('hidden');
+      document.getElementById('mSubDaftar')?.classList.remove('hidden');
+      if (!['SAYA', 'ALL', 'OTW', 'BELUM_SORTIR', 'SIAP'].includes(muatanFilter)) {
+        setMuatanFilter('SAYA');
       } else {
-        document.getElementById('supirAkunNama').innerText = currentUser ? currentUser.nama : 'Sopir';
-        document.getElementById('mSubSupirAkun').classList.remove('hidden');
+        renderMuatanList();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -4086,12 +4040,34 @@
       document.getElementById('desktopQuickActions').classList.toggle('hidden', isSupir);
       document.getElementById('mobileBottomNav').classList.toggle('hidden', isSupir);
       document.getElementById('supirBottomNav')?.classList.toggle('hidden', !isSupir);
-      document.getElementById('muatanListHeader')?.classList.toggle('hidden', isSupir);
+      document.getElementById('muatanListHeader')?.classList.remove('hidden');
       document.getElementById('btnBackStaffMuat')?.classList.toggle('hidden', isSupir);
       document.getElementById('btnBackStaffEstafet')?.classList.toggle('hidden', isSupir);
 
-      document.getElementById('supirFilterBar')?.classList.toggle('hidden', !isSupir);
-      document.getElementById('mFilterSelect')?.classList.toggle('hidden', isSupir);
+      document.getElementById('supirFilterBar')?.classList.add('hidden');
+      const mFilSel = document.getElementById('mFilterSelect');
+      if (mFilSel) {
+        mFilSel.classList.remove('hidden');
+        mFilSel.innerHTML = isSupir ? `
+          <option value="SAYA">Kiriman Saya</option>
+          <option value="ALL">Semua Kiriman</option>
+          <option value="OTW">🔄 Menunggu Pindah Mobil (Estafet)</option>
+          <option value="BELUM_SORTIR">🚛 Sedang Dikirim</option>
+          <option value="SIAP">Selesai</option>
+        ` : `
+          <option value="ALL">Semua Alur & Status</option>
+          <option value="ALUR_LANGSUNG">Alur: Pemasok → Pembeli</option>
+          <option value="ALUR_MASUK_GDG">Alur: Pemasok → Gudang</option>
+          <option value="ALUR_DARI_GDG">Alur: Gudang → Pembeli</option>
+          <option value="SAYA">Kiriman Saya</option>
+          <option value="OTW">Menunggu Pindah Mobil</option>
+          <option value="BELUM_SORTIR">Belum Sortir (Kirim Pembeli)</option>
+          <option value="PENDING">Belum Harga Jual</option>
+          <option value="PENDING_BELI">Masuk Gudang · Pending Beli</option>
+          <option value="SIAP">Selesai Sortir</option>
+          <option value="RED">Perlu Cek</option>
+        `;
+      }
       isMuatWizardMode = isSupir;
       muatWizStep = 1;
       estafetWizStep = 1;
@@ -4099,8 +4075,9 @@
       renderEstafetWizard_();
 
       if (isSupir) {
+        setMuatanFilter('SAYA');
         switchMainView('Muatan');
-        switchSupirNav('TUGAS');
+        switchSupirNav('KIRIMAN');
       } else {
         document.getElementById('mSubSupirTugas')?.classList.add('hidden');
         document.getElementById('mSubSupirAkun')?.classList.add('hidden');
@@ -4203,9 +4180,13 @@
     }
     function switchMuatanSub(k) {
       const isSupir = currentUser && currentUser.role === 'SUPIR';
+      if (isSupir && (k === 'BARU' || k === 'ESTAFET')) {
+        openSupirWizard(k);
+        return;
+      }
       document.getElementById('mSubSupirTugas')?.classList.add('hidden');
       document.getElementById('mSubSupirAkun')?.classList.add('hidden');
-      document.getElementById('muatanListHeader')?.classList.toggle('hidden', isSupir || k !== 'DAFTAR');
+      document.getElementById('muatanListHeader')?.classList.toggle('hidden', k !== 'DAFTAR');
       toggleSubTabs_({
         DAFTAR: ['mSubDaftar', ''],
         BARU: ['mSubBaru', ''],
@@ -4657,7 +4638,7 @@
             <div class="text-xs text-slate-500 num">${escHtml(m.tgl)}</div>
           </td>
           <td>
-            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>${badgeAlurMuatan_(m)}</div>
+            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}</div>
             <div class="text-xs text-slate-700">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m)}</div>
             ${m.infoEkspedisi ? `<div class="text-[10.5px] text-slate-500">Ekspedisi: <b>${escHtml(m.infoEkspedisi)}</b></div>` : ''}
           </td>
@@ -4678,7 +4659,7 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="font-extrabold text-sm text-slate-900">${escHtml(m.id)}</span>
                 <span class="font-extrabold text-sm text-[#1E40AF]">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
-                ${badgeAlurMuatan_(m)}
+                ${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}
               </div>
               <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m, true)}</div>
               ${m.infoEkspedisi ? `<div class="text-[10.5px] text-[#1E3A8A] font-semibold mt-0.5">Ekspedisi: ${escHtml(m.infoEkspedisi)}</div>` : ''}
