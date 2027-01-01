@@ -4177,7 +4177,7 @@ const SVG_ICO = {
       if (name === 'Muatan' && currentUser && currentUser.role !== 'SUPIR') switchMuatanSub('DAFTAR');
       if (name === 'Sortir') {
         const hasPendJual = (appData.pendingHargaList || []).length > 0;
-        const hasPendBeli = ((appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length) > 0;
+        const hasPendBeli = ((appData.pendingBeliPutusList || []).length + (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length) > 0;
         switchSortirSub(hasPendJual ? 'PENDING' : (hasPendBeli ? 'BELI' : 'RIWAYAT'));
       }
       if (name === 'Keuangan') switchKeuSub('MITRA');
@@ -9103,10 +9103,11 @@ const SVG_ICO = {
 
     let activeShareDoc = null;
 
-    function buildSuratJalanWaText_(m) {
-      const items = getTripSiblings_(m);
+    function buildSuratJalanWaText_(m, itemsOverride = null) {
+      const items = (Array.isArray(itemsOverride) && itemsOverride.length) ? itemsOverride : getTripSiblings_(m);
       const isMulti = items.length > 1;
-      const noTruk = isMulti ? m.id.slice(0, -1) + ` (${items.length} Jenis)` : m.id;
+      const baseId = getTripBaseId_(m.id);
+      const noTruk = isMulti ? `${baseId} (${items.length} Jenis)` : baseId;
       const ekspLine = m.infoEkspedisi ? `Ekspedisi / Pengangkut: *${m.infoEkspedisi}*` : '';
       const itemLines = items.map(it => {
         const gTxt = (it.gradeAwal && it.gradeAwal !== 'Campur (Belum Sortir)') ? ` [${it.gradeAwal}]` : '';
@@ -9307,7 +9308,7 @@ const SVG_ICO = {
       const m = Object.assign({}, lastDetailNota.items[0], hdr, { id: hdr.baseId });
       const items = lastDetailNota.items;
       const isMulti = items.length > 1;
-      const noTruk = isMulti ? m.id.slice(0, -1) + ' (' + items.length + ' Jenis)' : m.id;
+      const noTruk = isMulti ? `${hdr.baseId} (${items.length} Jenis)` : hdr.baseId;
       const totBruto = items.reduce((a, b) => a + Number(b.bruto || 0), 0);
       const totPot = items.reduce((a, b) => a + Number(b.potongan || 0), 0);
       const totNetto = items.reduce((a, b) => a + Number(b.netto || 0), 0);
@@ -9364,8 +9365,8 @@ const SVG_ICO = {
         title: 'Surat Jalan · ' + m.id,
         filename: 'Surat_Jalan_' + m.id,
         bodyHtml: body,
-        fullPrintHtml: wrapPrintDoc_('Surat Jalan ' + m.id, body),
-        waText: buildSuratJalanWaText_(m)
+        fullPrintHtml: wrapPrintDoc_('Surat Jalan ' + hdr.baseId, body),
+        waText: buildSuratJalanWaText_(m, items)
       });
     }
 
@@ -9481,7 +9482,7 @@ const SVG_ICO = {
         `Pembeli: *${namaCustomer}*`,
         `Tgl Kirim: ${m.tgl}`,
         `──────────────────`,
-        ...items.map(s => `• ${m.komoditas} ${s.grade}: ${s.berat} kg × ${s.harga > 0 ? formatRp(s.harga) : 'Menyusul'} = ${s.subtotal > 0 ? formatRp(s.subtotal) : '-'}`),
+        ...items.map(s => `• ${s.komoditas || m.komoditas} ${s.grade}: ${s.berat} kg × ${s.harga > 0 ? formatRp(s.harga) : 'Menyusul'} = ${s.subtotal > 0 ? formatRp(s.subtotal) : '-'}`),
         ...waPotLines,
         `──────────────────`,
         `*Total Berat:* ${totalBerat.toFixed(1)} kg`,
@@ -9574,7 +9575,7 @@ const SVG_ICO = {
         !String(s.idSortir).startsWith('VOID-') && String(s.customer).toUpperCase() !== 'GUDANG SENDIRI' && (s.statusHargaBeli === 'LUNAS' || s.statusHargaBeli === 'NOL_BS')
       );
       const waDetailLines = beliRowsWa.length
-        ? beliRowsWa.map(s => `• ${m.komoditas} ${s.grade}: ${s.berat} kg × ${s.statusHargaBeli === 'NOL_BS' ? 'Rp 0 (BS)' : formatRp(s.hargaBeli)} = ${formatRp(s.subtotalBeli)}`)
+        ? beliRowsWa.map(s => `• ${s.komoditas || m.komoditas} ${s.grade}: ${s.berat} kg × ${s.statusHargaBeli === 'NOL_BS' ? 'Rp 0 (BS)' : formatRp(s.hargaBeli)} = ${formatRp(s.subtotalBeli)}`)
         : bpSibs.map(it => {
             const gTxt = (it.gradeAwal && it.gradeAwal !== 'Campur (Belum Sortir)') ? ` (${it.gradeAwal})` : '';
             return `• ${it.komoditas}${gTxt}: ${it.netto} kg × ${it.hargaBeli > 0 ? formatRp(it.hargaBeli) : 'Menyusul'} = ${it.totalBeli > 0 ? formatRp(it.totalBeli) : '-'}`;
