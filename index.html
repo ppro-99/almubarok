@@ -1565,35 +1565,28 @@
             </div>
           </div>
 
-          <!-- SUB 3A: FORM SORTIR MULTI-BARIS (CEPAT & MINIM SALAH KETIK) -->
-          <div id="sSubInput" class="hidden card p-3.5 lg:p-5 max-w-4xl mx-auto space-y-3">
-            <div class="pb-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
+          <!-- SUB 3A: FORM SORTIR MULTI-BARIS (TABEL 1 BARIS DI DESKTOP · KARTU DI HP) -->
+          <div id="sSubInput" class="hidden card p-3.5 lg:p-5 max-w-6xl mx-auto space-y-3">
+            <div class="pb-2.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Catat Hasil Sortir</h3>
                 <p class="text-[11px] text-slate-500">Pilih kiriman, bagi per grade/pembeli, lalu unggah 1 foto nota sortir.</p>
               </div>
-              <button type="button" onclick="kembaliDariFormSortir_()" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold shrink-0">← Kembali</button>
-            </div>
-
-            <!-- TANGGAL SORTIR (OPSIONAL INPUT MUNDUR) -->
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <label for="sTanggal" class="block text-xs font-extrabold text-slate-800">Tanggal Sortir</label>
-                <p class="text-[11px] text-slate-500">Default hari ini. Tidak boleh lebih awal dari tanggal kirim.</p>
+              <div class="flex items-center gap-2">
+                <input type="date" id="sTanggal" title="Tanggal Sortir" onchange="onTrxDateChange_('sTanggal','sTanggalWarn'); resetReqId('sortir')" class="w-40 border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white font-bold num text-xs">
+                <button type="button" onclick="kembaliDariFormSortir_()" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold shrink-0">← Kembali</button>
               </div>
-              <input type="date" id="sTanggal" onchange="onTrxDateChange_('sTanggal','sTanggalWarn'); resetReqId('sortir')" class="sm:w-48 border border-slate-300 px-3 py-1.5 rounded-xl bg-white font-bold num text-xs">
             </div>
             <div id="sTanggalWarn" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11.5px] font-semibold text-amber-950"></div>
 
-            <!-- LANGKAH 1: PILIH KIRIMAN -->
-            <div class="space-y-1.5">
+            <!-- LANGKAH 1: PILIH KIRIMAN (OTOMATIS SEMBUNYI SAAT SUDAH DIPILIH AGAR TIDAK DOUBLE) -->
+            <input type="hidden" id="sIdMuatan">
+            <div id="sPickerWrap" class="space-y-1.5">
               <label class="block text-xs font-extrabold text-slate-800">1. Pilih Kiriman yang Dibongkar <span class="req-star">*</span></label>
-              <input type="hidden" id="sIdMuatan">
               <button type="button" id="sIdMuatanTrigger" onclick="bukaTicketPicker('SORTIR')" class="ticket-trigger min-h-[52px]"></button>
-              <p class="help-txt">Kiriman yang masih memiliki sisa berat belum disortir tampil paling atas.</p>
             </div>
 
-            <!-- RINGKASAN BERAT & VARIAN STICKY (MENEMPEL SAAT SCROLL) -->
+            <!-- RINGKASAN BERAT & VARIAN STICKY (1 KOTAK UTUH + TOMBOL UBAH KIRIMAN) -->
             <div id="sMuatanInfo" class="hidden sticky top-[66px] lg:top-[68px] z-20 border rounded-xl p-2.5 text-xs text-slate-900 space-y-1.5 shadow-md max-h-[34vh] overflow-y-auto"></div>
 
             <div id="sGuidedHint" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-[#1E3A8A]">
@@ -1601,15 +1594,23 @@
             </div>
 
             <!-- LANGKAH 2: PEMBAGIAN PEMBELI & GRADE -->
-            <div id="sStep2Wrap" class="hidden space-y-2.5 pt-2 border-t border-slate-100">
+            <div id="sStep2Wrap" class="hidden space-y-2 pt-1">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-slate-800">2. Pembagian Pembeli & Grade <span class="req-star">*</span></span>
+                <span class="text-xs font-extrabold text-slate-800">Pembagian Pembeli & Grade <span class="req-star">*</span></span>
                 <div class="flex items-center gap-1.5">
                   <span id="sTotalBeratPreview" class="badge b-ok num">Total: 0 Kg</span>
                   <span id="sTotalRpPreview" class="badge b-info num">Rp 0</span>
                 </div>
               </div>
-              <div id="sortirRowsContainer" class="space-y-2.5"></div>
+              <!-- HEADER TABEL KHUSUS DESKTOP -->
+              <div class="hidden lg:grid lg:grid-cols-12 gap-2 px-3 py-1.5 rounded-lg bg-slate-200/80 text-[10.5px] font-extrabold text-slate-700 uppercase tracking-wide">
+                <div class="col-span-4">Pembeli / Barang</div>
+                <div class="col-span-2">Grade</div>
+                <div class="col-span-2">Berat (Kg)</div>
+                <div class="col-span-3">Harga / Kg & Subtotal</div>
+                <div class="col-span-1 text-right">Aksi</div>
+              </div>
+              <div id="sortirRowsContainer" class="space-y-2"></div>
               <button type="button" onclick="tambahBarisSortir()" class="w-full min-h-[46px] border-2 border-dashed border-slate-300 hover:border-[#1E3A8A] text-slate-700 hover:text-[#1E3A8A] rounded-xl text-xs font-extrabold transition">+ Tambah Baris Grade / Pembeli Lain</button>
 
               <!-- OPSI LANJUT BAGI BS OTOMATIS JIKA MASIH ADA SISA BERAT -->
@@ -4251,6 +4252,42 @@ const SVG_ICO = {
         if (map[k][1]) document.getElementById(map[k][1])?.classList.toggle('active', k === activeKey);
       });
     }
+    function resetSortirFormState_() {
+      resetReqId('sortir');
+      const sId = document.getElementById('sIdMuatan');
+      if (sId) sId.value = '';
+      if (document.getElementById('sTanggal')) {
+        document.getElementById('sTanggal').value = getWibIsoDate(0);
+        onTrxDateChange_('sTanggal', 'sTanggalWarn');
+      }
+      const cont = document.getElementById('sortirRowsContainer');
+      if (cont) { cont.innerHTML = ''; tambahBarisSortir(); }
+      const chkBs = document.getElementById('chkAutoBsAfterSortir');
+      if (chkBs) chkBs.checked = false;
+      clearFotoPreview('sFotoData');
+      renderTicketTrigger_('SORTIR');
+      updateInfoMuatanSortir();
+      syncSortirGuidedUI_();
+    }
+
+    function resetKeuFormState_() {
+      resetReqId('keuangan');
+      ['kIdMuatan', 'kPihak', 'kNominal', 'kCatatan', 'kPemegang'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      if (document.getElementById('kTanggal')) {
+        document.getElementById('kTanggal').value = getWibIsoDate(0);
+        onTrxDateChange_('kTanggal', 'kTanggalWarn');
+      }
+      clearFotoPreview('kFotoData');
+      setKeuMetode('');
+      setKeuDirection('');
+      document.getElementById('kSaldoPreview')?.classList.add('hidden');
+      document.getElementById('kTiketInfoBox')?.classList.add('hidden');
+      renderTicketTrigger_('KEU');
+    }
+
     function switchMuatanSub(k) {
       const isSupir = currentUser && currentUser.role === 'SUPIR';
       if (isSupir && (k === 'BARU' || k === 'ESTAFET')) {
@@ -4265,17 +4302,26 @@ const SVG_ICO = {
         BARU: ['mSubBaru', ''],
         ESTAFET: ['mSubEstafet', '']
       }, k);
-      if (k === 'BARU') setMuatAlur_(muatAlur);
+      if (k === 'BARU') {
+        clearMuatFormState_(false);
+        clearFotoPreview('mFotoData');
+        if (document.getElementById('mTanggal')) {
+          document.getElementById('mTanggal').value = getWibIsoDate(0);
+          onTrxDateChange_('mTanggal', 'mTanggalWarn');
+        }
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function switchSortirSub(k) {
       document.getElementById('sortirListHeader')?.classList.toggle('hidden', k === 'INPUT');
       toggleSubTabs_({ INPUT: ['sSubInput', ''], PENDING: ['sSubPending', 'btnSSubPending'], BELI: ['kSubBeli', 'btnSSubBeli'], RIWAYAT: ['sSubRiwayat', 'btnSSubRiwayat'] }, k);
+      if (k === 'INPUT') resetSortirFormState_();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function switchKeuSub(k) {
       document.getElementById('keuListHeader')?.classList.toggle('hidden', k === 'CATAT');
       toggleSubTabs_({ CATAT: ['kSubCatat', ''], MITRA: ['kSubMitra', 'btnKSubMitra'], RIWAYAT: ['kSubRiwayat', 'btnKSubRiwayat'] }, k);
+      if (k === 'CATAT') resetKeuFormState_();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -4287,9 +4333,11 @@ const SVG_ICO = {
         (document.getElementById('mFotoData')?.value || '').trim()
       );
       if (dirty) {
-        const ok = await askConfirm('Tutup Form Muat Barang?', 'Isian yang belum disimpan tetap aman jika Anda membuka form lagi sebelum keluar akun.', [['Status', 'Belum disimpan']], 'Ya, Kembali ke Daftar');
+        const ok = await askConfirm('Tutup Form Muat Barang?', 'Isian yang belum disimpan akan dibersihkan.', [['Status', 'Belum disimpan']], 'Ya, Kembali ke Daftar');
         if (!ok) return;
       }
+      clearMuatFormState_(false);
+      clearFotoPreview('mFotoData');
       switchMuatanSub('DAFTAR');
     }
 
@@ -4298,20 +4346,22 @@ const SVG_ICO = {
       document.querySelectorAll('#sortirRowsContainer .row-berat').forEach(el => { totB += Number(el.value || 0); });
       const dirty = totB > 0 || !!(document.getElementById('sFotoData')?.value || '').trim();
       if (dirty) {
-        const ok = await askConfirm('Tutup Form Catat Sortir?', 'Angka sortir yang sedang diketik belum disimpan.', [['Status', 'Belum disimpan']], 'Ya, Kembali');
+        const ok = await askConfirm('Tutup Form Catat Sortir?', 'Angka sortir yang sedang diketik akan dibersihkan.', [['Status', 'Belum disimpan']], 'Ya, Kembali');
         if (!ok) return;
       }
+      resetSortirFormState_();
       const hasPendJual = (appData.pendingHargaList || []).length > 0;
-      const hasPendBeli = ((appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length) > 0;
+      const hasPendBeli = ((appData.pendingBeliPutusList || []).length + (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length) > 0;
       switchSortirSub(hasPendJual ? 'PENDING' : (hasPendBeli ? 'BELI' : 'RIWAYAT'));
     }
 
     async function kembaliDariFormKeu_() {
       const dirty = parseRibuan(document.getElementById('kNominal')?.value || '') > 0 || !!(document.getElementById('kFotoData')?.value || '').trim();
       if (dirty) {
-        const ok = await askConfirm('Tutup Form Catat Uang?', 'Data pembayaran yang sedang diketik belum disimpan.', [['Status', 'Belum disimpan']], 'Ya, Kembali ke Buku Saldo');
+        const ok = await askConfirm('Tutup Form Catat Uang?', 'Data pembayaran yang sedang diketik akan dibersihkan.', [['Status', 'Belum disimpan']], 'Ya, Kembali ke Buku Saldo');
         if (!ok) return;
       }
+      resetKeuFormState_();
       switchKeuSub('MITRA');
     }
     function switchAuditSub(k) {
@@ -6327,51 +6377,51 @@ const SVG_ICO = {
       }).join('');
 
       const row = document.createElement('div');
-      row.className = 'sortir-row bg-slate-50 border border-slate-200 p-3.5 rounded-xl space-y-2.5';
+      row.className = 'sortir-row bg-slate-50 border border-slate-200 p-3 lg:p-2 rounded-xl grid grid-cols-1 lg:grid-cols-12 gap-2 items-start';
       row.innerHTML = `
-        <div class="row-item-wrap ${isMultiNota ? '' : 'hidden'}">
-          <label class="block text-[11px] font-bold text-[#1E3A8A] mb-1">Pilih Barang dalam Nota <span class="req-star">*</span></label>
-          <select onchange="hitungTotalSortirPreview(); resetReqId('sortir')" class="row-item-id w-full border border-blue-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs">${itemOptsHtml}</select>
-        </div>
-        <div class="flex gap-2 items-end">
-          <div class="flex-1">
-            <div class="flex flex-wrap justify-between items-center gap-1.5 mb-1.5">
-              <label class="row-cust-lbl text-[11px] font-bold text-slate-700">${isMG ? 'Tujuan Stok' : 'Pembeli Penerima'} <span class="req-star">*</span></label>
-              <div class="flex gap-1.5">
-                <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-btn-retur ${isMG ? 'hidden' : ''} min-h-[38px] px-2.5 rounded-lg bg-blue-50 border border-blue-200 text-[11px] font-bold text-[#1E3A8A]">Retur Gudang</button>
-                <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='BS PEMASOK'; r.querySelector('.row-grade').value='BS'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=true; hitungTotalSortirPreview(); resetReqId('sortir')" class="min-h-[38px] px-2.5 rounded-lg bg-white border border-red-200 text-[11px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
-              </div>
-            </div>
-            <input type="text" list="dbMitraOptions" value="${escHtml(defaultCustomer)}" ${isMG ? 'readonly' : ''} oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Format: Nama + Wilayah (cth: Toko Jaya Malang)" class="row-cust w-full border border-slate-300 px-3 py-2 rounded-xl ${isMG ? 'bg-slate-100 font-bold text-slate-700' : 'bg-white'}">
+        <div class="lg:col-span-4 space-y-1.5">
+          <div class="row-item-wrap ${isMultiNota ? '' : 'hidden'}">
+            <select onchange="hitungTotalSortirPreview(); resetReqId('sortir')" class="row-item-id w-full border border-blue-300 px-2.5 py-1.5 rounded-xl bg-white font-bold text-xs">${itemOptsHtml}</select>
           </div>
-          <button type="button" onclick="hapusBarisSortir(this)" class="min-h-[44px] px-3 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl text-xs font-extrabold shrink-0">Hapus</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Grade Barang <span class="req-star">*</span></label>
-            <select onchange="resetReqId('sortir')" class="row-grade w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white">
-              <option value="G1 (Super)">G1 (Super)</option>
-              <option value="G2 (TG)">G2 (TG)</option>
-              <option value="BS">BS</option>
-              <option value="Brindil">Brindil</option>
-              <option value="Sisa Serut">Sisa Serut</option>
-              <option value="Belum Sortir">Belum Sortir · Retur Gudang</option>
-            </select>
+          <div class="flex items-center justify-between gap-1 lg:hidden">
+            <label class="row-cust-lbl text-[11px] font-bold text-slate-700">${isMG ? 'Tujuan Stok' : 'Pembeli Penerima'} <span class="req-star">*</span></label>
+            <button type="button" onclick="hapusBarisSortir(this)" class="min-h-[34px] px-2.5 bg-red-50 border border-red-200 text-red-700 rounded-lg text-[11px] font-extrabold">Hapus</button>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">Berat (Kg) <span class="req-star">*</span></label>
-            <input type="number" inputmode="decimal" step="0.1" oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Contoh: 120" class="row-berat w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-bold num">
-          </div>
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <label class="row-hrg-lbl text-[11px] font-bold text-slate-700">${isMG ? 'Harga Beli / Kg (Rp)' : 'Harga Jual / Kg (Rp)'}</label>
-              <label class="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-800 cursor-pointer"><input type="checkbox" onchange="const h=this.closest('.sortir-row').querySelector('.row-harga'); h.disabled=this.checked; if(this.checked)h.value=''; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-menyusul w-3.5 h-3.5 accent-amber-600">Menyusul</label>
-            </div>
-            <input type="text" inputmode="numeric" oninput="formatInputRibuan(this); hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Contoh: 32.000" class="row-harga w-full border border-slate-300 px-3 py-2 rounded-xl bg-white disabled:bg-slate-100 disabled:text-slate-400 num font-bold">
+          <input type="text" list="dbMitraOptions" value="${escHtml(defaultCustomer)}" ${isMG ? 'readonly' : ''} oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Pembeli (Nama + Wilayah)" class="row-cust w-full border border-slate-300 px-3 py-2 rounded-xl ${isMG ? 'bg-slate-100 font-bold text-slate-700' : 'bg-white'}">
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-btn-retur ${isMG ? 'hidden' : ''} px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[10.5px] font-bold text-[#1E3A8A]">Retur Gudang</button>
+            <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='BS PEMASOK'; r.querySelector('.row-grade').value='BS'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=true; hitungTotalSortirPreview(); resetReqId('sortir')" class="px-2 py-0.5 rounded-md bg-white border border-red-200 text-[10.5px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
           </div>
         </div>
-        <div class="row-sub-preview flex justify-between items-center text-[11px] text-slate-500 pt-1 border-t border-slate-200/70 num">
-          <span>Subtotal baris ini</span><b>-</b>
+        <div class="lg:col-span-2">
+          <label class="block lg:hidden text-[11px] font-bold text-slate-700 mb-0.5">Grade Barang <span class="req-star">*</span></label>
+          <select onchange="resetReqId('sortir')" class="row-grade w-full border border-slate-300 px-2 py-2 rounded-xl bg-white">
+            <option value="G1 (Super)">G1 (Super)</option>
+            <option value="G2 (TG)">G2 (TG)</option>
+            <option value="BS">BS</option>
+            <option value="Brindil">Brindil</option>
+            <option value="Sisa Serut">Sisa Serut</option>
+            <option value="Belum Sortir">Belum Sortir · Retur Gudang</option>
+          </select>
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block lg:hidden text-[11px] font-bold text-slate-700 mb-0.5">Berat (Kg) <span class="req-star">*</span></label>
+          <input type="number" inputmode="decimal" step="0.1" oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Kg" class="row-berat w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-bold num">
+        </div>
+        <div class="lg:col-span-3 space-y-1">
+          <div class="flex justify-between items-center lg:hidden">
+            <label class="row-hrg-lbl text-[11px] font-bold text-slate-700">${isMG ? 'Harga Beli / Kg' : 'Harga Jual / Kg'}</label>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" inputmode="numeric" oninput="formatInputRibuan(this); hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Rp / Kg" class="row-harga flex-1 min-w-0 border border-slate-300 px-2.5 py-2 rounded-xl bg-white disabled:bg-slate-100 disabled:text-slate-400 num font-bold">
+            <label class="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-800 cursor-pointer shrink-0"><input type="checkbox" onchange="const h=this.closest('.sortir-row').querySelector('.row-harga'); h.disabled=this.checked; if(this.checked)h.value=''; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-menyusul w-3.5 h-3.5 accent-amber-600">Susul</label>
+          </div>
+          <div class="row-sub-preview flex justify-between items-center text-[10.5px] text-slate-500 num">
+            <span>Subtotal</span><b>-</b>
+          </div>
+        </div>
+        <div class="hidden lg:flex lg:col-span-1 justify-end pt-0.5">
+          <button type="button" onclick="hapusBarisSortir(this)" class="min-h-[42px] px-2.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl text-xs font-extrabold">Hapus</button>
         </div>
       `;
       container.appendChild(row);
@@ -6532,7 +6582,10 @@ const SVG_ICO = {
             <div class="font-extrabold text-slate-900">${isMulti ? `${baseId} (${sibs.length} Barang)` : escHtml(formatKomoditasVisual_(m.komoditas))} · ${escHtml(m.asal)} → ${escHtml(m.tujuan)}</div>
             <div class="text-[11px] text-slate-600 num">Kirim <b>${escHtml(m.tgl)}</b> · ${totColi} wadah · Kotor ${totBruto} kg</div>
           </div>
-          ${m.foto && String(m.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(m.foto)}" data-title="Nota Berangkat · ${escHtml(baseId)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info shrink-0 cursor-pointer">Foto Nota</button>` : ''}
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${m.foto && String(m.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(m.foto)}" data-title="Nota Berangkat · ${escHtml(baseId)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info cursor-pointer">Foto Nota</button>` : ''}
+            <button type="button" onclick="bukaTicketPicker('SORTIR')" class="min-h-[30px] px-2.5 rounded-lg bg-slate-100 hover:bg-blue-100 border border-slate-300 text-[#1E3A8A] text-[11px] font-bold">Ubah</button>
+          </div>
         </div>
         <div class="prog-track"><div class="prog-fill ${barColor}" style="width:${pct}%"></div></div>
         <div class="flex flex-wrap justify-between gap-2 text-[11.5px] num">
@@ -6591,12 +6644,11 @@ const SVG_ICO = {
       let totBerat = 0;
       document.querySelectorAll('#sortirRowsContainer .row-berat').forEach(el => { totBerat += Number(el.value || 0); });
       const readyFoto = hasTicket && totBerat > 0;
+      document.getElementById('sPickerWrap')?.classList.toggle('hidden', hasTicket);
       const hint = document.getElementById('sGuidedHint');
       if (hint) {
-        hint.classList.toggle('hidden', readyFoto);
-        hint.innerText = !hasTicket
-          ? 'Pilih kiriman yang dibongkar di atas untuk menampilkan pembagian grade & pembeli.'
-          : 'Isi berat (Kg) pada minimal 1 baris di bawah untuk menampilkan upload foto nota & tombol simpan.';
+        hint.classList.toggle('hidden', hasTicket);
+        hint.innerText = 'Pilih kiriman yang dibongkar di atas untuk menampilkan pembagian grade & pembeli.';
       }
       document.getElementById('sStep2Wrap')?.classList.toggle('hidden', !hasTicket);
       document.getElementById('sStep3Wrap')?.classList.toggle('hidden', !readyFoto);
@@ -9295,7 +9347,7 @@ const SVG_ICO = {
 
     function getTripSiblings_(m) {
       const match = String(m.id || '').match(/^(MT-\d{8}-\d+)[A-Z]$/);
-      if (!match) return [m];
+      if (!match) return [Object.assign({}, m, { netto: Number(m.netto !== undefined ? m.netto : (m.beratAwal || 0)) })];
       const base = match[1];
       const poolMap = {};
       [...(appData.muatanList || []), ...(arsipMuatanList || [])].forEach(x => { if (x && x.id) poolMap[x.id] = x; });
