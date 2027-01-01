@@ -7375,10 +7375,9 @@ const SVG_ICO = {
                 <div class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide">Bagikan / Cetak Dokumen</div>
                 <div class="flex flex-col sm:flex-row gap-2 sm:items-center">
                   ${docSelectorControl}
-                  <div class="grid grid-cols-3 sm:flex gap-1.5 shrink-0">
-                    <button type="button" onclick="jalankanAksiDocDetail_('WA')" class="min-h-[42px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold whitespace-nowrap">Kirim WA</button>
-                    <button type="button" onclick="jalankanAksiDocDetail_('PNG')" class="min-h-[42px] px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-extrabold whitespace-nowrap">Simpan PNG</button>
-                    <button type="button" onclick="jalankanAksiDocDetail_('PDF')" class="min-h-[42px] px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 text-xs font-bold whitespace-nowrap">Pratinjau / PDF</button>
+                  <div class="grid grid-cols-2 sm:flex gap-1.5 shrink-0">
+                    <button type="button" onclick="jalankanAksiDocDetail_('PREVIEW')" class="min-h-[42px] px-3.5 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-extrabold whitespace-nowrap">Tinjau Nota</button>
+                    <button type="button" onclick="jalankanAksiDocDetail_('WA')" class="min-h-[42px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold whitespace-nowrap">Kirim WA</button>
                   </div>
                 </div>
               </div>
@@ -8610,13 +8609,17 @@ const SVG_ICO = {
               #docSharePaper { font-family: Arial, Helvetica, sans-serif !important; }
               #docSharePaper th, #docSharePaper td {
                 vertical-align: middle !important;
-                padding-top: 4px !important;
-                padding-bottom: 8px !important;
-                line-height: 1.3 !important;
+                padding-top: 1px !important;
+                padding-bottom: 11px !important;
+                line-height: 1.25 !important;
               }
-              #docSharePaper .box, #docSharePaper .summary {
-                padding-top: 5px !important;
-                padding-bottom: 9px !important;
+              #docSharePaper .box {
+                padding-top: 2px !important;
+                padding-bottom: 10px !important;
+              }
+              #docSharePaper .summary {
+                padding-top: 4px !important;
+                padding-bottom: 14px !important;
               }
             `;
             clonedDoc.head.appendChild(st);
