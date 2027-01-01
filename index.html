@@ -3058,11 +3058,26 @@
       if (/keriting/.test(s)) return cabeKeriting();
       if (/rawit/.test(s)) return /putih/.test(s) ? cabeRawit('#F8FAFC', '#64748B') : cabeRawit('#EA580C', '#9A3412');
       if (/cabe|cabai|lombok/.test(s)) return /hijau|ijo/.test(s) ? cabeBesar('#16A34A', '#14532D') : cabeBesar('#DC2626', '#7F1D1D');
-      if (/kunir|kunyit|jahe|lengkuas|kencur|temulawak/.test(s)) {
+      const rimpang = (fill, stroke, line) => wrap(
+        `<path d="M5 15.5c0-2.2 1.8-3.5 4-3.5.7-2.2 2.5-3.8 4.8-3.8 1.5 0 2.7.7 3.4 1.8 1.5.2 2.8 1.4 2.8 3 0 1.8-1.4 3.2-3.2 3.2H16c-.6 1.5-2 2.3-3.8 2.3-1.5 0-2.7-.6-3.4-1.5H7.2C5.9 17 5 16.4 5 15.5z" fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>` +
+        `<path d="M10 12.5v2.5M14 11.5v3" stroke="${line}" stroke-width="1.3" stroke-linecap="round"/>`
+      );
+      const jeruk = (fill, stroke) => wrap(
+        `<circle cx="12" cy="13.5" r="6.8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>` +
+        `<path d="M12 6.7c0-1.6.9-2.8 2.4-3.2M12 6.7c-.8-1.4-2.2-2-3.6-1.7.4 1.4 1.6 2.2 3.6 1.7z" fill="#22C55E" stroke="#15803D" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`
+      );
+
+      if (/alpukat|avocado/.test(s)) {
         return wrap(
-          `<path d="M5 15.5c0-2.2 1.8-3.5 4-3.5.7-2.2 2.5-3.8 4.8-3.8 1.5 0 2.7.7 3.4 1.8 1.5.2 2.8 1.4 2.8 3 0 1.8-1.4 3.2-3.2 3.2H16c-.6 1.5-2 2.3-3.8 2.3-1.5 0-2.7-.6-3.4-1.5H7.2C5.9 17 5 16.4 5 15.5z" fill="#F59E0B" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round"/>` +
-          `<path d="M10 12.5v2.5M14 11.5v3" stroke="#92400E" stroke-width="1.3" stroke-linecap="round"/>`
+          `<path d="M12 3.5c-2.5 0-4.1 3.3-5.2 6.4-1 2.7-.8 6.4 1.1 8.4 1.1 1.2 2.5 1.8 4.1 1.8s3-.6 4.1-1.8c1.9-2 2.1-5.7 1.1-8.4C16.1 6.8 14.5 3.5 12 3.5z" fill="#BEF264" stroke="#15803D" stroke-width="1.8" stroke-linejoin="round"/>` +
+          `<circle cx="12" cy="14.5" r="3" fill="#92400E"/>`
         );
+      }
+      if (/kunir|kunyit|temulawak/.test(s)) return rimpang('#F59E0B', '#B45309', '#92400E');
+      if (/kencur|jahe|lengkuas/.test(s)) return rimpang('#E7D5B8', '#854D0E', '#713F12');
+      if (/lemon/.test(s)) return jeruk('#FACC15', '#CA8A04');
+      if (/jeruk|siem|mandarin|keprok|nipis|limau|purut/.test(s)) {
+        return /nipis|purut|limau/.test(s) ? jeruk('#22C55E', '#15803D') : jeruk('#F97316', '#C2410C');
       }
       if (/tomat/.test(s)) return bulat('#EF4444', '#991B1B');
       if (/bawang putih/.test(s)) return bulat('#F8FAFC', '#64748B');
