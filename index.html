@@ -4494,23 +4494,52 @@ const SVG_ICO = {
           tasks.push({ badge: isKor ? 'b-warn' : 'b-danger-solid', tag: labelRedFlagTipe_(r.tipe), title: r.id, sub: r.info, tid: r.id, tinfo: r.info, action: act, btn: btnLbl, primary: isKas || isKor });
         });
       }
-      (appData.estafetList || []).slice(0, 3).forEach(m => {
-        tasks.push({ badge: 'b-estafet', tag: 'Pindah Mobil', title: `${formatKomoditasVisual_(m.komoditas)} · ${m.asal} → ${m.tujuan}`, sub: `Kirim ${m.tgl} · ${m.id}`, action: `openShortcut('ESTAFET','${escHtml(m.id)}')`, btn: 'Terima' });
+      const grpTask_ = (arr, idKey) => {
+        const out = [], map = {};
+        (arr || []).forEach(x => {
+          const baseId = getTripBaseId_(x[idKey]);
+          if (!map[baseId]) { map[baseId] = { baseId, first: x, items: [] }; out.push(map[baseId]); }
+          map[baseId].items.push(x);
+        });
+        return out;
+      };
+
+      grpTask_(appData.estafetList, 'id').slice(0, 3).forEach(g => {
+        const m = g.first;
+        const lbl = g.items.length > 1 ? `${g.items.length} Barang` : formatKomoditasVisual_(m.komoditas);
+        tasks.push({ badge: 'b-estafet', tag: 'Pindah Mobil', title: `${lbl} · ${m.asal} → ${m.tujuan}`, sub: `Kirim ${m.tgl} · ${g.baseId}`, action: `openShortcut('ESTAFET','${escHtml(m.id)}')`, btn: 'Terima' });
       });
-      belumSortirList.slice(0, 3).forEach(m => {
-        tasks.push({ badge: 'b-info', tag: 'Belum Sortir', title: `${formatKomoditasVisual_(m.komoditas)} · ${m.beratAwal} kg (${m.tujuan})`, sub: `Kirim ${m.tgl} · dari ${m.asal}`, action: `openShortcut('SORTIR','${escHtml(m.id)}')`, btn: 'Sortir' });
+      grpTask_(belumSortirList, 'id').slice(0, 3).forEach(g => {
+        const m = g.first;
+        const totKg = Number(g.items.reduce((a, x) => a + Number(x.beratAwal || 0), 0).toFixed(1));
+        const lbl = g.items.length > 1 ? `${g.items.length} Barang` : formatKomoditasVisual_(m.komoditas);
+        tasks.push({ badge: 'b-info', tag: 'Belum Sortir', title: `${lbl} · ${totKg} kg (${m.tujuan})`, sub: `Kirim ${m.tgl} · dari ${m.asal} · ${g.baseId}`, action: `openShortcut('SORTIR','${escHtml(m.id)}')`, btn: 'Sortir' });
       });
-      (appData.pendingHargaList || []).slice(0, 3).forEach(p => {
-        tasks.push({ badge: 'b-warn', tag: 'Harga Jual', title: `${p.customer} · ${p.grade} ${p.berat} kg`, sub: `Kirim ${p.tglKirim || '-'} · Sortir ${p.tgl}`, action: `openShortcut('PENDING_JUAL','${escHtml(p.idSortir)}')`, btn: 'Isi Harga' });
+      grpTask_(appData.pendingHargaList, 'idMuatan').slice(0, 3).forEach(g => {
+        const p = g.first;
+        const totKg = Number(g.items.reduce((a, x) => a + Number(x.berat || 0), 0).toFixed(1));
+        const desc = g.items.length > 1 ? `${g.items.length} item · ${totKg} kg` : `${p.grade} ${p.berat} kg`;
+        tasks.push({ badge: 'b-warn', tag: 'Harga Jual', title: `${p.customer} · ${desc}`, sub: `Kirim ${p.tglKirim || '-'} · ${g.baseId}`, action: `openShortcut('PENDING_JUAL','${escHtml(p.idSortir)}')`, btn: 'Isi Harga' });
       });
-      (appData.pendingBeliPutusList || []).slice(0, 3).forEach(bp => {
-        tasks.push({ badge: 'b-info', tag: 'Beli Putus', title: `${bp.supplier} · ${formatKomoditasVisual_(bp.komoditas)}${bp.gradeAwal && bp.gradeAwal !== 'Campur (Belum Sortir)' ? ' (' + bp.gradeAwal + ')' : ''} ${bp.netto} kg`, sub: `Siap terbit Nota Pemasok · ${bp.idMuatan}`, action: `openShortcut('PENDING_BELI','${escHtml(bp.idMuatan)}')`, btn: 'Isi Beli' });
+      grpTask_(appData.pendingBeliPutusList, 'idMuatan').slice(0, 3).forEach(g => {
+        const bp = g.first;
+        const totKg = Number(g.items.reduce((a, x) => a + Number(x.netto || 0), 0).toFixed(1));
+        const desc = g.items.length > 1
+          ? `${g.items.length} Barang · ${totKg} kg`
+          : `${formatKomoditasVisual_(bp.komoditas)}${bp.gradeAwal && bp.gradeAwal !== 'Campur (Belum Sortir)' ? ' (' + bp.gradeAwal + ')' : ''} ${bp.netto} kg`;
+        tasks.push({ badge: 'b-info', tag: 'Beli Putus', title: `${bp.supplier} · ${desc}`, sub: `Siap terbit Nota Pemasok · ${g.baseId}`, action: `openShortcut('PENDING_BELI','${escHtml(bp.idMuatan)}')`, btn: 'Isi Beli' });
       });
-      (appData.pendingBeliList || []).slice(0, 3).forEach(b => {
-        tasks.push({ badge: 'b-ok', tag: 'Harga Beli', title: `${b.supplier} · ${formatKomoditasVisual_(b.komoditas)} ${b.grade} ${b.berat} kg`, sub: `Pembeli: ${b.customer} · ${b.idMuatan}`, action: `openShortcut('PENDING_BELI','${escHtml(b.idSortir)}')`, btn: 'Isi Beli' });
+      grpTask_(appData.pendingBeliList, 'idMuatan').slice(0, 3).forEach(g => {
+        const b = g.first;
+        const totKg = Number(g.items.reduce((a, x) => a + Number(x.berat || 0), 0).toFixed(1));
+        const desc = g.items.length > 1 ? `${g.items.length} baris · ${totKg} kg` : `${formatKomoditasVisual_(b.komoditas)} ${b.grade} ${b.berat} kg`;
+        tasks.push({ badge: 'b-ok', tag: 'Harga Beli', title: `${b.supplier} · ${desc}`, sub: `Pembeli: ${b.customer} · ${g.baseId}`, action: `openShortcut('PENDING_BELI','${escHtml(b.idSortir)}')`, btn: 'Isi Beli' });
       });
-      (appData.pendingMasukGudangList || []).slice(0, 3).forEach(g => {
-        tasks.push({ badge: 'b-ok', tag: 'Masuk Gudang', title: `${g.pemasok} · ${formatKomoditasVisual_(g.komoditas)} ${g.netto} kg`, sub: `Belum diakui Grade & Harga Beli · ${g.idMuatan}`, action: `openShortcut('SORTIR','${escHtml(g.idMuatan)}')`, btn: 'Akui' });
+      grpTask_(appData.pendingMasukGudangList, 'idMuatan').slice(0, 3).forEach(g => {
+        const it = g.first;
+        const totKg = Number(g.items.reduce((a, x) => a + Number(x.netto || 0), 0).toFixed(1));
+        const desc = g.items.length > 1 ? `${g.items.length} Barang · ${totKg} kg` : `${formatKomoditasVisual_(it.komoditas)} ${it.netto} kg`;
+        tasks.push({ badge: 'b-ok', tag: 'Masuk Gudang', title: `${it.pemasok} · ${desc}`, sub: `Belum diakui Grade & Harga Beli · ${g.baseId}`, action: `openShortcut('SORTIR','${escHtml(it.idMuatan)}')`, btn: 'Akui' });
       });
       (appData.pendingKomoditasList || []).forEach(pk => {
         tasks.unshift({ badge: 'b-warn', tag: 'Varietas Baru', title: pk.nama, sub: `Usulan lapangan (${pk.kategori}) · perlu verifikasi nama baku`, tid: pk.nama, action: `bukaModalVerifKom(this.dataset.tid)`, btn: 'Verifikasi', primary: true });
