@@ -50,7 +50,7 @@
       line-height: 1.42;
       -webkit-font-smoothing: antialiased;
     }
-    .hidden:not(.lg\:flex):not(.md\:block):not(.sm\:block):not(.sm\:inline) { display: none !important; }
+    .hidden:not(.lg\:flex):not(.lg\:grid):not(.md\:block):not(.sm\:block):not(.sm\:inline) { display: none !important; }
 
     /* Scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -6387,7 +6387,7 @@ const SVG_ICO = {
             <label class="row-cust-lbl text-[11px] font-bold text-slate-700">${isMG ? 'Tujuan Stok' : 'Pembeli Penerima'} <span class="req-star">*</span></label>
             <button type="button" onclick="hapusBarisSortir(this)" class="min-h-[34px] px-2.5 bg-red-50 border border-red-200 text-red-700 rounded-lg text-[11px] font-extrabold">Hapus</button>
           </div>
-          <input type="text" list="dbMitraOptions" value="${escHtml(defaultCustomer)}" ${isMG ? 'readonly' : ''} oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Pembeli (Nama + Wilayah)" class="row-cust w-full border border-slate-300 px-3 py-2 rounded-xl ${isMG ? 'bg-slate-100 font-bold text-slate-700' : 'bg-white'}">
+          <input type="text" list="dbMitraOptions" value="${escHtml(defaultCustomer)}" ${isMG ? 'readonly' : ''} oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Pembeli (Nama + Wilayah)" class="row-cust w-full border border-slate-300 px-3 py-2 rounded-xl ${isMG ? 'hidden bg-slate-100 font-bold text-slate-700' : 'bg-white'}">
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-btn-retur ${isMG ? 'hidden' : ''} px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[10.5px] font-bold text-[#1E3A8A]">Retur Gudang</button>
             <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='BS PEMASOK'; r.querySelector('.row-grade').value='BS'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=true; hitungTotalSortirPreview(); resetReqId('sortir')" class="px-2 py-0.5 rounded-md bg-white border border-red-200 text-[10.5px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
@@ -6496,6 +6496,7 @@ const SVG_ICO = {
           if (btnRetur) btnRetur.classList.toggle('hidden', isMG);
           if (cInp) {
             cInp.readOnly = isMG;
+            cInp.classList.toggle('hidden', isMG && cInp.value.toUpperCase() !== 'BS PEMASOK');
             cInp.classList.toggle('bg-slate-100', isMG);
             cInp.classList.toggle('font-bold', isMG);
             cInp.classList.toggle('text-slate-700', isMG);
@@ -8012,6 +8013,9 @@ const SVG_ICO = {
           if (String(hdr.status).includes('OTW')) {
             quickBtns.push(`<button type="button" onclick="openShortcut('ESTAFET','${escHtml(firstItem.id)}')" class="min-h-[40px] px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Terima Pindah Mobil</button>`);
           }
+          if (!isSupirView && !String(hdr.status).includes('OTW') && !(res.sortirList || []).some(s => !String(s.idSortir).startsWith('VOID-'))) {
+            quickBtns.push(`<button type="button" onclick="openShortcut('SORTIR','${escHtml(firstItem.id)}')" class="min-h-[40px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">${isMasukGdg ? '+ Akui Grade & Harga' : '+ Catat Sortir'}</button>`);
+          }
           if (!isSupirView && sum && sum.adaPendingJual) {
             const firstPendJual = (res.sortirList || []).find(s => !String(s.idSortir).startsWith('VOID-') && !['GUDANG SENDIRI', 'BS PEMASOK', 'MASUK GUDANG'].includes(String(s.customer || '').trim().toUpperCase()) && Number(s.harga || 0) <= 0);
             quickBtns.push(`<button type="button" onclick="openShortcut('PENDING_JUAL','${escHtml(firstPendJual ? firstPendJual.idSortir : hdr.baseId)}')" class="min-h-[40px] px-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold">Isi Harga Jual</button>`);
@@ -8286,7 +8290,7 @@ const SVG_ICO = {
             ` : `
               <div class="subtab-bar flex gap-1">
                 <button type="button" id="btnDetTab_RINGKAS" onclick="switchDetailTab_('RINGKAS')" class="subtab active flex-1">Ringkasan</button>
-                <button type="button" id="btnDetTab_SORTIR" onclick="switchDetailTab_('SORTIR')" class="subtab flex-1">Sortir <span class="ml-1 text-[10.5px] opacity-75 num">(${activeSortirCount})</span></button>
+                <button type="button" id="btnDetTab_SORTIR" onclick="switchDetailTab_('SORTIR')" class="subtab flex-1">${isMasukGdg ? 'Grade & Beli' : 'Sortir'} <span class="ml-1 text-[10.5px] opacity-75 num">(${activeSortirCount})</span></button>
                 <button type="button" id="btnDetTab_BAYAR" onclick="switchDetailTab_('BAYAR')" class="subtab flex-1">Bayar <span class="ml-1 text-[10.5px] opacity-75 num">(${activeKeuCount})</span></button>
               </div>
 
