@@ -2086,16 +2086,24 @@
                 <span>Mengubah: <b id="kmEditInfoNama">-</b></span>
                 <button type="button" onclick="batalEditKomoditas_()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-bold text-[11px]">Batal Edit</button>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-                <div class="sm:col-span-6">
-                  <label for="kmNama" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Komoditas <span class="req-star">*</span></label>
-                  <input type="text" id="kmNama" placeholder="Contoh: Cabe Rawit" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-end">
+                <div class="col-span-2 sm:col-span-8">
+                  <label for="kmNama" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Komoditas Lengkap <span class="req-star">*</span></label>
+                  <input type="text" id="kmNama" placeholder="Contoh: Cabe Merah Besar Pilar" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
                 </div>
-                <div class="sm:col-span-3">
+                <div class="col-span-2 sm:col-span-4">
                   <label for="kmBatas" class="block text-[11px] font-bold text-slate-700 mb-1">Batas Susut (%) <span class="req-star">*</span></label>
                   <input type="number" inputmode="decimal" step="0.5" id="kmBatas" placeholder="Contoh: 5" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white num font-bold">
                 </div>
-                <div class="sm:col-span-3">
+                <div class="col-span-1 sm:col-span-5">
+                  <label for="kmKategori" class="block text-[11px] font-bold text-slate-700 mb-1">Kelompok / Jenis</label>
+                  <input type="text" id="kmKategori" placeholder="Otomatis / cth: Cabe Merah Besar" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+                </div>
+                <div class="col-span-1 sm:col-span-4">
+                  <label for="kmSingkat" class="block text-[11px] font-bold text-slate-700 mb-1">Singkatan HP</label>
+                  <input type="text" id="kmSingkat" placeholder="Otomatis / cth: CMB · Pilar" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+                </div>
+                <div class="col-span-2 sm:col-span-3">
                   <button type="button" onclick="submitKomoditas()" id="btnSimpanKomoditas" class="w-full min-h-[44px] px-4 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-bold text-xs">Simpan</button>
                 </div>
               </div>
@@ -2418,6 +2426,20 @@
           <div id="korCustEditWrap" class="hidden">
             <label for="korCustBaru" class="block font-bold text-slate-700 mb-1">Nama Pembeli</label>
             <input type="text" id="korCustBaru" list="dbMitraOptions" oninput="updatePreviewKoreksiHarga()" placeholder="Pilih atau ketik nama Pembeli yang benar" class="w-full border border-slate-300 px-3 py-2.5 rounded-xl bg-white font-bold">
+          </div>
+          <div id="korGradeEditWrap" class="hidden">
+            <label for="korGradeBaru" class="block font-bold text-slate-700 mb-1">Grade Barang</label>
+            <select id="korGradeBaru" onchange="updatePreviewKoreksiHarga()" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-bold">
+              <option value="G1 (Super)">G1 (Super)</option>
+              <option value="G2 (TG)">G2 (TG)</option>
+              <option value="BS">BS</option>
+              <option value="BS (Tanggungan)">BS (Tanggungan)</option>
+              <option value="BS (Porsi Pemasok)">BS (Porsi Pemasok)</option>
+              <option value="Brindil">Brindil</option>
+              <option value="Sisa Serut">Sisa Serut</option>
+              <option value="Campur (Langsung)">Campur (Langsung)</option>
+              <option value="Belum Sortir">Belum Sortir · Retur Gudang</option>
+            </select>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
@@ -3724,15 +3746,34 @@ const SVG_ICO = {
       }
     }
 
+    function buildSplitCustItemOpts_() {
+      const komUtama = document.getElementById('mKomoditas')?.value || 'Barang #1';
+      const extras = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')].map((r, i) => ({
+        idx: i + 1, nama: r.querySelector('.mx-kom')?.value || ('Barang #' + (i + 2))
+      }));
+      const html = `<option value="0">${escHtml(formatKomoditasVisual_(komUtama))}</option>` +
+        extras.map(e => `<option value="${e.idx}">${escHtml(formatKomoditasVisual_(e.nama))}</option>`).join('');
+      return { html, hasExtra: extras.length > 0 };
+    }
+
+    function syncSplitCustItemOpts_() {
+      const rows = document.querySelectorAll('#mCustSplitRows .mcs-row');
+      if (!rows.length) return;
+      const info = buildSplitCustItemOpts_();
+      rows.forEach(r => {
+        const sel = r.querySelector('.mcs-idx');
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = info.html;
+        sel.classList.toggle('hidden', !info.hasExtra);
+        if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      });
+    }
+
     function tambahBarisSplitCust_() {
       const box = document.getElementById('mCustSplitRows');
       if (!box) return;
-      const komUtama = document.getElementById('mKomoditas')?.value || 'Jenis 1';
-      const extras = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')].map((r, i) => ({
-        idx: i + 1, nama: r.querySelector('.mx-kom')?.value || ('Jenis ' + (i + 2))
-      }));
-      const itemOpts = `<option value="0">${escHtml(formatKomoditasVisual_(komUtama))}</option>` +
-        extras.map(e => `<option value="${e.idx}">${escHtml(formatKomoditasVisual_(e.nama))}</option>`).join('');
+      const info = buildSplitCustItemOpts_();
       const hrgDef = document.getElementById('mHargaJualAwal')?.value || '';
 
       const row = document.createElement('div');
@@ -3740,11 +3781,19 @@ const SVG_ICO = {
       row.innerHTML = `
         <div class="flex gap-2 items-center">
           <input type="text" list="dbMitraOptions" oninput="resetReqId('muatan')" placeholder="Nama Pembeli *" class="mcs-cust flex-1 border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white">
-          <button type="button" onclick="this.closest('.mcs-row').remove(); resetReqId('muatan')" class="min-h-[36px] px-2.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-bold">Hapus</button>
+          <button type="button" onclick="this.closest('.mcs-row').remove(); resetReqId('muatan')" class="min-h-[38px] px-2.5 rounded-lg bg-white border border-red-200 text-red-700 text-[11px] font-bold">Hapus</button>
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
-          <select class="mcs-idx ${extras.length ? '' : 'hidden'} border border-slate-300 px-2 py-1.5 rounded-lg text-xs bg-white font-bold">${itemOpts}</select>
-          <input type="number" inputmode="decimal" step="0.1" oninput="resetReqId('muatan')" placeholder="Berat Kg *" class="mcs-berat ${extras.length ? '' : 'col-span-2'} border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold num bg-white">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <select class="mcs-idx col-span-2 sm:col-span-1 ${info.hasExtra ? '' : 'hidden'} border border-slate-300 px-2 py-1.5 rounded-lg text-xs bg-white font-bold">${info.html}</select>
+          <select onchange="resetReqId('muatan')" class="mcs-grade col-span-2 sm:col-span-1 border border-slate-300 px-2 py-1.5 rounded-lg text-xs bg-white font-semibold">
+            <option value="Campur (Langsung)">Campur (Langsung)</option>
+            <option value="G1 (Super)">G1 (Super)</option>
+            <option value="G2 (TG)">G2 (TG)</option>
+            <option value="BS">BS</option>
+            <option value="Brindil">Brindil</option>
+            <option value="Sisa Serut">Sisa Serut</option>
+          </select>
+          <input type="number" inputmode="decimal" step="0.1" oninput="resetReqId('muatan')" placeholder="Berat Kg *" class="mcs-berat border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold num bg-white">
           <input type="text" inputmode="numeric" value="${escHtml(hrgDef)}" oninput="formatInputRibuan(this); resetReqId('muatan')" placeholder="Harga Jual/Kg" class="mcs-hrg border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-bold num bg-white">
         </div>
       `;
@@ -4861,9 +4910,11 @@ const SVG_ICO = {
 
     function updateItem1Badge_() {
       const el = document.getElementById('mItem1Badge');
-      if (!el) return;
-      const kom = document.getElementById('mKomoditas')?.value || '';
-      el.innerText = kom ? formatKomoditasVisual_(kom) : 'Belum dipilih';
+      if (el) {
+        const kom = document.getElementById('mKomoditas')?.value || '';
+        el.innerText = kom ? formatKomoditasVisual_(kom) : 'Belum dipilih';
+      }
+      syncSplitCustItemOpts_();
     }
 
     function renderMuatKomoditasCascade_() {
@@ -5258,6 +5309,7 @@ const SVG_ICO = {
       bar.classList.remove('hidden');
       document.getElementById('mTrukTotalLbl').innerText = `Total Truk (${extraRows.length + 1} jenis · ${totWadah} wadah)`;
       document.getElementById('mTrukTotalVal').innerText = `${totNetto.toFixed(1).replace('.', ',')} kg`;
+      syncSplitCustItemOpts_();
     }
 
     function hitungTaraExtra_(el) {
@@ -5653,7 +5705,7 @@ const SVG_ICO = {
           ${isPend
             ? `<button type="button" data-nama="${escHtml(k.nama)}" onclick="bukaModalVerifKom(this.dataset.nama)" class="min-h-[40px] px-3.5 bg-[#1E3A8A] text-white rounded-xl font-bold shrink-0">Verifikasi</button>`
             : `<div class="flex gap-1.5 shrink-0">
-                <button type="button" data-nama="${escHtml(k.nama)}" onclick="isiEditKomoditas(this.dataset.nama, ${k.batasSusut})" class="min-h-[40px] px-3 bg-white border border-slate-300 rounded-xl text-[#1E3A8A] font-bold">Ubah</button>
+                <button type="button" data-nama="${escHtml(k.nama)}" data-kat="${escHtml(k.kategori || '')}" data-singkat="${escHtml(k.labelSingkat || '')}" onclick="isiEditKomoditas(this.dataset.nama, ${k.batasSusut}, this.dataset.kat, this.dataset.singkat)" class="min-h-[40px] px-3 bg-white border border-slate-300 rounded-xl text-[#1E3A8A] font-bold">Ubah</button>
                 <button type="button" data-nama="${escHtml(k.nama)}" onclick="hapusKomoditasOwner_(this.dataset.nama)" class="min-h-[40px] px-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-bold">Hapus</button>
               </div>`}
         </div>
@@ -6621,7 +6673,8 @@ const SVG_ICO = {
           if (!cRaw || isNaN(bVal) || bVal <= 0) return showToast('warn', `Baris Pembeli ke-${s + 1}: Nama Pembeli dan Berat (>0 kg) wajib diisi.`);
           const cValid = await resolveMitraGuard_(cRaw, `Pembeli ke-${s + 1}`, sRows[s].querySelector('.mcs-cust'));
           if (!cValid) return;
-          custSplits.push({ itemIdx: iIdx, customer: cValid, grade: 'Campur (Langsung)', berat: bVal, hargaJual: hVal });
+          const gVal = sRows[s].querySelector('.mcs-grade')?.value || 'Campur (Langsung)';
+          custSplits.push({ itemIdx: iIdx, customer: cValid, grade: gVal, berat: bVal, hargaJual: hVal });
         }
       }
 
@@ -7093,10 +7146,12 @@ const SVG_ICO = {
       });
     }
 
-    function isiEditKomoditas(nama, batas) {
+    function isiEditKomoditas(nama, batas, kat = '', singkat = '') {
       document.getElementById('kmNamaLama').value = nama;
       document.getElementById('kmNama').value = nama;
       document.getElementById('kmBatas').value = batas;
+      if (document.getElementById('kmKategori')) document.getElementById('kmKategori').value = kat || '';
+      if (document.getElementById('kmSingkat')) document.getElementById('kmSingkat').value = singkat || '';
       document.getElementById('kmEditInfoNama').innerText = nama;
       document.getElementById('kmEditInfo')?.classList.remove('hidden');
       const btn = document.getElementById('btnSimpanKomoditas');
@@ -7108,6 +7163,8 @@ const SVG_ICO = {
       document.getElementById('kmNamaLama').value = '';
       document.getElementById('kmNama').value = '';
       document.getElementById('kmBatas').value = '';
+      if (document.getElementById('kmKategori')) document.getElementById('kmKategori').value = '';
+      if (document.getElementById('kmSingkat')) document.getElementById('kmSingkat').value = '';
       document.getElementById('kmEditInfo')?.classList.add('hidden');
       const btn = document.getElementById('btnSimpanKomoditas');
       if (btn) btn.innerText = 'Simpan';
@@ -7117,6 +7174,8 @@ const SVG_ICO = {
       if (activeSubmitLocks.komoditas) return;
       const namaLama = (document.getElementById('kmNamaLama')?.value || '').trim();
       const nama = document.getElementById('kmNama').value.trim();
+      const kategori = (document.getElementById('kmKategori')?.value || '').trim();
+      const labelSingkat = (document.getElementById('kmSingkat')?.value || '').trim();
       const rawBatas = document.getElementById('kmBatas').value;
       const batasNum = Number(rawBatas);
       if (!nama) return showToast('warn', 'Nama komoditas wajib diisi (contoh: Cabe Rawit).');
@@ -7125,11 +7184,11 @@ const SVG_ICO = {
       }
       const isRename = !!(namaLama && namaLama.toLowerCase() !== nama.toLowerCase());
       const rowsConf = isRename
-        ? [['Nama Lama', namaLama], ['Nama Baru', nama], ['Batas Susut Wajar', batasNum + '%']]
-        : [['Komoditas', nama], ['Batas Susut Wajar', batasNum + '%']];
+        ? [['Nama Lama', namaLama], ['Nama Baru', nama], ['Kelompok / Singkatan', `${kategori || 'Otomatis'} / ${labelSingkat || 'Otomatis'}`], ['Batas Susut Wajar', batasNum + '%']]
+        : [['Komoditas', nama], ['Kelompok / Singkatan', `${kategori || 'Otomatis'} / ${labelSingkat || 'Otomatis'}`], ['Batas Susut Wajar', batasNum + '%']];
       const ok = await askConfirm(
         isRename ? 'Ubah Nama Komoditas?' : 'Simpan Komoditas & Batas Susut',
-        isRename ? 'Nama baru akan menggantikan nama lama tanpa membuat duplikat, dan riwayat kiriman/stok ikut disinkronkan.' : 'Perubahan batas susut berlaku untuk deteksi peringatan kiriman berikutnya.',
+        isRename ? 'Nama baru akan menggantikan nama lama tanpa membuat duplikat, dan riwayat kiriman/stok ikut disinkronkan.' : 'Perubahan berlaku untuk tampilan daftar dan deteksi peringatan kiriman.',
         rowsConf,
         'Ya, Simpan'
       );
@@ -7142,7 +7201,7 @@ const SVG_ICO = {
         loaderTitle: 'Menyimpan komoditas',
         loaderSub: isRename ? 'Memperbarui nama & menyinkronkan riwayat...' : 'Memperbarui daftar komoditas...',
         method: 'saveMasterKomoditas',
-        args: [{ namaLama: namaLama, nama: nama, batasSusut: batasNum }, currentUser.token],
+        args: [{ namaLama: namaLama, nama: nama, batasSusut: batasNum, kategori: kategori, labelSingkat: labelSingkat }, currentUser.token],
         fallbackErr: 'Gagal menyimpan komoditas',
         onSuccess: async res => {
           if (!res || !res.success) {
@@ -7446,7 +7505,7 @@ const SVG_ICO = {
                         ${!isSupirView && ((s.foto && String(s.foto).startsWith('http')) || canEditRow || canVoid) ? `
                         <div class="flex flex-wrap gap-1.5 mt-1.5">
                           ${s.foto && String(s.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(s.foto)}" data-title="Nota Sortir · ${escHtml(s.customer)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="min-h-[30px] px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#1E40AF] text-[11px] font-bold">Foto Nota</button>` : ''}
-                          ${canEditRow ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${hrgVal}" data-subtotal="${subVal}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="min-h-[30px] px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] text-[11px] font-bold">${editLbl}</button>` : ''}
+                          ${canEditRow ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-grade="${escHtml(s.grade)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${hrgVal}" data-subtotal="${subVal}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="min-h-[30px] px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1E3A8A] text-[11px] font-bold">${editLbl}</button>` : ''}
                           ${canVoid ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-info="${escHtml(s.customer)} · ${escHtml(s.grade)} ${s.berat} kg" onclick="bukaModalKoreksi('VOID_SORTIR', this.dataset)" class="min-h-[30px] px-2.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold">Batal</button>` : ''}
                         </div>` : ''}
                       </td>
@@ -7492,7 +7551,7 @@ const SVG_ICO = {
                   </div>
                   <div class="flex flex-wrap gap-2 pt-1">
                     ${s.foto && String(s.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(s.foto)}" data-title="Nota Sortir · ${escHtml(s.customer)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-[#1E40AF] text-[11px] font-bold">Foto Nota</button>` : ''}
-                    ${canEditRow ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${hrgVal}" data-subtotal="${subVal}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="min-h-[34px] px-2.5 rounded-lg bg-blue-50 text-[#1E3A8A] text-[11px] font-bold">${editLbl}</button>` : ''}
+                    ${canEditRow ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(s.customer)}" data-grade="${escHtml(s.grade)}" data-info="${escHtml(m.komoditas)} · ${escHtml(s.grade)}" data-berat="${Number(s.berat || 0)}" data-harga="${hrgVal}" data-subtotal="${subVal}" onclick="bukaModalKoreksi('EDIT_HARGA_JUAL', this.dataset)" class="min-h-[34px] px-2.5 rounded-lg bg-blue-50 text-[#1E3A8A] text-[11px] font-bold">${editLbl}</button>` : ''}
                     ${canVoid ? `<button type="button" data-id="${escHtml(s.idSortir)}" data-muatan="${escHtml(m.id)}" data-info="${escHtml(s.customer)} · ${escHtml(s.grade)} ${s.berat} kg" onclick="bukaModalKoreksi('VOID_SORTIR', this.dataset)" class="min-h-[34px] px-2.5 rounded-lg bg-red-50 text-red-700 text-[11px] font-bold">Batal</button>` : ''}
                   </div>
                   `}
@@ -7773,7 +7832,7 @@ const SVG_ICO = {
       }
       activeKoreksi = {
         tipe: tipe, id: ds.id, muatan: ds.muatan || '', jenis: ds.jenis || '',
-        pihak: ds.pihak || '', nom: ds.nom || '', info: ds.info || '',
+        pihak: ds.pihak || '', gradeLama: ds.grade || '', nom: ds.nom || '', info: ds.info || '',
         berat: Number(ds.berat || 0), hargaLama: Number(ds.harga || 0), subtotalLama: Number(ds.subtotal || 0),
         mode: tipe
       };
@@ -7833,6 +7892,15 @@ const SVG_ICO = {
         document.getElementById('korCustEditWrap')?.classList.toggle('hidden', !canEditCust);
         if (document.getElementById('korCustBaru')) {
           document.getElementById('korCustBaru').value = canEditCust ? (ds.pihak || '') : '';
+        }
+        document.getElementById('korGradeEditWrap')?.classList.toggle('hidden', !isJual);
+        const gSel = document.getElementById('korGradeBaru');
+        if (isJual && gSel) {
+          const gVal = String(ds.grade || '').trim();
+          if (gVal && ![...gSel.options].some(o => o.value === gVal)) {
+            gSel.insertAdjacentHTML('afterbegin', `<option value="${escHtml(gVal)}">${escHtml(gVal)}</option>`);
+          }
+          if (gVal) gSel.value = gVal;
         }
 
         const noteEl = document.getElementById('korBeratNote');
@@ -7978,6 +8046,8 @@ const SVG_ICO = {
       const canEditCust = !!activeKoreksi.canEditCust && mode === 'EDIT_HARGA_JUAL';
       let customerBaru = canEditCust ? (document.getElementById('korCustBaru')?.value || '').trim() : activeKoreksi.pihak;
       const custBerubah = canEditCust && customerBaru.toLowerCase() !== String(activeKoreksi.pihak || '').trim().toLowerCase();
+      const gradeBaru = mode === 'EDIT_HARGA_JUAL' ? (document.getElementById('korGradeBaru')?.value || activeKoreksi.gradeLama || '') : '';
+      const gradeBerubah = mode === 'EDIT_HARGA_JUAL' && !!gradeBaru && gradeBaru !== String(activeKoreksi.gradeLama || '');
       const hargaBaru = isGudang ? 0 : parseRibuan(document.getElementById('korHargaBaru').value);
       const isEditHarga = mode === 'EDIT_HARGA_JUAL' || mode === 'EDIT_HARGA_BELI';
       const beratLama = Number(activeKoreksi.berat || 0);
@@ -8002,8 +8072,8 @@ const SVG_ICO = {
       if (isEditHarga && !isGudang && hargaLama > 0 && hargaBaru <= 0) {
         return showToast('warn', 'Harga satuan yang sudah ditetapkan tidak bisa diubah menjadi Rp 0.');
       }
-      if (isEditHarga && !custBerubah && beratBaru === beratLama && hargaBaru === hargaLama) {
-        return showToast('warn', 'Customer, berat, dan harga baru sama dengan data saat ini. Ubah salah satunya terlebih dahulu.');
+      if (isEditHarga && !custBerubah && !gradeBerubah && beratBaru === beratLama && hargaBaru === hargaLama) {
+        return showToast('warn', 'Pembeli, grade, berat, dan harga baru sama dengan data saat ini. Ubah salah satunya terlebih dahulu.');
       }
       if (!alasan) return showToast('warn', 'Alasan perubahan wajib diisi agar tercatat jelas di Catatan Aktivitas.');
       if (custBerubah) {
@@ -8043,7 +8113,7 @@ const SVG_ICO = {
         VOID_SORTIR: ['voidSortir', [{ idSortir: targetId, alasan: alasan }, currentUser.token], 'Baris sortir dibatalkan & susut dihitung ulang.'],
         RESET_BELI: ['resetHargaBeliSupplier', [{ idMuatan: targetId, alasan: alasan }, currentUser.token], 'Harga beli dibuka kembali & masuk antrean Harga Beli Pemasok.'],
         SELESAI_FLAG: ['selesaikanRedFlagMuatan', [{ idMuatan: targetId, catatan: alasan }, currentUser.token], 'Peringatan kiriman ditandai selesai & tercatat di Catatan Aktivitas.'],
-        EDIT_HARGA_JUAL: ['editHargaSortirOwner', [{ idSortir: targetId, customerBaru: canEditCust ? customerBaru : '', beratBaru: beratBaru, hargaBaru: hargaBaru, alasan: alasan }, currentUser.token], custBerubah ? `Customer dipindah ke ${customerBaru} & Buku Saldo diperbarui.` : (isGudang ? `Berat diubah ke ${beratBaru} kg.` : `Sortir diperbarui (${beratBaru} kg @ ${hargaBaru > 0 ? formatRp(hargaBaru) + '/kg' : 'Menyusul'}).`)],
+        EDIT_HARGA_JUAL: ['editHargaSortirOwner', [{ idSortir: targetId, customerBaru: canEditCust ? customerBaru : '', gradeBaru: gradeBaru, beratBaru: beratBaru, hargaBaru: hargaBaru, alasan: alasan }, currentUser.token], custBerubah ? `Pembeli dipindah ke ${customerBaru} & Buku Saldo diperbarui.` : (isGudang ? `Data gudang diperbarui (${gradeBaru} · ${beratBaru} kg).` : `Sortir diperbarui (${gradeBaru} · ${beratBaru} kg @ ${hargaBaru > 0 ? formatRp(hargaBaru) + '/kg' : 'Menyusul'}).`)],
         EDIT_HARGA_BELI: ['editHargaBeliOwner', [{ idMuatan: targetId, beratBaru: beratBaru, hargaBaru: hargaBaru, alasan: alasan }, currentUser.token], `Pembelian diperbarui (${beratBaru} kg @ ${hargaBaru > 0 ? formatRp(hargaBaru) + '/kg' : 'Menyusul'}).`],
         BATAL_POT_BS: ['batalPotonganBsOwner', [{ idPotongan: targetId, alasan: alasan }, currentUser.token], 'Potongan BS pemasok dibatalkan & saldo dikembalikan.'],
         BATAL_SEMUA_BS: ['batalSemuaBsKiriman', [{ idMuatan: targetId, alasan: alasan }, currentUser.token], 'Seluruh pembagian BS kiriman ini dibatalkan, saldo & susut dihitung ulang.']
