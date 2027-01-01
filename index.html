@@ -3658,7 +3658,8 @@ const SVG_ICO = {
 
       document.getElementById('mJalurWrap')?.classList.toggle('hidden', !hasAlur || isPG);
       document.getElementById('mEkspedisiWrap')?.classList.toggle('hidden', !hasAlur || isPG || jalur !== 'EKSPEDISI');
-      document.getElementById('mBasisBeliWrap')?.classList.toggle('hidden', !hasAlur || isGC);
+      const isSupirForm = !!(currentUser && currentUser.role === 'SUPIR');
+      document.getElementById('mBasisBeliWrap')?.classList.toggle('hidden', isSupirForm || !hasAlur || isGC);
 
       const s1Hint = document.getElementById('mStep1GuidedHint');
       if (s1Hint) {
@@ -4629,12 +4630,17 @@ const SVG_ICO = {
       renderMuatanList();
     }
 
+    function getTripBaseId_(id) {
+      const m = String(id || '').match(/^(MT-\d{8}-\d+)[A-Z]$/);
+      return m ? m[1] : String(id || '');
+    }
+
     function renderMuatanList() {
       const q = (document.getElementById('mSearch').value || '').trim().toLowerCase();
       const myName = String(currentUser?.nama || '').trim().toLowerCase();
       const srcMuatan = arsipMuatanList !== null ? arsipMuatanList : (appData.muatanList || []);
       const filtered = srcMuatan.filter(m => {
-        if (q && !`${m.id} ${m.tgl} ${m.komoditas} ${m.asal} ${m.tujuan} ${(m.pembeliList || []).join(' ')} ${m.infoEkspedisi || ''} ${m.status} ${m.inputBy}`.toLowerCase().includes(q)) return false;
+        if (q && !`${m.id} ${m.tgl} ${m.komoditas} ${m.gradeAwal || ''} ${m.asal} ${m.tujuan} ${(m.pembeliList || []).join(' ')} ${m.infoEkspedisi || ''} ${m.status} ${m.inputBy}`.toLowerCase().includes(q)) return false;
         if (muatanFilter === 'SAYA') {
           return String(m.inputBy || '').trim().toLowerCase() === myName || String(m.penerimaEstafet || '').trim().toLowerCase() === myName;
         }
@@ -4650,51 +4656,117 @@ const SVG_ICO = {
         return true;
       });
 
-      const slice = filtered.slice((pager.muatan - 1) * PAGE_SIZE, pager.muatan * PAGE_SIZE);
+      // Kelompokkan per Nomor Induk Surat Jalan (1 Truk = 1 Baris/Kartu)
+      const groups = [];
+      const gMap = {};
+      filtered.forEach(m => {
+        const baseId = getTripBaseId_(m.id);
+        if (!gMap[baseId]) {
+          gMap[baseId] = { baseId, items: [] };
+          groups.push(gMap[baseId]);
+        }
+        gMap[baseId].items.push(m);
+      });
 
-      document.getElementById('mListDesktop').innerHTML = slice.length ? slice.map(m => `
-        <tr class="cursor-pointer ${String(m.flag).includes('RED') ? 'bg-red-50/60' : ''}" onclick="bukaDetailMuatan('${escHtml(m.id)}')">
+      const statusRank_ = (x) => {
+        if (String(x.flag).includes('RED')) return 5;
+        if (String(x.status).includes('OTW')) return 4;
+        if (Number(x.tersortir || 0) <= 0 && x.tipeAlur !== 'PEMASOK_GUDANG') return 3;
+        if (String(x.status).includes('PENDING')) return 2;
+        return 1;
+      };
+
+      const viewGroups = groups.map(g => {
+        const items = g.items.slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+        const first = items[0];
+        const isMulti = items.length > 1;
+        const prioItem = items.slice().sort((a, b) => statusRank_(b) - statusRank_(a))[0];
+        const totBerat = Number(items.reduce((a, x) => a + Number(x.beratAwal || 0), 0).toFixed(1));
+        const totBruto = Number(items.reduce((a, x) => a + Number(x.bruto || 0), 0).toFixed(1));
+        const totColi = items.reduce((a, x) => a + Number(x.coli || 0), 0);
+        const totSortir = Number(items.reduce((a, x) => a + Number(x.tersortir || 0), 0).toFixed(1));
+        const allPembeli = [...new Set(items.flatMap(x => x.pembeliList || []))].sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+        const routeObj = Object.assign({}, first, { pembeliList: allPembeli });
+        const hasRed = items.some(x => String(x.flag).includes('RED'));
+        const gradeTag_ = (x) => (x.gradeAwal && x.gradeAwal !== 'Campur (Belum Sortir)') ? ` · ${escHtml(x.gradeAwal)}` : '';
+        return { baseId: g.baseId, items, first, isMulti, prioItem, totBerat, totBruto, totColi, totSortir, routeObj, hasRed, gradeTag_ };
+      });
+
+      const slice = viewGroups.slice((pager.muatan - 1) * PAGE_SIZE, pager.muatan * PAGE_SIZE);
+
+      document.getElementById('mListDesktop').innerHTML = slice.length ? slice.map(g => {
+        const m = g.first;
+        const komBlock = g.isMulti
+          ? `<div class="flex items-center gap-1.5 flex-wrap mb-1">
+               <span class="badge b-info num">${g.items.length} Barang (1 Surat Jalan)</span>${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}
+             </div>
+             <div class="flex flex-wrap gap-1 mb-1">
+               ${g.items.map(it => {
+                 const suf = it.id.slice(g.baseId.length);
+                 return `<button type="button" onclick="event.stopPropagation(); bukaDetailMuatan('${escHtml(it.id)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-blue-100 border border-slate-300 text-[11px] font-bold text-slate-800"><span class="text-[#1E40AF]">[${escHtml(suf)}]</span>${renderKomoditasHtml_(it.komoditas)}${g.gradeTag_(it)} <span class="text-slate-500 num">${it.beratAwal}kg</span></button>`;
+               }).join('')}
+             </div>`
+          : `<div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[#1E40AF]">${renderKomoditasHtml_(m.komoditas)}${g.gradeTag_(m)}</span>${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}</div>`;
+        const susutCell = g.isMulti ? '<span class="text-slate-400">Per item</span>' : `${m.susutPersen}%`;
+        return `
+        <tr class="cursor-pointer ${g.hasRed ? 'bg-red-50/60' : ''}" onclick="bukaDetailMuatan('${escHtml(m.id)}')">
           <td>
-            <div class="font-extrabold text-slate-900">${escHtml(m.id)}</div>
+            <div class="font-extrabold text-slate-900">${escHtml(g.baseId)}</div>
             <div class="text-xs text-slate-500 num">${escHtml(m.tgl)}</div>
           </td>
           <td>
-            <div class="flex items-center gap-1.5 flex-wrap"><span class="font-bold text-[#1E40AF]">${renderKomoditasHtml_(m.komoditas)}</span>${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}</div>
-            <div class="text-xs text-slate-700">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m)}</div>
+            ${komBlock}
+            <div class="text-xs text-slate-700">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(g.routeObj)}</div>
             ${m.infoEkspedisi ? `<div class="text-[10.5px] text-slate-500">Ekspedisi: <b>${escHtml(m.infoEkspedisi)}</b></div>` : ''}
           </td>
-          <td class="text-right num font-bold">${m.beratAwal} kg<div class="text-[11px] font-normal text-slate-500">Kotor ${m.bruto} · ${m.coli} ${escHtml(m.kemasan)}</div></td>
-          <td class="text-right num font-bold">${m.tersortir} kg</td>
-          <td class="text-right num font-bold ${String(m.flag).includes('RED') ? 'text-red-700' : 'text-slate-700'}">${m.susutPersen}%</td>
-          <td>${badgeStatusMuatan(m.status, m.flag)}</td>
+          <td class="text-right num font-bold">${g.totBerat} kg<div class="text-[11px] font-normal text-slate-500">Kotor ${g.totBruto} · ${g.totColi} wadah</div></td>
+          <td class="text-right num font-bold">${g.totSortir} kg</td>
+          <td class="text-right num font-bold ${g.hasRed ? 'text-red-700' : 'text-slate-700'}">${susutCell}</td>
+          <td>${badgeStatusMuatan(g.prioItem.status, g.prioItem.flag)}</td>
           <td class="text-right">
             <button type="button" onclick="event.stopPropagation(); bukaDetailMuatan('${escHtml(m.id)}')" class="min-h-[34px] px-3 rounded-lg bg-blue-50 border border-blue-200 text-[#1E3A8A] text-xs font-bold">Buka</button>
           </td>
-        </tr>
-      `).join('') : `<tr><td colspan="7" class="text-center py-8 text-slate-500 space-y-2"><div>Tidak ada kiriman yang cocok dengan filter saat ini.</div>${(q || arsipMuatanList !== null || muatanFilter !== (currentUser?.role === 'SUPIR' ? 'SAYA' : 'ALL')) ? '<button type="button" onclick="resetFilterMuatan_()" class="min-h-[38px] px-3.5 rounded-xl bg-blue-50 border border-blue-200 text-[#1E3A8A] text-xs font-bold">Reset Filter & Pencarian</button>' : ''}</td></tr>`;
+        </tr>`;
+      }).join('') : `<tr><td colspan="7" class="text-center py-8 text-slate-500 space-y-2"><div>Tidak ada kiriman yang cocok dengan filter saat ini.</div>${(q || arsipMuatanList !== null || muatanFilter !== (currentUser?.role === 'SUPIR' ? 'SAYA' : 'ALL')) ? '<button type="button" onclick="resetFilterMuatan_()" class="min-h-[38px] px-3.5 rounded-xl bg-blue-50 border border-blue-200 text-[#1E3A8A] text-xs font-bold">Reset Filter & Pencarian</button>' : ''}</td></tr>`;
 
-      document.getElementById('mListMobile').innerHTML = slice.length ? slice.map(m => `
-        <div onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="card p-3.5 cursor-pointer active:bg-slate-50 ${String(m.flag).includes('RED') ? 'border-red-300 bg-red-50/50' : ''}">
+      document.getElementById('mListMobile').innerHTML = slice.length ? slice.map(g => {
+        const m = g.first;
+        const subItemsHtml = g.isMulti ? `
+          <div class="mt-2 pt-2 border-t border-slate-100 space-y-1.5">
+            ${g.items.map(it => {
+              const suf = it.id.slice(g.baseId.length);
+              return `
+              <button type="button" onclick="event.stopPropagation(); bukaDetailMuatan('${escHtml(it.id)}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-left text-[11.5px]">
+                <span class="font-bold text-slate-800 truncate flex items-center gap-1"><span class="text-[#1E40AF]">[${escHtml(suf)}]</span>${renderKomoditasHtml_(it.komoditas)}${g.gradeTag_(it)}</span>
+                <span class="font-bold text-slate-700 num shrink-0">${it.beratAwal} kg →</span>
+              </button>`;
+            }).join('')}
+          </div>` : '';
+        return `
+        <div onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="card p-3.5 cursor-pointer active:bg-slate-50 ${g.hasRed ? 'border-red-300 bg-red-50/50' : ''}">
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-extrabold text-sm text-slate-900">${escHtml(m.id)}</span>
-                <span class="font-extrabold text-sm text-[#1E40AF]">${renderKomoditasHtml_(m.komoditas)}</span>
+                <span class="font-extrabold text-sm text-slate-900">${escHtml(g.baseId)}</span>
+                ${g.isMulti
+                  ? `<span class="badge b-info num">${g.items.length} Barang</span>`
+                  : `<span class="font-extrabold text-sm text-[#1E40AF]">${renderKomoditasHtml_(m.komoditas)}${g.gradeTag_(m)}</span>`}
                 ${badgeAlurMuatan_(m)}${badgeJalurMuatan_(m)}
               </div>
-              <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m, true)}</div>
+              <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(g.routeObj, true)}</div>
               <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(m.tgl)}${m.infoEkspedisi ? ` · <span class="text-[#1E3A8A] font-semibold">Ekspedisi: ${escHtml(m.infoEkspedisi)}</span>` : ''}</div>
             </div>
-            ${badgeStatusMuatan(m.status, m.flag)}
+            ${badgeStatusMuatan(g.prioItem.status, g.prioItem.flag)}
           </div>
+          ${subItemsHtml}
           <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between items-center text-xs num">
-            <span class="text-slate-700">Bersih <b>${m.beratAwal}kg</b> · Sortir <b>${m.tersortir}kg</b> · Susut <b class="${String(m.flag).includes('RED') ? 'text-red-700' : ''}">${m.susutPersen}%</b></span>
+            <span class="text-slate-700">Total Bersih <b>${g.totBerat}kg</b> · Sortir <b>${g.totSortir}kg</b>${!g.isMulti ? ` · Susut <b class="${g.hasRed ? 'text-red-700' : ''}">${m.susutPersen}%</b>` : ''}</span>
             <span class="font-bold text-[#1E3A8A]">Buka →</span>
           </div>
-        </div>
-      `).join('') : `<div class="card p-6 text-center text-xs text-slate-500 space-y-2.5"><div>Tidak ada kiriman yang cocok.</div>${(q || arsipMuatanList !== null || muatanFilter !== (currentUser?.role === 'SUPIR' ? 'SAYA' : 'ALL')) ? '<button type="button" onclick="resetFilterMuatan_()" class="min-h-[40px] px-4 rounded-xl bg-blue-50 border border-blue-200 text-[#1E3A8A] text-xs font-bold">Reset Filter & Pencarian</button>' : ''}</div>`;
+        </div>`;
+      }).join('') : `<div class="card p-6 text-center text-xs text-slate-500 space-y-2.5"><div>Tidak ada kiriman yang cocok.</div>${(q || arsipMuatanList !== null || muatanFilter !== (currentUser?.role === 'SUPIR' ? 'SAYA' : 'ALL')) ? '<button type="button" onclick="resetFilterMuatan_()" class="min-h-[40px] px-4 rounded-xl bg-blue-50 border border-blue-200 text-[#1E3A8A] text-xs font-bold">Reset Filter & Pencarian</button>' : ''}</div>`;
 
-      renderPager_('mPager', pager.muatan, filtered.length, 'goMuatanPage');
+      renderPager_('mPager', pager.muatan, viewGroups.length, 'goMuatanPage');
     }
 
     function resetFilterMuatan_() {
