@@ -76,7 +76,7 @@
       input:not([type="file"]):not([type="checkbox"]), select, textarea { font-size: 16px !important; min-height: 46px; }
     }
     .req-star { color: #DC2626; font-weight: 800; margin-left: 2px; }
-    .help-txt { font-size: 11.5px; color: #546A8A; margin-top: 4px; line-height: 1.35; }
+    .help-txt { font-size: 11px; color: #546A8A; margin-top: 2px; line-height: 1.3; }
     button { touch-action: manipulation; font-family: inherit; }
     .num { font-variant-numeric: tabular-nums; }
 
@@ -634,12 +634,12 @@
       color: #FFFFFF;
     }
     .cam-label {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      width: 100%; min-height: 54px; padding: 12px 16px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; min-height: 46px; padding: 9px 14px; border-radius: 11px;
       border: 2px dashed #1E40AF;
       background: linear-gradient(180deg, #EFF6FF 0%, #DCEAFB 100%);
       box-shadow: 0 2px 0 #9FB5D1;
-      color: #1E3A8A; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      color: #1E3A8A; font-size: 13px; font-weight: 800; cursor: pointer;
     }
     .cam-label:active { transform: translateY(1.5px); }
 
@@ -747,18 +747,18 @@
     /* ================================================================
        7. DOKUMEN CETAK / PNG (TETAP PUTIH BERSIH & FORMAL)
        ================================================================ */
-    .doc-paper { width: 740px; background: #FFFFFF; color: #0F172A; padding: 24px; font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 11.5px; line-height: 1.45; box-shadow: 0 4px 18px rgba(15,23,42,.12); border-radius: 6px; margin: 0 auto; }
-    .doc-paper .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .doc-paper .box { background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 3px solid #1E3A8A; border-radius: 6px; padding: 8px 10px; }
-    .doc-paper .summary { background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #1E3A8A; padding: 12px; border-radius: 8px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .doc-paper table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-variant-numeric: tabular-nums; }
-    .doc-paper th, .doc-paper td { border: 1px solid #CBD5E1; padding: 7px 8px; vertical-align: top; }
-    .doc-paper th { background: #1E3A8A; color: #FFFFFF; font-size: 10.5px; text-align: left; border-bottom: 2px solid #DC2626; }
+    .doc-paper { width: 740px; background: #FFFFFF; color: #0F172A; padding: 16px 18px; font-family: 'Plus Jakarta Sans', Arial, sans-serif; font-size: 11px; line-height: 1.38; box-shadow: 0 4px 18px rgba(15,23,42,.12); border-radius: 6px; margin: 0 auto; }
+    .doc-paper .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+    .doc-paper .box { background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 3px solid #1E3A8A; border-radius: 6px; padding: 6px 9px; }
+    .doc-paper .summary { background: #F8FAFC; border: 1px solid #CBD5E1; border-left: 4px solid #1E3A8A; padding: 9px 11px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .doc-paper table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-variant-numeric: tabular-nums; }
+    .doc-paper th, .doc-paper td { border: 1px solid #CBD5E1; padding: 5px 7px; vertical-align: top; }
+    .doc-paper th { background: #1E3A8A; color: #FFFFFF; font-size: 10px; text-align: left; border-bottom: 2px solid #DC2626; }
     .doc-paper tr:nth-child(even) { background: #F8FAFC; }
-    .doc-paper .tot-row td { background: #EFF6FF !important; font-weight: 800; font-size: 12.5px; color: #1E3A8A; border-top: 2px solid #1E3A8A; }
-    .doc-paper .ttd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; text-align: center; font-size: 11px; }
-    .doc-paper .ttd-line { margin-top: 44px; border-top: 1px solid #475569; padding-top: 4px; font-weight: 700; }
-    .doc-paper .foot, .doc-paper .footer { margin-top: 14px; padding-top: 8px; border-top: 1px dashed #CBD5E1; font-size: 10px; color: #64748B; display: flex; justify-content: space-between; gap: 8px; }
+    .doc-paper .tot-row td { background: #EFF6FF !important; font-weight: 800; font-size: 12px; color: #1E3A8A; border-top: 2px solid #1E3A8A; }
+    .doc-paper .ttd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; text-align: center; font-size: 10.5px; }
+    .doc-paper .ttd-line { margin-top: 28px; border-top: 1px solid #475569; padding-top: 3px; font-weight: 700; }
+    .doc-paper .foot, .doc-paper .footer { margin-top: 10px; padding-top: 6px; border-top: 1px dashed #CBD5E1; font-size: 9.5px; color: #64748B; display: flex; justify-content: space-between; gap: 8px; }
     /* Loading Screen Clean Enterprise (Ringan & Cepat) */
     .loader-logo-pulse {
       animation: loaderPulse 1.8s ease-in-out infinite;
@@ -829,13 +829,13 @@
       #printOnlyArea table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-variant-numeric: tabular-nums; }
       #printOnlyArea thead { display: table-header-group; }
       #printOnlyArea tr { break-inside: avoid; }
-      #printOnlyArea th, #printOnlyArea td { border: 1px solid #CBD5E1; padding: 6px 8px; vertical-align: top; }
-      #printOnlyArea th { background: #1E3A8A !important; color: #FFFFFF !important; font-size: 10.5px; text-align: left; border-bottom: 2px solid #DC2626; }
+      #printOnlyArea th, #printOnlyArea td { border: 1px solid #CBD5E1; padding: 5px 7px; vertical-align: top; }
+      #printOnlyArea th { background: #1E3A8A !important; color: #FFFFFF !important; font-size: 10px; text-align: left; border-bottom: 2px solid #DC2626; }
       #printOnlyArea tr:nth-child(even) { background: #F8FAFC; }
-      #printOnlyArea .tot-row td { background: #EFF6FF !important; font-weight: 800; font-size: 12.5px; color: #1E3A8A; border-top: 2px solid #1E3A8A; }
-      #printOnlyArea .ttd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; text-align: center; font-size: 11px; }
-      #printOnlyArea .ttd-line { margin-top: 44px; border-top: 1px solid #475569; padding-top: 4px; font-weight: 700; }
-      #printOnlyArea .foot, #printOnlyArea .footer { margin-top: 14px; padding-top: 8px; border-top: 1px dashed #CBD5E1; font-size: 10px; color: #64748B; display: flex; justify-content: space-between; gap: 8px; }
+      #printOnlyArea .tot-row td { background: #EFF6FF !important; font-weight: 800; font-size: 12px; color: #1E3A8A; border-top: 2px solid #1E3A8A; }
+      #printOnlyArea .ttd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; text-align: center; font-size: 10.5px; }
+      #printOnlyArea .ttd-line { margin-top: 28px; border-top: 1px solid #475569; padding-top: 3px; font-weight: 700; }
+      #printOnlyArea .foot, #printOnlyArea .footer { margin-top: 10px; padding-top: 6px; border-top: 1px dashed #CBD5E1; font-size: 9.5px; color: #64748B; display: flex; justify-content: space-between; gap: 8px; }
     }
   </style>
 </head>
@@ -1145,76 +1145,7 @@
             </div>
           </div>
 
-          <!-- LAYAR AWAL KHUSUS SOPIR: ENTERPRISE CLEAN + 2 AKSI TERPANDU -->
-          <div id="mSubSupirTugas" class="hidden space-y-4 max-w-2xl mx-auto">
-            <div class="card p-4 border-l-4 border-l-[#1E3A8A] flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tugas Lapangan</div>
-                <div class="text-base font-extrabold text-slate-900 truncate">Halo, <span id="supirGreetNama">Sopir</span></div>
-                <div class="text-xs text-slate-600 mt-0.5">Pilih tugas di bawah ini. Sistem akan memandu langkah demi langkah.</div>
-              </div>
-              <button type="button" onclick="refreshManual()" class="min-h-[44px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold shrink-0">Muat Ulang</button>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button type="button" onclick="openSupirWizard('BARU')" class="min-h-[104px] p-4 rounded-2xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-left shadow-sm active:scale-[0.99] transition flex flex-col justify-between gap-2 border-b-4 border-b-[#DC2626]">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-white/15 text-[10.5px] font-bold tracking-wide">3 LANGKAH MUDAH</span>
-                  <svg class="w-6 h-6 text-blue-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                </div>
-                <div>
-                  <div class="text-base font-extrabold leading-tight">Catat Muat Barang</div>
-                  <div class="text-xs text-blue-100 mt-0.5">Timbang awal dari petani / gudang & foto nota.</div>
-                </div>
-              </button>
-
-              <button type="button" id="btnSupirCardEstafet" onclick="openSupirWizard('ESTAFET')" class="min-h-[104px] p-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 text-left shadow-sm active:scale-[0.99] transition flex flex-col justify-between gap-2 border-2 border-slate-300">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 text-[10.5px] font-bold tracking-wide">3 LANGKAH · ESTAFET</span>
-                  <span class="bdg-estafet hidden bg-[#DC2626] text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full num">0</span>
-                </div>
-                <div>
-                  <div class="text-base font-extrabold text-slate-900 leading-tight">Terima Pindah Mobil</div>
-                  <div id="supirEstafetSubTxt" class="text-xs text-slate-600 mt-0.5">Belum ada kiriman estafet di jalan saat ini.</div>
-                </div>
-              </button>
-
-              </div>
-
-            <div class="card overflow-hidden">
-              <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
-                <div>
-                  <h3 class="font-extrabold text-sm text-slate-900">Kiriman Aktif Anda</h3>
-                  <p class="text-[11px] text-slate-500">Ketuk kiriman untuk cek berat atau cetak Surat Jalan.</p>
-                </div>
-                <button type="button" onclick="switchSupirNav('KIRIMAN')" class="min-h-[40px] px-3 rounded-lg bg-blue-50 text-[#1E3A8A] text-xs font-bold shrink-0">Lihat Semua</button>
-              </div>
-              <div id="supirActiveList" class="divide-y divide-slate-200"></div>
-            </div>
-          </div>
-
-          <!-- PANEL AKUN KHUSUS SOPIR -->
-          <div id="mSubSupirAkun" class="hidden space-y-3 max-w-md mx-auto">
-            <div class="card p-5 space-y-4">
-              <div class="flex items-center gap-3.5 pb-3 border-b border-slate-200">
-                <div class="w-12 h-12 rounded-2xl bg-[#1E3A8A] text-white font-extrabold text-lg flex items-center justify-center shrink-0">SP</div>
-                <div class="min-w-0">
-                  <div id="supirAkunNama" class="font-extrabold text-base text-slate-900 truncate">Sopir</div>
-                  <div class="text-xs font-semibold text-slate-500">Petugas Lapangan · Akses Mobile Terpandu</div>
-                </div>
-              </div>
-              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1.5">
-                <div class="font-extrabold text-slate-900">Panduan Cepat Lapangan:</div>
-                <div>1. Foto nota timbangan dalam posisi tegak dan angka terbaca jelas.</div>
-                <div>2. Saat pindah mobil (estafet), selalu hitung fisik karung sebelum konfirmasi.</div>
-                <div>3. Data belum terkirim otomatis tersimpan sementara jika layar HP terkunci.</div>
-              </div>
-              <div class="space-y-2 pt-1">
-                <button type="button" onclick="refreshManual()" class="w-full min-h-[46px] bg-blue-50 border border-blue-200 text-[#1E3A8A] rounded-xl font-bold text-sm">Muat Ulang Data</button>
-                <button type="button" onclick="confirmLogout()" class="w-full min-h-[46px] bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm">Keluar Akun</button>
-              </div>
-            </div>
-          </div>
+          <!-- (Navigasi Sopir langsung ke Daftar Kiriman) -->
 
           <!-- SUB 2A: DAFTAR KIRIMAN (CARI + FILTER CEPAT) -->
           <div id="mSubDaftar" class="space-y-3">
@@ -1301,11 +1232,11 @@
           </div>
 
           <!-- SUB 2B: FORM TERPADU MUAT BARANG (3 ALUR: LANGSUNG · MASUK GUDANG · KELUAR GUDANG) -->
-          <div id="mSubBaru" class="hidden card p-4 lg:p-6 max-w-4xl mx-auto">
-            <div class="flex items-start justify-between gap-2 mb-3">
+          <div id="mSubBaru" class="hidden card p-3.5 lg:p-5 max-w-4xl mx-auto">
+            <div class="flex items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
               <div>
-                <h3 class="font-extrabold text-base text-slate-900">Catat Muat Barang</h3>
-                <p id="mFormSubTxt" class="text-xs text-slate-600">Pilih 1 dari 3 alur di bawah. Semua alur memakai standar timbangan & potongan wadah yang sama.</p>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Catat Muat Barang</h3>
+                <p id="mFormSubTxt" class="text-[11px] text-slate-500">Pilih alur, isi timbangan, lalu unggah foto nota.</p>
               </div>
               <div class="flex gap-1.5 shrink-0">
                 <button type="button" id="btnBackStaffMuat" onclick="kembaliDariFormMuat_()" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold">← Kembali</button>
@@ -1323,9 +1254,9 @@
               <div class="prog-track"><div id="mWizProgFill" class="prog-fill bg-[#1E3A8A]" style="width:33%"></div></div>
             </div>
 
-            <div class="space-y-4">
+            <div class="space-y-3">
               <!-- BAGIAN 1: ALUR PENGIRIMAN & JENIS PENGIRIMAN -->
-              <div id="mStep1" class="space-y-3.5">
+              <div id="mStep1" class="space-y-2.5">
                 <!-- TANGGAL TRANSAKSI (KHUSUS ADMIN & OWNER · OPSIONAL INPUT MUNDUR) -->
                 <div id="mTanggalWrap" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
@@ -1617,11 +1548,11 @@
           </div>
 
           <!-- SUB 3A: FORM SORTIR MULTI-BARIS (CEPAT & MINIM SALAH KETIK) -->
-          <div id="sSubInput" class="hidden card p-4 lg:p-6 max-w-4xl mx-auto space-y-5">
-            <div class="pb-3 border-b border-slate-200 flex items-start justify-between gap-2">
+          <div id="sSubInput" class="hidden card p-3.5 lg:p-5 max-w-4xl mx-auto space-y-3">
+            <div class="pb-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
               <div>
-                <h3 class="font-extrabold text-base text-slate-900">Catat Hasil Sortir</h3>
-                <p class="text-xs text-slate-600 mt-0.5">Kolom bertanda <span class="req-star">*</span> wajib diisi. Tambah baris baru otomatis menyalin nama Pembeli terakhir.</p>
+                <h3 class="font-extrabold text-sm sm:text-base text-slate-900">Catat Hasil Sortir</h3>
+                <p class="text-[11px] text-slate-500">Pilih kiriman, bagi per grade/pembeli, lalu unggah 1 foto nota sortir.</p>
               </div>
               <button type="button" onclick="kembaliDariFormSortir_()" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold shrink-0">← Kembali</button>
             </div>
@@ -1732,14 +1663,14 @@
           </div>
 
           <!-- SUB 4A: FORM CATAT UANG TERPISAH JELAS (MASUK / KELUAR / BIAYA) -->
-          <div id="kSubCatat" class="hidden card p-4 lg:p-6 max-w-4xl mx-auto space-y-4">
-            <div class="flex items-start justify-between gap-2">
+          <div id="kSubCatat" class="hidden card p-3.5 lg:p-5 max-w-4xl mx-auto space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h3 id="kFormTitle" class="font-extrabold text-base text-slate-900">Catat Uang Masuk</h3>
+                  <h3 id="kFormTitle" class="font-extrabold text-sm sm:text-base text-slate-900">Catat Uang Masuk</h3>
                   <span id="kDirBadge" class="badge b-ok shrink-0">+ MASUK</span>
                 </div>
-                <p id="kFormSub" class="text-xs text-slate-600 mt-0.5">Pilih arah uang terlebih dahulu agar tidak tertukar antara masuk dan keluar.</p>
+                <p id="kFormSub" class="text-[11px] text-slate-500">Pilih arah uang terlebih dahulu agar tidak tertukar.</p>
               </div>
               <button type="button" onclick="kembaliDariFormKeu_()" class="min-h-[40px] px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold shrink-0">← Kembali</button>
             </div>
@@ -2469,16 +2400,16 @@
 
   <!-- MODAL BAGI / POTONGAN BS FLEKSIBEL (PEMASOK · DISTRIBUTOR · MULTI-CUSTOMER) -->
   <div id="potBsModal" class="hidden app-modal z-[92] bg-slate-900/60 backdrop-blur-[1px]">
-    <div class="app-modal-panel bg-white shadow-2xl max-w-lg border border-slate-200">
-      <div class="px-5 py-3.5 bg-[#1E3A8A] text-white border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
+    <div class="app-modal-panel bg-white shadow-2xl max-w-xl border border-slate-200">
+      <div class="px-4 py-3 bg-[#1E3A8A] text-white border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
         <div>
           <div class="font-extrabold text-sm">Pembagian BS / Sisa Barang</div>
-          <div class="text-[11px] text-blue-100">Pilih siapa saja penanggungnya, lalu klik Bagi Rata atau atur Kg manual.</div>
+          <div class="text-[11px] text-blue-100">Pilih penanggung, lalu klik Bagi Rata atau atur Kg manual.</div>
         </div>
         <button type="button" onclick="tutupModalPotBs()" class="min-h-[44px] px-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0">Tutup</button>
       </div>
 
-      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+      <div class="p-3.5 overflow-y-auto space-y-2.5 text-xs">
         <div id="pbsInfoBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1"></div>
 
         <!-- LANGKAH 1: TOTAL BERAT BS -->
@@ -2602,20 +2533,14 @@
         <button type="button" onclick="tutupDocShareModal()" class="min-h-[40px] px-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold shrink-0">Tutup</button>
       </div>
 
-      <!-- BARIS TOMBOL AKSI CEPAT (WA · SIMPAN PNG · CETAK PDF) -->
-      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-2 items-center justify-between">
-        <div class="flex flex-wrap gap-2 flex-1">
-          <button type="button" id="btnDocWa" onclick="kirimDocKeWa()" class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5">
-            <span>Kirim WA (Teks)</span>
-          </button>
-          <button type="button" id="btnDocPng" onclick="simpanDocJadiPng()" class="min-h-[44px] px-3.5 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-extrabold flex items-center gap-1.5">
-            <span>Simpan Gambar (PNG)</span>
-          </button>
-          <button type="button" id="btnDocPdf" onclick="cetakDocPdfAktif()" class="min-h-[44px] px-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5">
-            <span>Cetak / PDF</span>
-          </button>
+      <!-- BARIS TOMBOL AKSI CEPAT (1 BARIS SIMETRIS DI HP & PC) -->
+      <div class="px-3 sm:px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="grid grid-cols-3 sm:flex gap-1.5 w-full sm:w-auto">
+          <button type="button" id="btnDocWa" onclick="kirimDocKeWa()" class="min-h-[42px] px-2.5 sm:px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">WA Teks</button>
+          <button type="button" id="btnDocPng" onclick="simpanDocJadiPng()" class="min-h-[42px] px-2.5 sm:px-3.5 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-extrabold">Simpan PNG</button>
+          <button type="button" id="btnDocPdf" onclick="cetakDocPdfAktif()" class="min-h-[42px] px-2.5 sm:px-3.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Cetak PDF</button>
         </div>
-        <span class="text-[11px] text-slate-500 hidden sm:inline">Geser layar jika di HP untuk melihat penuh</span>
+        <span class="text-[11px] text-slate-500 hidden sm:inline">Geser jika di HP untuk melihat penuh</span>
       </div>
 
       <!-- HASIL GAMBAR PNG (TAMPIL PENUH & BERSIH TANPA DOBEL) -->
@@ -2641,45 +2566,49 @@
   
 <!-- MODAL UBAH ALUR / STATUS / BATAL KIRIMAN (ADMIN & OWNER) -->
   <div id="editMuatanModal" class="hidden app-modal z-[94] bg-slate-900/65">
-    <div class="app-modal-panel bg-white shadow-2xl max-w-md border border-slate-200">
-      <div class="bg-[#1E3A8A] text-white px-5 py-3.5 border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
+    <div class="app-modal-panel bg-white shadow-2xl max-w-xl border border-slate-200">
+      <div class="bg-[#1E3A8A] text-white px-4 py-3 border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
         <div>
           <div class="font-extrabold text-sm">Edit / Batalkan Kiriman</div>
           <div id="emSubId" class="text-[11px] text-blue-100">MT-...</div>
         </div>
         <button type="button" onclick="tutupModalEditMuatan()" class="min-h-[44px] px-3.5 rounded-xl bg-white/15 text-xs font-bold shrink-0">Tutup</button>
       </div>
-      <div class="p-4 space-y-3 text-xs overflow-y-auto">
+      <div class="p-3.5 space-y-2.5 text-xs overflow-y-auto">
         <input type="hidden" id="emIdMuatan">
         <div id="emLockBanner" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-semibold"></div>
-        <div id="emAlurWrap" class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1.5">
-          <label for="emUbahAlur" class="block font-bold text-amber-950">Alur Barang</label>
-          <select id="emUbahAlur" onchange="toggleEmAlur_()" class="w-full border border-amber-300 px-2.5 py-2 rounded-xl bg-white font-bold">
-            <option value="LANGSUNG">Pemasok → Pembeli (Kirim Langsung)</option>
-            <option value="PEMASOK_GUDANG">Pemasok → Gudang (Masuk Stok Gudang)</option>
-            <option value="GUDANG_CUSTOMER">Gudang → Pembeli (Kirim dari Stok Gudang)</option>
-          </select>
-        </div>
-        <div id="emJalurBlock" class="grid grid-cols-1 gap-2">
-          <div>
-            <label for="emJalur" class="block font-bold text-slate-700 mb-1">Status / Jalur Pengiriman</label>
-            <select id="emJalur" onchange="document.getElementById('emEkspWrap').classList.toggle('hidden', this.value!=='EKSPEDISI')" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-semibold">
-              <option value="AMBIL_LANGSUNG">Muat Sendiri (Di Bawa Supir Kita)</option>
-              <option value="ESTAFET">Pindah Mobil (OTW dari Supplier)</option>
-              <option value="EKSPEDISI">Via Ekspedisi</option>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div id="emAlurWrap" class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+            <label for="emUbahAlur" class="block font-bold text-amber-950">Alur Barang</label>
+            <select id="emUbahAlur" onchange="toggleEmAlur_()" class="w-full border border-amber-300 px-2.5 py-2 rounded-xl bg-white font-bold">
+              <option value="LANGSUNG">Pemasok → Pembeli (Kirim Langsung)</option>
+              <option value="PEMASOK_GUDANG">Pemasok → Gudang (Masuk Stok Gudang)</option>
+              <option value="GUDANG_CUSTOMER">Gudang → Pembeli (Kirim dari Stok Gudang)</option>
             </select>
           </div>
-          <div id="emEkspWrap" class="hidden">
-            <input type="text" id="emInfoEksp" placeholder="Info Ekspedisi / Nopol / Supir *" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+          <div id="emJalurBlock" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div>
+              <label for="emJalur" class="block font-bold text-slate-700 mb-1">Jenis Pengiriman</label>
+              <select id="emJalur" onchange="document.getElementById('emEkspWrap').classList.toggle('hidden', this.value!=='EKSPEDISI')" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-semibold">
+                <option value="AMBIL_LANGSUNG">Muat Sendiri (Mobil Kita)</option>
+                <option value="ESTAFET">Pindah Mobil (Estafet)</option>
+                <option value="EKSPEDISI">Via Ekspedisi</option>
+              </select>
+            </div>
+            <div id="emEkspWrap" class="hidden">
+              <input type="text" id="emInfoEksp" placeholder="Info Ekspedisi / Nopol / Sopir *" class="w-full border border-slate-300 px-2.5 py-1.5 rounded-xl bg-white">
+            </div>
           </div>
         </div>
-        <div>
-          <label for="emAsal" class="block font-bold text-slate-700 mb-1">Pemasok</label>
-          <input type="text" id="emAsal" list="dbMitraOptions" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
-        </div>
-        <div id="emTujuanWrap">
-          <label for="emTujuan" class="block font-bold text-slate-700 mb-1">Tujuan / Pembeli</label>
-          <input type="text" id="emTujuan" list="dbMitraOptions" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="emAsal" class="block font-bold text-slate-700 mb-1">Pemasok</label>
+            <input type="text" id="emAsal" list="dbMitraOptions" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+          </div>
+          <div id="emTujuanWrap">
+            <label for="emTujuan" class="block font-bold text-slate-700 mb-1">Tujuan / Pembeli</label>
+            <input type="text" id="emTujuan" list="dbMitraOptions" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -6283,7 +6212,7 @@ const SVG_ICO = {
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="font-extrabold text-xs text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
+              <span class="font-extrabold text-xs text-slate-900">${renderKomoditasHtml_(m.komoditas)}</span>
               <span class="text-[11px] font-bold text-[#1E40AF] num">${escHtml(m.tgl)}</span>
               <span class="text-[11px] text-slate-400 num">${escHtml(m.id)}</span>
             </div>
@@ -6409,7 +6338,7 @@ const SVG_ICO = {
             <div class="flex justify-between items-start gap-2">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-extrabold text-xs text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))}</span>
+                  <span class="font-extrabold text-xs text-slate-900">${renderKomoditasHtml_(m.komoditas)}</span>
                   <span class="text-[11px] font-bold text-[#1E40AF] num">${escHtml(m.tgl)}</span>
                 </div>
                 <div class="text-xs text-slate-700 mt-0.5">${escHtml(m.asal)} <span class="text-slate-400">&rarr;</span> <b>${escHtml(m.tujuan)}</b></div>
@@ -6804,7 +6733,7 @@ const SVG_ICO = {
           try { localStorage.removeItem('almubarok_muat_draft'); } catch (e) {}
           showToast('success', res.langsungTotalan ? `Tersimpan & langsung totalan: ${res.idMuatan}` : `Berhasil dicatat: ${res.idMuatan}`);
           if (currentUser.role === 'SUPIR') {
-            switchSupirNav('TUGAS');
+            switchSupirNav('KIRIMAN');
             bukaDetailMuatan(res.idMuatan);
           } else {
             switchMuatanSub('DAFTAR');
@@ -6871,7 +6800,7 @@ const SVG_ICO = {
           showToast(res.selisih ? 'warn' : 'success', res.selisih ? 'Pindah mobil dicatat, namun jumlah wadah selisih dengan nota pemasok. Laporan dikirim ke Owner.' : 'Serah terima pindah mobil berhasil dikonfirmasi.');
           if (currentUser.role === 'SUPIR') {
             estafetWizStep = 1;
-            switchSupirNav('TUGAS');
+            switchSupirNav('KIRIMAN');
           }
         }
       });
@@ -8488,22 +8417,22 @@ const SVG_ICO = {
     // Helper Kop Dokumen Resmi dengan Logo Perusahaan (dipakai Nota, Surat Jalan, Rekening Koran, Laporan)
     function buildKopDocHtml_(docTitle, rightMetaHtml) {
       const logoPart = companyProfile.logoDataUrl
-        ? `<img src="${companyProfile.logoDataUrl}" alt="Logo" style="height:104px; width:auto; max-width:190px; object-fit:contain; border:none; border-radius:0; padding:0; margin:-4px 0; background:transparent; mix-blend-mode:multiply;">`
-        : `<div style="height:60px; width:60px; border-radius:10px; background:#1E3A8A; border-bottom:4px solid #DC2626; color:#fff; font-weight:900; font-size:20px; display:flex; align-items:center; justify-content:center;">AM</div>`;
+        ? `<img src="${companyProfile.logoDataUrl}" alt="Logo" style="height:58px; width:auto; max-width:135px; object-fit:contain; border:none; border-radius:0; padding:0; margin:0; background:transparent; mix-blend-mode:multiply;">`
+        : `<div style="height:46px; width:46px; border-radius:9px; background:#1E3A8A; border-bottom:3px solid #DC2626; color:#fff; font-weight:900; font-size:16px; display:flex; align-items:center; justify-content:center;">AM</div>`;
       return `
-        <div style="margin-bottom:14px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; padding-bottom:10px; border-bottom:3px solid #1E3A8A;">
-            <div style="display:flex; align-items:center; gap:14px;">
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding-bottom:7px; border-bottom:2.5px solid #1E3A8A;">
+            <div style="display:flex; align-items:center; gap:11px;">
               ${logoPart}
               <div>
-                <div style="font-size:14px; font-weight:800; color:#1E3A8A; letter-spacing:0.5px;">${escHtml(companyProfile.nama)}</div>
-                <div style="font-size:10.5px; color:#64748B;">${escHtml(companyProfile.alamat)}${companyProfile.kontak ? ' · ' + escHtml(companyProfile.kontak) : ''}</div>
-                <div style="font-size:15px; font-weight:800; color:#0F172A; margin-top:2px;">${docTitle}</div>
+                <div style="font-size:13px; font-weight:800; color:#1E3A8A; letter-spacing:0.4px;">${escHtml(companyProfile.nama)}</div>
+                <div style="font-size:10px; color:#64748B;">${escHtml(companyProfile.alamat)}${companyProfile.kontak ? ' · ' + escHtml(companyProfile.kontak) : ''}</div>
+                <div style="font-size:13.5px; font-weight:800; color:#0F172A; margin-top:1px;">${docTitle}</div>
               </div>
             </div>
-            <div style="text-align:right; font-size:11px; color:#334155; line-height:1.45;">${rightMetaHtml}</div>
+            <div style="text-align:right; font-size:10.5px; color:#334155; line-height:1.38;">${rightMetaHtml}</div>
           </div>
-          <div style="border-top:2px solid #DC2626; height:0; margin-top:2px; width:100%;"></div>
+          <div style="border-top:1.5px solid #DC2626; height:0; margin-top:2px; width:100%;"></div>
         </div>
       `;
     }
@@ -8523,21 +8452,21 @@ const SVG_ICO = {
       return `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>${escHtml(title)}</title>
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
         <style>
-          body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #0f172a; padding: 20px; font-size: 11.5px; line-height: 1.45; }
-          .no-print { margin-bottom: 12px; text-align: right; }
-          .btn-print { background: #1E3A8A; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
-          .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-          .box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid #1E3A8A; border-radius: 6px; padding: 8px 10px; }
+          body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #0f172a; padding: 14px; font-size: 11px; line-height: 1.38; }
+          .no-print { margin-bottom: 10px; text-align: right; }
+          .btn-print { background: #1E3A8A; color: #fff; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
+          .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 9px; }
+          .box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 3px solid #1E3A8A; border-radius: 6px; padding: 6px 9px; }
           .kv { display: flex; justify-content: space-between; padding: 2px 0; gap: 8px; }
-          table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-variant-numeric: tabular-nums; }
+          table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-variant-numeric: tabular-nums; }
           thead { display: table-header-group; }
-          th, td { border: 1px solid #cbd5e1; padding: 7px 8px; vertical-align: top; }
-          th { background: #1E3A8A; color: #fff; font-size: 10.5px; text-align: left; border-bottom: 2px solid #DC2626; }
+          th, td { border: 1px solid #cbd5e1; padding: 5px 7px; vertical-align: top; }
+          th { background: #1E3A8A; color: #fff; font-size: 10px; text-align: left; border-bottom: 2px solid #DC2626; }
           tr:nth-child(even) { background: #f8fafc; }
-          .tot-row td { background: #EFF6FF !important; font-weight: 800; font-size: 12.5px; color: #1E3A8A; border-top: 2px solid #1E3A8A; }
-          .ttd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; text-align: center; font-size: 11px; }
-          .ttd-line { margin-top: 48px; border-top: 1px solid #475569; padding-top: 4px; font-weight: 700; }
-          .foot { margin-top: 16px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 10px; color: #64748b; display: flex; justify-content: space-between; }
+          .tot-row td { background: #EFF6FF !important; font-weight: 800; font-size: 12px; color: #1E3A8A; border-top: 2px solid #1E3A8A; }
+          .ttd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; text-align: center; font-size: 10.5px; }
+          .ttd-line { margin-top: 28px; border-top: 1px solid #475569; padding-top: 3px; font-weight: 700; }
+          .foot { margin-top: 10px; padding-top: 6px; border-top: 1px dashed #cbd5e1; font-size: 9.5px; color: #64748b; display: flex; justify-content: space-between; }
           * { -webkit-print-color-adjust: exact !important; color-adjust: exact !important; print-color-adjust: exact !important; }
           @media print { .no-print { display: none; } body { padding: 0; } }
         </style></head><body>
@@ -9704,7 +9633,7 @@ const SVG_ICO = {
 
       const komRows = data.perKomoditas.length ? data.perKomoditas.map(c => `
         <tr>
-          <td class="font-bold text-slate-900">${escHtml(formatKomoditasVisual_(c.komoditas))}</td>
+          <td class="font-bold text-slate-900">${renderKomoditasHtml_(c.komoditas)}</td>
           <td class="text-right num">${c.tiket}</td>
           <td class="text-right num">${c.nettoSemua} kg</td>
           <td class="text-right num">${c.tersortir} kg</td>
@@ -9718,7 +9647,7 @@ const SVG_ICO = {
       const komCardsMobile = data.perKomoditas.length ? data.perKomoditas.map(c => `
         <div class="p-3.5 border-b border-slate-200 last:border-0 space-y-2">
           <div class="flex justify-between items-center gap-2">
-            <span class="font-extrabold text-sm text-slate-900">${escHtml(formatKomoditasVisual_(c.komoditas))}</span>
+            <span class="font-extrabold text-sm text-slate-900">${renderKomoditasHtml_(c.komoditas)}</span>
             <span class="badge b-neutral num">${c.tiket} kiriman</span>
           </div>
           <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2 text-center num text-[11px]">
@@ -9749,7 +9678,7 @@ const SVG_ICO = {
         return `
           <tr class="cursor-pointer ${String(t.flag).includes('RED') || isRugi ? 'bg-red-50/50' : ''}" onclick="bukaDetailMuatan('${escHtml(t.id)}')">
             <td><div class="font-bold text-slate-900">${escHtml(t.id)}</div><div class="text-[11px] text-slate-500 num">${escHtml(t.tgl)}</div></td>
-            <td><div class="font-bold text-[#1E40AF]">${escHtml(formatKomoditasVisual_(t.komoditas))}</div><div class="text-xs text-slate-700">${escHtml(t.asal)} → ${renderTujuanRouteHtml_(t)}</div>${t.infoEkspedisi ? `<div class="text-[10.5px] text-slate-500">Ekspedisi: ${escHtml(t.infoEkspedisi)}</div>` : ''}</td>
+            <td><div class="font-bold text-[#1E40AF]">${renderKomoditasHtml_(t.komoditas)}</div><div class="text-xs text-slate-700">${escHtml(t.asal)} → ${renderTujuanRouteHtml_(t)}</div>${t.infoEkspedisi ? `<div class="text-[10.5px] text-slate-500">Ekspedisi: ${escHtml(t.infoEkspedisi)}</div>` : ''}</td>
             <td class="text-right num">${t.netto} kg<div class="text-[11px] text-slate-500">Sortir ${t.tersortir} kg (${t.susutPersen}%)</div></td>
             <td class="text-right num font-bold">${formatRp(t.omzet)}</td>
             <td class="text-right num">${t.isGudangAsal ? '<span class="badge b-neutral">Stok</span>' : formatRp(t.beli)}</td>
@@ -9766,7 +9695,7 @@ const SVG_ICO = {
           <button type="button" onclick="bukaDetailMuatan('${escHtml(t.id)}')" class="w-full text-left p-3.5 border-b border-slate-200 last:border-0 space-y-2 active:bg-slate-50 ${isRed || isRugi ? 'bg-red-50/40' : 'bg-white'}">
             <div class="flex justify-between items-start gap-2">
               <div class="min-w-0">
-                <div class="font-extrabold text-xs text-slate-900">${escHtml(formatKomoditasVisual_(t.komoditas))} · <span class="text-[#1E40AF] num">${escHtml(t.id)}</span></div>
+                <div class="font-extrabold text-xs text-slate-900">${renderKomoditasHtml_(t.komoditas)} · <span class="text-[#1E40AF] num">${escHtml(t.id)}</span></div>
                 <div class="text-xs text-slate-700 truncate mt-0.5">${escHtml(t.asal)} → ${renderTujuanRouteHtml_(t, true)}</div>
                 <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(t.tgl)} · Bersih ${t.netto} kg · Sortir ${t.tersortir} kg (Susut ${t.susutPersen}%)</div>
               </div>
