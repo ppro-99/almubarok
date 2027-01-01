@@ -1297,10 +1297,10 @@
                     <input type="text" id="mInfoEkspedisi" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Ekspedisi Jaya · N 1234 AB · Pak Joko 0812xxx" class="w-full border border-blue-300 px-3.5 py-2.5 rounded-xl bg-white">
                   </div>
                   <div id="mBasisBeliWrap" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <label for="mBasisBeli" class="block text-[11px] font-extrabold text-slate-800 mb-1">Dasar Nota Pemasok</label>
+                    <label for="mBasisBeli" class="block text-[11px] font-extrabold text-slate-800 mb-1">Status Pembelian</label>
                     <select id="mBasisBeli" onchange="resetReqId('muatan'); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-semibold text-xs text-slate-900">
-                      <option value="IKUT_BONGKAR">Ikut Hasil Bongkar di Pembeli / Gudang (Standar)</option>
-                      <option value="BELI_PUTUS">Beli Putus — Sesuai Timbang & Sortir di Petani</option>
+                      <option value="IKUT_BONGKAR">Menunggu Hasil Sortir (Standar)</option>
+                      <option value="BELI_PUTUS">Akui Nota Beli (Sesuai Timbang Awal)</option>
                     </select>
                   </div>
                 </div>
@@ -2619,10 +2619,10 @@
           </div>
         </div>
         <div id="emBasisBeliWrap" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-          <label for="emBasisBeli" class="block font-bold text-slate-700 mb-1">Dasar Nota Pemasok</label>
+          <label for="emBasisBeli" class="block font-bold text-slate-700 mb-1">Status Pembelian</label>
           <select id="emBasisBeli" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-semibold">
-            <option value="IKUT_BONGKAR">Ikut Hasil Bongkar (Standar)</option>
-            <option value="BELI_PUTUS">Beli Putus (Timbang Petani)</option>
+            <option value="IKUT_BONGKAR">Menunggu Hasil Sortir (Standar)</option>
+            <option value="BELI_PUTUS">Akui Nota Beli (Timbang Awal)</option>
           </select>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2702,12 +2702,12 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT HEADER 1 NOTA / 1 TRUK (SINKRON SEMUA BARANG) -->
+  <!-- MODAL STATUS PEMBELIAN & INFO NOTA (1 TRUK) -->
   <div id="editNotaHeaderModal" class="hidden app-modal z-[94] bg-slate-900/65">
     <div class="app-modal-panel bg-white shadow-2xl max-w-lg border border-slate-200">
       <div class="bg-[#1E3A8A] text-white px-4 py-3 border-b-2 border-[#DC2626] flex justify-between items-center gap-2">
         <div>
-          <div class="font-extrabold text-sm">Edit Header Nota (1 Truk)</div>
+          <div class="font-extrabold text-sm">Status Pembelian & Info Nota</div>
           <div id="enhSubId" class="text-[11px] text-blue-100">MT-...</div>
         </div>
         <button type="button" onclick="tutupModalEditNotaHeader_()" class="min-h-[40px] px-3.5 rounded-xl bg-white/15 text-xs font-bold shrink-0">Tutup</button>
@@ -2718,10 +2718,10 @@
           Perubahan di sini otomatis berlaku serentak untuk seluruh barang dalam 1 Surat Jalan ini.
         </div>
         <div id="enhBasisWrap">
-          <label for="enhBasisBeli" class="block font-bold text-slate-700 mb-1">Dasar Nota Pemasok</label>
+          <label for="enhBasisBeli" class="block font-bold text-slate-700 mb-1">Status Pembelian</label>
           <select id="enhBasisBeli" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-semibold">
-            <option value="IKUT_BONGKAR">Ikut Hasil Bongkar (Standar)</option>
-            <option value="BELI_PUTUS">Beli Putus (Timbang Petani)</option>
+            <option value="IKUT_BONGKAR">Menunggu Hasil Sortir (Standar)</option>
+            <option value="BELI_PUTUS">Akui Nota Beli (Timbang Awal)</option>
           </select>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -2745,7 +2745,7 @@
       </div>
       <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
         <button type="button" onclick="tutupModalEditNotaHeader_()" class="min-h-[42px] px-4 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-xs">Batal</button>
-        <button type="button" id="btnSaveNotaHeader" onclick="submitEditNotaHeader_()" class="min-h-[42px] px-5 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white font-bold text-xs">Simpan Header Nota</button>
+        <button type="button" id="btnSaveNotaHeader" onclick="submitEditNotaHeader_()" class="min-h-[42px] px-5 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white font-bold text-xs">Simpan Status</button>
       </div>
     </div>
   </div>
@@ -4580,7 +4580,7 @@ const SVG_ICO = {
         const desc = g.items.length > 1
           ? `${g.items.length} Barang · ${totKg} kg`
           : `${formatKomoditasVisual_(bp.komoditas)}${bp.gradeAwal && bp.gradeAwal !== 'Campur (Belum Sortir)' ? ' (' + bp.gradeAwal + ')' : ''} ${bp.netto} kg`;
-        tasks.push({ badge: 'b-info', tag: 'Beli Putus', title: `${bp.supplier} · ${desc}`, sub: `Siap terbit Nota Pemasok · ${g.baseId}`, action: `openShortcut('PENDING_BELI','${escHtml(bp.idMuatan)}')`, btn: 'Isi Beli' });
+        tasks.push({ badge: 'b-info', tag: 'Akui Nota Beli', title: `${bp.supplier} · ${desc}`, sub: `Siap terbit Nota Pemasok · ${g.baseId}`, action: `openShortcut('PENDING_BELI','${escHtml(bp.idMuatan)}')`, btn: 'Isi Beli' });
       });
       grpTask_(appData.pendingBeliList, 'idMuatan').slice(0, 3).forEach(g => {
         const b = g.first;
@@ -5050,7 +5050,7 @@ const SVG_ICO = {
 
       const bpGroups = groupByBase_(bpList);
       const bpHtml = bpGroups.length ? `
-        <div class="md:col-span-2 font-extrabold text-xs text-[#1E3A8A] uppercase tracking-wide">Beli Putus — Timbang Petani (${bpGroups.length} Surat Jalan)</div>
+        <div class="md:col-span-2 font-extrabold text-xs text-[#1E3A8A] uppercase tracking-wide">Akui Nota Beli — Timbang Awal (${bpGroups.length} Surat Jalan)</div>
         ${bpGroups.map(g => {
           const f = g.first;
           const totKg = Number(g.items.reduce((a, x) => a + Number(x.netto || 0), 0).toFixed(1));
@@ -5058,7 +5058,7 @@ const SVG_ICO = {
           <div class="card p-3.5 border-l-4 border-l-indigo-600 bg-indigo-50/20 space-y-2.5">
             <div class="flex justify-between items-start gap-2 pb-2 border-b border-indigo-100">
               <div class="min-w-0">
-                <div class="font-extrabold text-sm text-slate-900">${escHtml(f.supplier)} <span class="badge bg-indigo-100 text-indigo-800 border-indigo-300 ml-1">Beli Putus</span></div>
+                <div class="font-extrabold text-sm text-slate-900">${escHtml(f.supplier)} <span class="badge bg-indigo-100 text-indigo-800 border-indigo-300 ml-1">Akui Nota Beli</span></div>
                 <div class="text-[11px] text-slate-600 mt-0.5 num">Tujuan: <b>${escHtml(f.tujuan)}</b> · Total <b>${totKg} kg</b> · ${escHtml(f.tgl)}</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -5083,10 +5083,10 @@ const SVG_ICO = {
                 </div>`;
               }).join('')}
             </div>
-            ${g.items.length > 1 ? `<button type="button" onclick="submitBatchHargaBeliCard_(this, 'BELI_PUTUS')" class="w-full min-h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Simpan Semua Harga Beli Putus (${g.items.length} barang)</button>` : ''}
+            ${g.items.length > 1 ? `<button type="button" onclick="submitBatchHargaBeliCard_(this, 'BELI_PUTUS')" class="w-full min-h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Simpan Semua Harga Nota Ini (${g.items.length} barang)</button>` : ''}
           </div>`;
         }).join('')}
-        ${list.length ? '<div class="md:col-span-2 pt-3 border-t border-slate-200 font-extrabold text-xs text-slate-700 uppercase tracking-wide">Ikut Hasil Bongkar — Per Surat Jalan</div>' : ''}
+        ${list.length ? '<div class="md:col-span-2 pt-3 border-t border-slate-200 font-extrabold text-xs text-slate-700 uppercase tracking-wide">Menunggu Hasil Sortir — Per Surat Jalan</div>' : ''}
       ` : '';
 
       const bGroups = groupByBase_(list);
@@ -5203,15 +5203,15 @@ const SVG_ICO = {
 
       const total = Math.round(berat * hargaBeli);
       const ok = await askConfirm(
-        'Konfirmasi Harga Beli Putus',
-        'Utang pemasok terkunci sesuai timbang petani dan Nota Pemasok langsung siap dicetak. Hasil sortir di pembeli tidak akan membuat tagihan beli ganda.',
+        'Konfirmasi Akui Nota Beli',
+        'Utang pemasok terkunci sesuai timbang awal dan Nota Pemasok langsung siap dicetak. Hasil sortir di pembeli tidak akan membuat tagihan beli ganda.',
         [
           ['No. Kiriman', idMuatan],
           ['Pemasok', sup],
           ['Berat & Grade', `${berat} kg${grade && grade !== 'Campur (Belum Sortir)' ? ' · ' + grade : ''}`],
-          ['Total Beli Putus', `${formatRp(hargaBeli)}/kg = ${formatRp(total)}`]
+          ['Total Pembelian', `${formatRp(hargaBeli)}/kg = ${formatRp(total)}`]
         ],
-        'Ya, Tetapkan Beli Putus'
+        'Ya, Akui Nota Beli'
       );
       if (!ok) return;
 
@@ -7195,7 +7195,7 @@ const SVG_ICO = {
       const confRows = [
         ...(!isSupir ? [['Tanggal Transaksi', formatDdMmmYyyy(tglTransaksi) + (tglTransaksi < todayIso ? ' (Input Mundur)' : '')]] : []),
         ['Alur', isPG ? `${asalPetani} → GUDANG SENDIRI` : `${asalPetani} → ${tujuanAwal || custSplits.map(c => c.customer).join(', ')}`],
-        ...(!isGC && basisBeli === 'BELI_PUTUS' ? [['Dasar Nota Pemasok', 'Beli Putus (Sesuai Timbang Petani)']] : []),
+        ...(!isGC && basisBeli === 'BELI_PUTUS' ? [['Status Pembelian', 'Akui Nota Beli (Sesuai Timbang Awal)']] : []),
         ...items.map((it, idx) => {
           const gLbl = (it.gradeAwal && it.gradeAwal !== 'Campur (Belum Sortir)') ? ` [${it.gradeAwal}]` : '';
           return [
@@ -7879,7 +7879,7 @@ const SVG_ICO = {
             const firstPendBp = items.find(x => x.basisBeli === 'BELI_PUTUS' && Number(x.totalBeli || 0) <= 0);
             const firstPendBeli = (res.sortirList || []).find(s => !String(s.idSortir).startsWith('VOID-') && s.statusHargaBeli === 'PENDING');
             const targetBeliId = firstPendBp ? firstPendBp.id : (firstPendBeli ? firstPendBeli.idSortir : '');
-            quickBtns.push(`<button type="button" onclick="openShortcut('PENDING_BELI','${escHtml(targetBeliId)}')" class="min-h-[40px] px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-bold">${firstPendBp ? 'Isi Harga Beli Putus' : 'Isi Harga Beli'}</button>`);
+            quickBtns.push(`<button type="button" onclick="openShortcut('PENDING_BELI','${escHtml(targetBeliId)}')" class="min-h-[40px] px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-bold">${firstPendBp ? 'Isi Harga Nota Beli' : 'Isi Harga Beli'}</button>`);
           }
           if (!isSupirView && !isMasukGdg && !String(hdr.status).includes('OTW')) {
             quickBtns.push(`<button type="button" onclick="bukaModalPotBs()" class="min-h-[40px] px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Bagi / Potong BS</button>`);
@@ -7887,7 +7887,7 @@ const SVG_ICO = {
           if (!isSupirView) {
             quickBtns.push(`<button type="button" onclick="openShortcut('BAYAR','${escHtml(firstItem.id)}')" class="min-h-[40px] px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">+ Catat Bayar</button>`);
             if (hdr.isMulti) {
-              quickBtns.push(`<button type="button" onclick="bukaModalEditNotaHeader_()" class="min-h-[40px] px-3 rounded-xl bg-white border border-slate-300 hover:border-[#1E3A8A] text-[#1E3A8A] text-xs font-bold">Edit Header Nota</button>`);
+              quickBtns.push(`<button type="button" onclick="bukaModalEditNotaHeader_()" class="min-h-[40px] px-3 rounded-xl bg-white border border-slate-300 hover:border-[#1E3A8A] text-[#1E3A8A] text-xs font-bold">Status Pembelian</button>`);
             } else {
               quickBtns.push(`<button type="button" onclick="bukaModalEditMuatan('${escHtml(firstItem.id)}')" class="min-h-[40px] px-3 rounded-xl bg-white border border-slate-300 hover:border-[#1E3A8A] text-[#1E3A8A] text-xs font-bold">Edit / Batal Kiriman</button>`);
             }
@@ -8103,7 +8103,7 @@ const SVG_ICO = {
                 ${!isMasukGdg && sum.adaPendingJual ? '<div class="text-[10px] text-amber-800 font-bold">Sebagian harga jual belum keluar</div>' : ''}
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5"><span>Pembelian Pemasok</span>${hdr.basisBeli === 'BELI_PUTUS' ? '<span class="badge bg-indigo-100 text-indigo-800 border-indigo-300">Beli Putus</span>' : ''}</div>
+                <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5"><span>Pembelian Pemasok</span>${hdr.basisBeli === 'BELI_PUTUS' ? '<span class="badge bg-indigo-100 text-indigo-800 border-indigo-300">Akui Nota Beli</span>' : ''}</div>
                 <div class="text-base font-extrabold text-slate-900 num">${sum.totalBeli > 0 ? formatRp(Math.max(0, sum.totalBeli - Number(sum.totalPotonganBs || 0))) : (isGudangAsal ? 'Stok Gudang' : 'Belum Ada Harga')}</div>
                 ${sum.adaPendingBeli ? '<div class="text-[10px] text-amber-800 font-bold">Sebagian harga beli belum ditetapkan</div>' : ''}
                 ${!isGudangAsal && !hdr.isMulti && firstItem.totalBeli > 0 ? `
@@ -9469,7 +9469,7 @@ const SVG_ICO = {
                 return `
                 <tr>
                   <td><b>${escHtml(it.komoditas)}</b>${gTxt}</td>
-                  <td>${isBeliPutusNota ? 'Beli Putus (Timbang Petani) · ' : ''}Kotor ${it.bruto} kg · ${it.coli} ${escHtml(it.kemasan)} · Potong -${it.potongan} kg</td>
+                  <td>${isBeliPutusNota ? 'Akui Nota Beli (Timbang Awal) · ' : ''}Kotor ${it.bruto} kg · ${it.coli} ${escHtml(it.kemasan)} · Potong -${it.potongan} kg</td>
                   <td style="text-align:right; font-weight:700;">${it.netto} kg</td>
                   <td style="text-align:right;">${it.hargaBeli > 0 ? formatRp(it.hargaBeli) : 'Menyusul'}</td>
                   <td style="text-align:right; font-weight:700;">${it.totalBeli > 0 ? formatRp(it.totalBeli) : '-'}</td>
