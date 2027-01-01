@@ -1291,10 +1291,17 @@
                   </div>
                 </div>
 
-                <div id="mStep1Selects">
+                <div id="mStep1Selects" class="space-y-2.5">
                   <div id="mEkspedisiWrap" class="hidden bg-blue-50/70 border border-blue-200 p-3.5 rounded-xl">
                     <label for="mInfoEkspedisi" class="block text-xs font-extrabold text-[#1E3A8A] mb-1">Info Ekspedisi / Pengangkut <span class="req-star">*</span></label>
                     <input type="text" id="mInfoEkspedisi" oninput="resetReqId('muatan'); saveMuatDraft_()" placeholder="Contoh: Ekspedisi Jaya · N 1234 AB · Pak Joko 0812xxx" class="w-full border border-blue-300 px-3.5 py-2.5 rounded-xl bg-white">
+                  </div>
+                  <div id="mBasisBeliWrap" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <label for="mBasisBeli" class="block text-[11px] font-extrabold text-slate-800 mb-1">Dasar Nota Pemasok</label>
+                    <select id="mBasisBeli" onchange="resetReqId('muatan'); saveMuatDraft_()" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white font-semibold text-xs text-slate-900">
+                      <option value="IKUT_BONGKAR">Ikut Hasil Bongkar di Pembeli / Gudang (Standar)</option>
+                      <option value="BELI_PUTUS">Beli Putus — Sesuai Timbang & Sortir di Petani</option>
+                    </select>
                   </div>
                 </div>
 
@@ -2611,6 +2618,13 @@
             </div>
           </div>
         </div>
+        <div id="emBasisBeliWrap" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <label for="emBasisBeli" class="block font-bold text-slate-700 mb-1">Dasar Nota Pemasok</label>
+          <select id="emBasisBeli" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-semibold">
+            <option value="IKUT_BONGKAR">Ikut Hasil Bongkar (Standar)</option>
+            <option value="BELI_PUTUS">Beli Putus (Timbang Petani)</option>
+          </select>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label for="emAsal" class="block font-bold text-slate-700 mb-1">Pemasok</label>
@@ -3547,6 +3561,7 @@ const SVG_ICO = {
       });
       if (document.getElementById('mKemasan')) document.getElementById('mKemasan').value = 'Karung';
       if (document.getElementById('mGradeAwal')) document.getElementById('mGradeAwal').value = 'Campur (Belum Sortir)';
+      if (document.getElementById('mBasisBeli')) document.getElementById('mBasisBeli').value = 'IKUT_BONGKAR';
       const mxW = document.getElementById('mExtraItemsWrap'); if (mxW) mxW.innerHTML = '';
       const csW = document.getElementById('mCustSplitRows'); if (csW) csW.innerHTML = '';
       if (document.getElementById('chkLangsungTotalan')) document.getElementById('chkLangsungTotalan').checked = false;
@@ -3579,6 +3594,7 @@ const SVG_ICO = {
           komoditasBaru: document.getElementById('mKomoditasBaru')?.value || '',
           komoditas: document.getElementById('mKomoditas').value,
           gradeAwal: document.getElementById('mGradeAwal')?.value || 'Campur (Belum Sortir)',
+          basisBeli: document.getElementById('mBasisBeli')?.value || 'IKUT_BONGKAR',
           asal: document.getElementById('mAsal').value,
           tujuan: document.getElementById('mTujuan').value,
           berat: document.getElementById('mBerat').value,
@@ -3615,6 +3631,7 @@ const SVG_ICO = {
         if (d.berat !== undefined) document.getElementById('mBerat').value = d.berat;
         if (d.kemasan) document.getElementById('mKemasan').value = d.kemasan;
         if (d.gradeAwal && document.getElementById('mGradeAwal')) document.getElementById('mGradeAwal').value = d.gradeAwal;
+        if (d.basisBeli && document.getElementById('mBasisBeli')) document.getElementById('mBasisBeli').value = d.basisBeli;
         if (d.coli !== undefined) document.getElementById('mJmlColi').value = d.coli;
         if (d.potongan !== undefined && d.potongan !== '') document.getElementById('mPotongan').value = d.potongan;
         const mxW = document.getElementById('mExtraItemsWrap');
@@ -3641,6 +3658,7 @@ const SVG_ICO = {
 
       document.getElementById('mJalurWrap')?.classList.toggle('hidden', !hasAlur || isPG);
       document.getElementById('mEkspedisiWrap')?.classList.toggle('hidden', !hasAlur || isPG || jalur !== 'EKSPEDISI');
+      document.getElementById('mBasisBeliWrap')?.classList.toggle('hidden', !hasAlur || isGC);
 
       const s1Hint = document.getElementById('mStep1GuidedHint');
       if (s1Hint) {
@@ -4343,7 +4361,7 @@ const SVG_ICO = {
       }
       document.getElementById('btnQuickEstafet')?.classList.toggle('hidden', nEstafetAll <= 0);
       setBadgeCount_('bdg-sortir', (appData.pendingHargaList || []).length);
-      const nBeliAll = (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length;
+      const nBeliAll = (appData.pendingBeliPutusList || []).length + (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length;
       setBadgeCount_('bdg-keu', nBeliAll);
       setBadgeCount_('bdg-sortir-all', (appData.pendingHargaList || []).length + nBeliAll);
       setBadgeCount_('bdg-audit', (appData.redFlags || []).length);
@@ -4429,7 +4447,7 @@ const SVG_ICO = {
       const nEstafet = (appData.estafetList || []).length;
       const nBelumSortir = belumSortirList.length;
       const nPendingJual = (appData.pendingHargaList || []).length;
-      const nPendingBeli = (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length;
+      const nPendingBeli = (appData.pendingBeliPutusList || []).length + (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length;
       const kasGantung = Number(appData.kasGantungTotal || 0);
       const isOwner = currentUser.role === 'OWNER';
 
@@ -4483,6 +4501,9 @@ const SVG_ICO = {
       });
       (appData.pendingHargaList || []).slice(0, 3).forEach(p => {
         tasks.push({ badge: 'b-warn', tag: 'Harga Jual', title: `${p.customer} · ${p.grade} ${p.berat} kg`, sub: `Kirim ${p.tglKirim || '-'} · Sortir ${p.tgl}`, action: `openShortcut('PENDING_JUAL','${escHtml(p.idSortir)}')`, btn: 'Isi Harga' });
+      });
+      (appData.pendingBeliPutusList || []).slice(0, 3).forEach(bp => {
+        tasks.push({ badge: 'b-info', tag: 'Beli Putus', title: `${bp.supplier} · ${formatKomoditasVisual_(bp.komoditas)}${bp.gradeAwal && bp.gradeAwal !== 'Campur (Belum Sortir)' ? ' (' + bp.gradeAwal + ')' : ''} ${bp.netto} kg`, sub: `Siap terbit Nota Pemasok · ${bp.idMuatan}`, action: `openShortcut('PENDING_BELI','${escHtml(bp.idMuatan)}')`, btn: 'Isi Beli' });
       });
       (appData.pendingBeliList || []).slice(0, 3).forEach(b => {
         tasks.push({ badge: 'b-ok', tag: 'Harga Beli', title: `${b.supplier} · ${formatKomoditasVisual_(b.komoditas)} ${b.grade} ${b.berat} kg`, sub: `Pembeli: ${b.customer} · ${b.idMuatan}`, action: `openShortcut('PENDING_BELI','${escHtml(b.idSortir)}')`, btn: 'Isi Beli' });
@@ -4761,9 +4782,34 @@ const SVG_ICO = {
     // RENDER 4: KEUANGAN, HARGA BELI, & BUKU SALDO
     // ==========================================
     function renderPendingHargaBeli() {
+      const bpList = appData.pendingBeliPutusList || [];
       const list = appData.pendingBeliList || [];
       const mgList = appData.pendingMasukGudangList || [];
-      document.getElementById('listPendingBeli').innerHTML = list.length ? list.map(b => `
+      const bpHtml = bpList.length ? `
+        <div class="md:col-span-2 font-extrabold text-xs text-[#1E3A8A] uppercase tracking-wide">Beli Putus — Timbang Petani (${bpList.length} siap terbit Nota Pemasok)</div>
+        ${bpList.map(bp => `
+          <div class="card p-4 border-l-4 border-l-indigo-600 bg-indigo-50/25 space-y-2.5">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-sm text-slate-900">${escHtml(bp.supplier)} <span class="badge bg-indigo-100 text-indigo-800 border-indigo-300 ml-1">Beli Putus</span></div>
+                <div class="text-xs font-semibold text-[#1E40AF]">${renderKomoditasHtml_(bp.komoditas)}${bp.gradeAwal && bp.gradeAwal !== 'Campur (Belum Sortir)' ? ' · ' + escHtml(bp.gradeAwal) : ''} · <b class="num text-slate-900">${bp.netto} Kg</b></div>
+                <div class="text-[11px] text-slate-600 mt-0.5 num">Tujuan: <b>${escHtml(bp.tujuan)}</b> · Kirim: ${escHtml(bp.tgl)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="bukaDetailMuatan('${escHtml(bp.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A]">${escHtml(bp.idMuatan)}</button>
+                ${bp.foto && String(bp.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(bp.foto)}" data-title="Nota Timbang Petani · ${escHtml(bp.idMuatan)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info cursor-pointer">Nota</button>` : ''}
+              </div>
+            </div>
+            <div class="flex gap-2 items-center">
+              <input type="text" inputmode="numeric" value="${bp.hargaBeliAcuan > 0 ? Math.round(bp.hargaBeliAcuan).toLocaleString('id-ID') : ''}" data-beli-id="${escHtml(bp.idMuatan)}" oninput="formatInputRibuan(this); previewInlineFromInput(this, ${Number(bp.netto || 0)})" onkeydown="if(event.key==='Enter'){ const btn=this.closest('.card').querySelector('.btn-kunci-inline'); if(btn) btn.click(); }" placeholder="Harga Beli Putus / Kg" class="inp-harga-inline flex-1 border border-slate-300 px-3 py-2 rounded-xl num font-bold bg-white">
+              <button type="button" data-id="${escHtml(bp.idMuatan)}" data-berat="${Number(bp.netto || 0)}" data-sup="${escHtml(bp.supplier)}" data-grade="${escHtml(bp.gradeAwal || '')}" onclick="submitHargaBeliPutusBtn_(this)" class="btn-kunci-inline min-h-[44px] px-4 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-bold text-xs shrink-0">Tetapkan</button>
+            </div>
+            <div class="prev-subtotal-inline text-xs text-slate-600 num">Sesuai berat timbang petani (${bp.netto} kg). Susut di pembeli tidak mengurangi nota petani.</div>
+          </div>
+        `).join('')}
+        ${list.length ? '<div class="md:col-span-2 pt-3 border-t border-slate-200 font-extrabold text-xs text-slate-700 uppercase tracking-wide">Ikut Hasil Bongkar — Per Grade (' + list.length + ')</div>' : ''}
+      ` : '';
+      document.getElementById('listPendingBeli').innerHTML = bpHtml + (list.length ? list.map(b => `
         <div class="card p-4 border-l-4 border-l-[#1E3A8A] space-y-2.5">
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
@@ -4783,7 +4829,7 @@ const SVG_ICO = {
           </div>
           <div class="prev-subtotal-inline text-xs text-slate-600 num">Ketik harga beli/Kg lalu klik Tetapkan, atau klik Rp 0 (BS) jika ditanggung pemasok.</div>
         </div>
-      `).join('') : (mgList.length ? '' : '<div class="md:col-span-2 card p-6 text-center text-xs font-semibold text-blue-800">Semua barang sudah memiliki harga beli pemasok.</div>');
+      `).join('') : ((bpList.length || mgList.length) ? '' : '<div class="md:col-span-2 card p-6 text-center text-xs font-semibold text-blue-800">Semua barang sudah memiliki harga beli pemasok.</div>'));
 
       if (mgList.length) {
         document.getElementById('listPendingBeli').innerHTML += `
@@ -4800,6 +4846,49 @@ const SVG_ICO = {
           `).join('')}
         `;
       }
+    }
+
+    async function submitHargaBeliPutusBtn_(btn) {
+      const idMuatan = btn.dataset.id;
+      const lockKey = 'beliPutus_' + idMuatan;
+      if (activeSubmitLocks[lockKey]) return;
+      const berat = Number(btn.dataset.berat || 0);
+      const sup = btn.dataset.sup || '-';
+      const grade = btn.dataset.grade || '';
+      const inp = btn.closest('.card')?.querySelector('.inp-harga-inline');
+      const hargaBeli = parseRibuan(inp ? inp.value : '');
+      if (hargaBeli <= 0) return showToast('warn', 'Harga beli putus per Kg wajib lebih dari Rp 0.');
+
+      const total = Math.round(berat * hargaBeli);
+      const ok = await askConfirm(
+        'Konfirmasi Harga Beli Putus',
+        'Utang pemasok terkunci sesuai timbang petani dan Nota Pemasok langsung siap dicetak. Hasil sortir di pembeli tidak akan membuat tagihan beli ganda.',
+        [
+          ['No. Kiriman', idMuatan],
+          ['Pemasok', sup],
+          ['Berat & Grade', `${berat} kg${grade && grade !== 'Campur (Belum Sortir)' ? ' · ' + grade : ''}`],
+          ['Total Beli Putus', `${formatRp(hargaBeli)}/kg = ${formatRp(total)}`]
+        ],
+        'Ya, Tetapkan Beli Putus'
+      );
+      if (!ok) return;
+
+      callServerSafe_({
+        lockKey: lockKey,
+        btn: btn,
+        btnBusyText: 'Menyimpan...',
+        loaderTitle: 'Menyimpan beli putus',
+        loaderSub: 'Memperbarui Buku Saldo Pemasok...',
+        method: 'tetapkanHargaBeliPutus',
+        args: [{ idMuatan: idMuatan, hargaBeli: hargaBeli }, currentUser.token],
+        fallbackErr: 'Gagal menetapkan harga beli putus',
+        onSuccess: async res => {
+          if (!res || !res.success) { hideLoader(); return showToast('error', (res && res.message) || 'Gagal.'); }
+          await loadData(true);
+          hideLoader();
+          showToast('success', `Beli Putus ${sup} ditetapkan (${formatRp(total)}). Nota Pemasok siap dicetak.`);
+        }
+      });
     }
 
     async function submitHargaBeliSortirBtn(btn, isNolBs = false) {
@@ -6723,10 +6812,12 @@ const SVG_ICO = {
       const tglTransaksi = isSupir ? '' : (document.getElementById('mTanggal')?.value || todayIso);
       if (!isSupir && tglTransaksi > todayIso) return showToast('warn', 'Tanggal transaksi tidak boleh melebihi hari ini.');
 
-      const payload = { reqId: getReqId('muatan'), tglTransaksi, alur, jalur, infoEkspedisi, asalPetani, tujuanAwal, items, fotoBase64, langsungTotalan, custSplits };
+      const basisBeli = isGC ? 'IKUT_BONGKAR' : (document.getElementById('mBasisBeli')?.value || 'IKUT_BONGKAR');
+      const payload = { reqId: getReqId('muatan'), tglTransaksi, alur, jalur, basisBeli, infoEkspedisi, asalPetani, tujuanAwal, items, fotoBase64, langsungTotalan, custSplits };
       const confRows = [
         ...(!isSupir ? [['Tanggal Transaksi', formatDdMmmYyyy(tglTransaksi) + (tglTransaksi < todayIso ? ' (Input Mundur)' : '')]] : []),
         ['Alur', isPG ? `${asalPetani} → GUDANG SENDIRI` : `${asalPetani} → ${tujuanAwal || custSplits.map(c => c.customer).join(', ')}`],
+        ...(!isGC && basisBeli === 'BELI_PUTUS' ? [['Dasar Nota Pemasok', 'Beli Putus (Sesuai Timbang Petani)']] : []),
         ...items.map((it, idx) => {
           const gLbl = (it.gradeAwal && it.gradeAwal !== 'Campur (Belum Sortir)') ? ` [${it.gradeAwal}]` : '';
           return [
@@ -6777,6 +6868,7 @@ const SVG_ICO = {
           if (document.getElementById('mKomoditasBaru')) document.getElementById('mKomoditasBaru').value = '';
           if (document.getElementById('mKomoditas')) document.getElementById('mKomoditas').value = '';
           if (document.getElementById('mGradeAwal')) document.getElementById('mGradeAwal').value = 'Campur (Belum Sortir)';
+          if (document.getElementById('mBasisBeli')) document.getElementById('mBasisBeli').value = 'IKUT_BONGKAR';
           setMuatAlur_('');
           toggleLangsungTotalanUI_();
           clearFotoPreview('mFotoData');
@@ -6964,7 +7056,7 @@ const SVG_ICO = {
           hideLoader();
           showToast('success', `${res.count} baris hasil sortir berhasil disimpan.`);
           const hasPendJual = (appData.pendingHargaList || []).length > 0;
-          const hasPendBeli = ((appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length) > 0;
+          const hasPendBeli = ((appData.pendingBeliPutusList || []).length + (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length) > 0;
           switchSortirSub(hasPendJual ? 'PENDING' : (hasPendBeli ? 'BELI' : 'RIWAYAT'));
           if (lanjutBs) bukaDetailMuatan(idMuatan, true);
         }
@@ -7376,7 +7468,8 @@ const SVG_ICO = {
           const isOwnerView = currentUser.role === 'OWNER';
           if (!isSupirView && !isGudangAsal && sum && sum.adaPendingBeli) {
             const firstPendBeli = (res.sortirList || []).find(s => !String(s.idSortir).startsWith('VOID-') && s.statusHargaBeli === 'PENDING');
-            quickBtns.push(`<button type="button" onclick="openShortcut('PENDING_BELI','${escHtml(firstPendBeli ? firstPendBeli.idSortir : '')}')" class="min-h-[40px] px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-bold">Isi Harga Beli</button>`);
+            const targetBeliId = m.basisBeli === 'BELI_PUTUS' ? m.id : (firstPendBeli ? firstPendBeli.idSortir : '');
+            quickBtns.push(`<button type="button" onclick="openShortcut('PENDING_BELI','${escHtml(targetBeliId)}')" class="min-h-[40px] px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-bold">${m.basisBeli === 'BELI_PUTUS' ? 'Isi Harga Beli Putus' : 'Isi Harga Beli'}</button>`);
           }
           if (!isSupirView && !isMasukGdg && !String(m.status).includes('OTW')) {
             quickBtns.push(`<button type="button" onclick="bukaModalPotBs()" class="min-h-[40px] px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Bagi / Potong BS</button>`);
@@ -7604,11 +7697,12 @@ const SVG_ICO = {
                 ${!isMasukGdg && sum.adaPendingJual ? '<div class="text-[10px] text-amber-800 font-bold">Sebagian harga jual belum keluar</div>' : ''}
               </div>
               <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div class="text-[11px] font-bold text-slate-600">Pembelian Pemasok</div>
+                <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5"><span>Pembelian Pemasok</span>${m.basisBeli === 'BELI_PUTUS' ? '<span class="badge bg-indigo-100 text-indigo-800 border-indigo-300">Beli Putus</span>' : ''}</div>
                 <div class="text-base font-extrabold text-slate-900 num">${m.totalBeli > 0 ? formatRp(Math.max(0, m.totalBeli - Number(sum.totalPotonganBs || 0))) : (isGudangAsal ? 'Stok Gudang' : 'Belum Ada Harga')}</div>
                 ${m.hargaBeli > 0 ? `<div class="text-[10px] text-slate-500 num">@ ${formatRp(m.hargaBeli)} / kg${Number(sum.totalPotonganBs || 0) > 0 ? ` · <span class="text-red-700 font-bold">Pot. BS -${formatRp(sum.totalPotonganBs)}</span>` : ''}</div>` : (Number(sum.totalBeratPotPem || 0) > 0 ? `<div class="text-[10px] text-amber-800 font-bold num">Pot. BS Pemasok: ${sum.totalBeratPotPem} kg (menunggu harga beli)</div>` : '')}
                 ${!isGudangAsal && m.totalBeli > 0 ? `
                   <div class="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
+                    ${m.basisBeli === 'BELI_PUTUS' ? `<button type="button" data-id="${escHtml(m.id)}" data-muatan="${escHtml(m.id)}" data-pihak="${escHtml(m.asal)}" data-info="${escHtml(m.komoditas)} (Beli Putus)" data-berat="${Number(m.netto || 0)}" data-harga="${Number(m.hargaBeli || 0)}" data-subtotal="${Number(m.totalBeli || 0)}" onclick="bukaModalKoreksi('EDIT_HARGA_BELI', this.dataset)" class="text-[11px] font-bold text-[#1E3A8A] underline">Ubah Berat/Harga</button>` : ''}
                     <button type="button" data-id="${escHtml(m.id)}" data-info="${escHtml(m.asal)} · ${formatRp(m.totalBeli)}" onclick="bukaModalKoreksi('RESET_BELI', this.dataset)" class="text-[11px] font-bold text-red-700 underline">Reset Harga Beli</button>
                   </div>
                 ` : ''}
@@ -8935,7 +9029,9 @@ const SVG_ICO = {
           return `<tr><td colspan="4">Potongan BS (${infoKg}${infoHrg}, porsi Pemasok ${p.persenPemasok}%) — ${escHtml(p.catatan)}</td><td style="text-align:right; color:#b91c1c; font-weight:700;">-${formatRp(p.potongPemasok)}</td></tr>`;
         })
         .join('');
-      const adaPendingBeliNota = (lastDetailMuatan.sortirList || []).some(s => !String(s.idSortir).startsWith('VOID-') && s.statusHargaBeli === 'PENDING');
+      const isBeliPutusNota = m.basisBeli === 'BELI_PUTUS';
+      const adaPendingBeliNota = !isBeliPutusNota && (lastDetailMuatan.sortirList || []).some(s => !String(s.idSortir).startsWith('VOID-') && s.statusHargaBeli === 'PENDING');
+      const gAwalNota = (m.gradeAwal && m.gradeAwal !== 'Campur (Belum Sortir)') ? ` · ${m.gradeAwal}` : '';
       const bersihHak = m.totalBeli - ongkir - potBs;
       const kop = buildKopDocHtml_('NOTA PEMBELIAN PEMASOK', `No. Nota: <b>BL-${escHtml(m.id)}</b><br>Tgl Kirim: <b>${escHtml(m.tgl)}</b>`);
       const body = `
@@ -8948,7 +9044,7 @@ const SVG_ICO = {
           <thead><tr><th>Komoditas & Grade</th><th>Rincian / Acuan</th><th style="text-align:right;">Berat Diakui</th><th style="text-align:right;">Harga Beli / Kg</th><th style="text-align:right;">Total (Rp)</th></tr></thead>
           <tbody>
             ${(() => {
-              const beliRows = (lastDetailMuatan.sortirList || []).filter(s => !String(s.idSortir).startsWith('VOID-') && String(s.customer).toUpperCase() !== 'GUDANG SENDIRI' && (s.statusHargaBeli === 'LUNAS' || s.statusHargaBeli === 'NOL_BS'));
+              const beliRows = isBeliPutusNota ? [] : (lastDetailMuatan.sortirList || []).filter(s => !String(s.idSortir).startsWith('VOID-') && String(s.customer).toUpperCase() !== 'GUDANG SENDIRI' && (s.statusHargaBeli === 'LUNAS' || s.statusHargaBeli === 'NOL_BS'));
               if (beliRows.length) {
                 return beliRows.map(s => `
                   <tr>
@@ -8962,8 +9058,8 @@ const SVG_ICO = {
               }
               return `
                 <tr>
-                  <td><b>${escHtml(m.komoditas)}</b></td>
-                  <td>Kotor ${m.bruto} kg · ${m.coli} ${escHtml(m.kemasan)} · Potong -${m.potongan} kg</td>
+                  <td><b>${escHtml(m.komoditas)}</b>${gAwalNota ? escHtml(gAwalNota) : ''}</td>
+                  <td>${isBeliPutusNota ? 'Beli Putus (Timbang Petani) · ' : ''}Kotor ${m.bruto} kg · ${m.coli} ${escHtml(m.kemasan)} · Potong -${m.potongan} kg</td>
                   <td style="text-align:right; font-weight:700;">${m.netto} kg</td>
                   <td style="text-align:right;">${formatRp(m.hargaBeli)}</td>
                   <td style="text-align:right; font-weight:700;">${formatRp(m.totalBeli)}</td>
@@ -8984,12 +9080,12 @@ const SVG_ICO = {
         </div>
         <div class="foot"><span>Nilai tercatat otomatis di Buku Saldo Pemasok.</span><span>Dicetak ${formatDdMmmYyyy(getWibIsoDate(0))} WIB</span></div>
       `;
-      const beliRowsWa = (lastDetailMuatan.sortirList || []).filter(s =>
+      const beliRowsWa = isBeliPutusNota ? [] : (lastDetailMuatan.sortirList || []).filter(s =>
         !String(s.idSortir).startsWith('VOID-') && String(s.customer).toUpperCase() !== 'GUDANG SENDIRI' && (s.statusHargaBeli === 'LUNAS' || s.statusHargaBeli === 'NOL_BS')
       );
       const waDetailLines = beliRowsWa.length
         ? beliRowsWa.map(s => `• ${m.komoditas} ${s.grade}: ${s.berat} kg × ${s.statusHargaBeli === 'NOL_BS' ? 'Rp 0 (BS)' : formatRp(s.hargaBeli)} = ${formatRp(s.subtotalBeli)}`)
-        : [`• ${m.komoditas}: ${m.netto} kg × ${formatRp(m.hargaBeli)} = ${formatRp(m.totalBeli)}`];
+        : [`• ${m.komoditas}${gAwalNota}: ${m.netto} kg × ${formatRp(m.hargaBeli)} = ${formatRp(m.totalBeli)}`];
       const waLines = [
         `*NOTA PEMBELIAN — ${companyProfile.nama}*`,
         `No. Nota: *BL-${m.id}*`,
@@ -10115,6 +10211,11 @@ const SVG_ICO = {
       if (document.getElementById('emGradeAwal')) {
         document.getElementById('emGradeAwal').value = (m.gradeAwal && m.gradeAwal !== '') ? m.gradeAwal : 'Campur (Belum Sortir)';
       }
+      const emBasis = document.getElementById('emBasisBeli');
+      if (emBasis) {
+        emBasis.value = m.basisBeli === 'BELI_PUTUS' ? 'BELI_PUTUS' : 'IKUT_BONGKAR';
+        emBasis.disabled = Number(m.totalBeli || 0) > 0;
+      }
       document.getElementById('emKemasan').value = m.kemasan || 'Karung';
       document.getElementById('emBruto').value = m.bruto || 0;
       document.getElementById('emColi').value = m.coli || 0;
@@ -10157,6 +10258,7 @@ const SVG_ICO = {
       document.getElementById('emJalurBlock')?.classList.toggle('hidden', isPG);
       document.getElementById('emTujuanWrap')?.classList.toggle('hidden', isPG);
       document.getElementById('emHargaJualCol')?.classList.toggle('hidden', isPG);
+      document.getElementById('emBasisBeliWrap')?.classList.toggle('hidden', isGC);
       document.getElementById('emAsal').closest('div')?.classList.toggle('hidden', isGC);
       document.getElementById('emHargaBeli').closest('div')?.classList.toggle('hidden', isGC);
       const tInp = document.getElementById('emTujuan');
@@ -10193,6 +10295,7 @@ const SVG_ICO = {
         tujuanAwal: tujuanAwal,
         komoditas: document.getElementById('emKomoditas').value,
         gradeAwal: document.getElementById('emGradeAwal')?.value || 'Campur (Belum Sortir)',
+        basisBeli: document.getElementById('emBasisBeli')?.value || 'IKUT_BONGKAR',
         kemasan: document.getElementById('emKemasan').value,
         bruto: Number(document.getElementById('emBruto').value),
         coli: Number(document.getElementById('emColi').value),
