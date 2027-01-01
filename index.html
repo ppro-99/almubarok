@@ -1355,6 +1355,17 @@
                         <input type="text" id="mKomoditasBaru" oninput="onInputMuatKomoditasBaru_(); saveMuatDraft_()" placeholder="Contoh: Ori 212 (atau tulis Umum)" class="w-full border border-amber-300 px-2.5 py-1.5 rounded-xl bg-white font-bold text-xs">
                         <p class="text-[10.5px] text-amber-900">Surat Jalan tetap langsung jadi; Admin/Owner akan membakukan namanya nanti.</p>
                       </div>
+                      <div>
+                        <label for="mGradeAwal" class="block text-[11px] font-bold text-slate-700 mb-0.5">Grade Awal (Opsional · jika sudah disortir di tempat beli)</label>
+                        <select id="mGradeAwal" onchange="resetReqId('muatan'); saveMuatDraft_()" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-semibold text-xs text-slate-800">
+                          <option value="Campur (Belum Sortir)">Campur (Belum Sortir)</option>
+                          <option value="G1 (Super)">G1 (Super)</option>
+                          <option value="G2 (TG)">G2 (TG)</option>
+                          <option value="BS">BS</option>
+                          <option value="Brindil">Brindil</option>
+                          <option value="Sisa Serut">Sisa Serut</option>
+                        </select>
+                      </div>
                     </div>
 
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
@@ -2610,10 +2621,21 @@
             <input type="text" id="emTujuan" list="dbMitraOptions" class="w-full border border-slate-300 px-3 py-2 rounded-xl bg-white">
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <div class="col-span-2 sm:col-span-1">
             <label for="emKomoditas" class="block font-bold text-slate-700 mb-1">Komoditas</label>
             <select id="emKomoditas" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-bold"></select>
+          </div>
+          <div>
+            <label for="emGradeAwal" class="block font-bold text-slate-700 mb-1">Grade Awal</label>
+            <select id="emGradeAwal" class="w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-semibold">
+              <option value="Campur (Belum Sortir)">Campur (Belum Sortir)</option>
+              <option value="G1 (Super)">G1 (Super)</option>
+              <option value="G2 (TG)">G2 (TG)</option>
+              <option value="BS">BS</option>
+              <option value="Brindil">Brindil</option>
+              <option value="Sisa Serut">Sisa Serut</option>
+            </select>
           </div>
           <div>
             <label for="emKemasan" class="block font-bold text-slate-700 mb-1">Wadah</label>
@@ -3524,6 +3546,7 @@ const SVG_ICO = {
         if (el) el.value = '';
       });
       if (document.getElementById('mKemasan')) document.getElementById('mKemasan').value = 'Karung';
+      if (document.getElementById('mGradeAwal')) document.getElementById('mGradeAwal').value = 'Campur (Belum Sortir)';
       const mxW = document.getElementById('mExtraItemsWrap'); if (mxW) mxW.innerHTML = '';
       const csW = document.getElementById('mCustSplitRows'); if (csW) csW.innerHTML = '';
       if (document.getElementById('chkLangsungTotalan')) document.getElementById('chkLangsungTotalan').checked = false;
@@ -3541,6 +3564,7 @@ const SVG_ICO = {
           varietas: r.querySelector('.mx-var')?.value || '',
           baru: r.querySelector('.mx-baru')?.value || '',
           kom: r.querySelector('.mx-kom')?.value || '',
+          gradeAwal: r.querySelector('.mx-grade')?.value || 'Campur (Belum Sortir)',
           kemasan: r.querySelector('.mx-kemasan')?.value || 'Karung',
           berat: r.querySelector('.mx-berat')?.value || '',
           coli: r.querySelector('.mx-coli')?.value || '',
@@ -3554,6 +3578,7 @@ const SVG_ICO = {
           varietas: document.getElementById('mVarietas')?.value || '',
           komoditasBaru: document.getElementById('mKomoditasBaru')?.value || '',
           komoditas: document.getElementById('mKomoditas').value,
+          gradeAwal: document.getElementById('mGradeAwal')?.value || 'Campur (Belum Sortir)',
           asal: document.getElementById('mAsal').value,
           tujuan: document.getElementById('mTujuan').value,
           berat: document.getElementById('mBerat').value,
@@ -3589,6 +3614,7 @@ const SVG_ICO = {
         if (d.tujuan !== undefined) document.getElementById('mTujuan').value = d.tujuan;
         if (d.berat !== undefined) document.getElementById('mBerat').value = d.berat;
         if (d.kemasan) document.getElementById('mKemasan').value = d.kemasan;
+        if (d.gradeAwal && document.getElementById('mGradeAwal')) document.getElementById('mGradeAwal').value = d.gradeAwal;
         if (d.coli !== undefined) document.getElementById('mJmlColi').value = d.coli;
         if (d.potongan !== undefined && d.potongan !== '') document.getElementById('mPotongan').value = d.potongan;
         const mxW = document.getElementById('mExtraItemsWrap');
@@ -3847,20 +3873,24 @@ const SVG_ICO = {
         let totNetto = Math.max(0, b - p);
         let totWadah = c;
         const extraRows = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')];
+        const g1Val = document.getElementById('mGradeAwal')?.value || '';
+        const g1Tag = (g1Val && g1Val !== 'Campur (Belum Sortir)') ? ` · ${escHtml(g1Val)}` : '';
         const extraLines = extraRows.map((r, i) => {
           const k = r.querySelector('.mx-kom')?.value || '-';
+          const eg = r.querySelector('.mx-grade')?.value || '';
+          const egTag = (eg && eg !== 'Campur (Belum Sortir)') ? ` · ${escHtml(eg)}` : '';
           const eb = Number(r.querySelector('.mx-berat')?.value || 0);
           const ec = Number(r.querySelector('.mx-coli')?.value || 0);
           const ep = Number(r.querySelector('.mx-pot')?.value || 0);
           const en = Math.max(0, eb - ep);
           totNetto += en;
           totWadah += ec;
-          return `<div>#${i + 2} <b>${escHtml(formatKomoditasVisual_(k))}</b> · ${ec} wadah · <b>Bersih ${en.toFixed(1)} kg</b></div>`;
+          return `<div>#${i + 2} <b>${escHtml(formatKomoditasVisual_(k))}${egTag}</b> · ${ec} wadah · <b>Bersih ${en.toFixed(1)} kg</b></div>`;
         }).join('');
         document.getElementById('mWizSummary').innerHTML = `
           <div class="font-extrabold text-[#1E3A8A]">Ringkasan (${alurLbl})</div>
           <div>${muatAlur === 'GUDANG_CUSTOMER' ? 'GUDANG SENDIRI' : escHtml(document.getElementById('mAsal').value.trim())} → <b>${muatAlur === 'PEMASOK_GUDANG' ? 'GUDANG SENDIRI' : escHtml(document.getElementById('mTujuan').value.trim())}</b></div>
-          <div>#1 <b>${escHtml(formatKomoditasVisual_(document.getElementById('mKomoditas').value))}</b> · ${c} wadah · <b>Bersih ${(b - p).toFixed(1)} kg</b></div>
+          <div>#1 <b>${escHtml(formatKomoditasVisual_(document.getElementById('mKomoditas').value))}${g1Tag}</b> · ${c} wadah · <b>Bersih ${(b - p).toFixed(1)} kg</b></div>
           ${extraLines}
           ${extraRows.length ? `<div class="pt-1.5 border-t border-slate-300 font-extrabold text-[#1E3A8A]">Total Truk (${extraRows.length + 1} jenis · ${totWadah} wadah): ${totNetto.toFixed(1)} kg</div>` : ''}
         `;
@@ -5142,6 +5172,17 @@ const SVG_ICO = {
           <label class="block text-[10.5px] font-extrabold text-amber-950">Tulis Nama Varietas / Komoditas Baru <span class="req-star">*</span></label>
           <input type="text" oninput="onInputExtraBaru_(this); saveMuatDraft_()" placeholder="Contoh: Ori 212" class="mx-baru w-full border border-amber-300 px-2.5 py-1.5 rounded-xl bg-white font-bold text-xs">
         </div>
+        <div>
+          <label class="block text-[10.5px] font-bold text-slate-700 mb-0.5">Grade Awal (Opsional)</label>
+          <select onchange="resetReqId('muatan'); saveMuatDraft_()" class="mx-grade w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white font-semibold text-xs text-slate-800">
+            <option value="Campur (Belum Sortir)">Campur (Belum Sortir)</option>
+            <option value="G1 (Super)">G1 (Super)</option>
+            <option value="G2 (TG)">G2 (TG)</option>
+            <option value="BS">BS</option>
+            <option value="Brindil">Brindil</option>
+            <option value="Sisa Serut">Sisa Serut</option>
+          </select>
+        </div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
           <div>
             <label class="block text-[10.5px] font-bold text-slate-700 mb-0.5">Berat Kotor (Kg) <span class="req-star">*</span></label>
@@ -5181,6 +5222,7 @@ const SVG_ICO = {
       row.querySelector('.mx-kemasan').value = defKem;
       populateExtraRowCascade_(row, preset);
       if (preset) {
+        if (preset.gradeAwal) row.querySelector('.mx-grade').value = preset.gradeAwal;
         if (preset.berat !== undefined) row.querySelector('.mx-berat').value = preset.berat;
         if (preset.coli !== undefined) row.querySelector('.mx-coli').value = preset.coli;
         if (preset.pot !== undefined) row.querySelector('.mx-pot').value = preset.pot;
@@ -5922,6 +5964,11 @@ const SVG_ICO = {
           const firstCust = document.querySelector('#sortirRowsContainer .row-cust');
           if (firstCust && !firstCust.value.trim() && Array.isArray(m.pembeliList) && m.pembeliList.length === 1) firstCust.value = m.pembeliList[0];
         }
+        const firstGrade = document.querySelector('#sortirRowsContainer .row-grade');
+        const firstBerat = document.querySelector('#sortirRowsContainer .row-berat');
+        if (firstGrade && (!firstBerat || !firstBerat.value) && m.gradeAwal && m.gradeAwal !== 'Campur (Belum Sortir)' && [...firstGrade.options].some(o => o.value === m.gradeAwal)) {
+          firstGrade.value = m.gradeAwal;
+        }
         const firstHarga = document.querySelector('#sortirRowsContainer .row-harga');
         const acuan = isMG ? Number(m.hargaBeliAcuan || 0) : Number(m.hargaJualAcuan || 0);
         if (firstHarga && !firstHarga.value.trim() && acuan > 0) {
@@ -6639,13 +6686,15 @@ const SVG_ICO = {
       const hBeliUtama = (isSupir || isGC) ? 0 : parseRibuan(document.getElementById('mHargaBeliAwal')?.value || '');
       const hJualUtama = (isSupir || isPG) ? 0 : parseRibuan(document.getElementById('mHargaJualAwal')?.value || '');
       const katUtama = document.getElementById('mKategoriAktif')?.value || '';
-      const items = [{ komoditas: komUtama, kategori: katUtama, beratBerangkat: brUtama, jenisKemasan: kemUtama, jmlColi: clUtama, potonganColi: potUtama, hargaBeli: hBeliUtama, hargaJual: hJualUtama }];
+      const gradeUtama = document.getElementById('mGradeAwal')?.value || 'Campur (Belum Sortir)';
+      const items = [{ komoditas: komUtama, kategori: katUtama, gradeAwal: gradeUtama, beratBerangkat: brUtama, jenisKemasan: kemUtama, jmlColi: clUtama, potonganColi: potUtama, hargaBeli: hBeliUtama, hargaJual: hJualUtama }];
 
       const extraRows = [...document.querySelectorAll('#mExtraItemsWrap .mx-row')];
       for (let i = 0; i < extraRows.length; i++) {
         const r = extraRows[i];
         const kom = r.querySelector('.mx-kom').value;
         const kat = r.querySelector('.mx-kat-aktif')?.value || '';
+        const grd = r.querySelector('.mx-grade')?.value || 'Campur (Belum Sortir)';
         const br = Number(r.querySelector('.mx-berat').value);
         const kem = r.querySelector('.mx-kemasan').value;
         const cl = Number(r.querySelector('.mx-coli').value);
@@ -6655,7 +6704,7 @@ const SVG_ICO = {
         if (!kom || isNaN(br) || br <= 0 || isNaN(cl) || cl <= 0 || isNaN(pot) || pot < 0 || pot >= br) {
           return showToast('warn', `Barang #${i + 2}: Pastikan Jenis & Varietas, Kotor (>0), Wadah (>0), dan Potongan valid.`);
         }
-        items.push({ komoditas: kom, kategori: kat, beratBerangkat: br, jenisKemasan: kem, jmlColi: cl, potonganColi: pot, hargaBeli: hb, hargaJual: hj });
+        items.push({ komoditas: kom, kategori: kat, gradeAwal: grd, beratBerangkat: br, jenisKemasan: kem, jmlColi: cl, potonganColi: pot, hargaBeli: hb, hargaJual: hj });
       }
 
       // Cek stok gudang di sisi klien untuk Gudang -> Customer (Admin/Owner)
@@ -6678,10 +6727,13 @@ const SVG_ICO = {
       const confRows = [
         ...(!isSupir ? [['Tanggal Transaksi', formatDdMmmYyyy(tglTransaksi) + (tglTransaksi < todayIso ? ' (Input Mundur)' : '')]] : []),
         ['Alur', isPG ? `${asalPetani} → GUDANG SENDIRI` : `${asalPetani} → ${tujuanAwal || custSplits.map(c => c.customer).join(', ')}`],
-        ...items.map((it, idx) => [
-          items.length > 1 ? `Jenis ${idx + 1}: ${it.komoditas}` : `Komoditas: ${it.komoditas}`,
-          `Bersih ${(it.beratBerangkat - it.potonganColi).toFixed(1)} kg (${it.jmlColi} ${it.jenisKemasan})`
-        ]),
+        ...items.map((it, idx) => {
+          const gLbl = (it.gradeAwal && it.gradeAwal !== 'Campur (Belum Sortir)') ? ` [${it.gradeAwal}]` : '';
+          return [
+            items.length > 1 ? `Jenis ${idx + 1}: ${it.komoditas}${gLbl}` : `Komoditas: ${it.komoditas}${gLbl}`,
+            `Bersih ${(it.beratBerangkat - it.potonganColi).toFixed(1)} kg (${it.jmlColi} ${it.jenisKemasan})`
+          ];
+        }),
         ...(langsungTotalan ? [['Mode Totalan', custSplits.length ? `Langsung Totalan (${custSplits.length} Customer)` : 'Langsung Totalan Sekarang']] : [])
       ];
 
@@ -6724,6 +6776,7 @@ const SVG_ICO = {
           if (document.getElementById('mKategoriAktif')) document.getElementById('mKategoriAktif').value = '';
           if (document.getElementById('mKomoditasBaru')) document.getElementById('mKomoditasBaru').value = '';
           if (document.getElementById('mKomoditas')) document.getElementById('mKomoditas').value = '';
+          if (document.getElementById('mGradeAwal')) document.getElementById('mGradeAwal').value = 'Campur (Belum Sortir)';
           setMuatAlur_('');
           toggleLangsungTotalanUI_();
           clearFotoPreview('mFotoData');
@@ -7306,7 +7359,8 @@ const SVG_ICO = {
           const isMasukGdg = m.tipeAlur === 'PEMASOK_GUDANG';
           const isGudangAsal = m.tipeAlur === 'GUDANG_CUSTOMER' || String(m.asal).trim().toUpperCase() === 'GUDANG SENDIRI';
           const sisaBelumSortir = Number((Number(m.netto || 0) - Number(m.tersortir || 0)).toFixed(1));
-          document.getElementById('detailMuatanTitle').innerText = `${m.id} · ${formatKomoditasVisual_(m.komoditas, false)}`;
+          const gAwalTitle = (m.gradeAwal && m.gradeAwal !== 'Campur (Belum Sortir)') ? ` · ${m.gradeAwal}` : '';
+          document.getElementById('detailMuatanTitle').innerText = `${m.id} · ${formatKomoditasVisual_(m.komoditas, false)}${gAwalTitle}`;
 
           // Tombol tindakan cepat kontekstual (ringkas & seragam)
           const quickBtns = [];
@@ -8483,8 +8537,9 @@ const SVG_ICO = {
       const noTruk = isMulti ? m.id.slice(0, -1) + ` (${items.length} Jenis)` : m.id;
       const ekspLine = m.infoEkspedisi ? `Ekspedisi / Pengangkut: *${m.infoEkspedisi}*` : '';
       const itemLines = items.map(it => {
+        const gTxt = (it.gradeAwal && it.gradeAwal !== 'Campur (Belum Sortir)') ? ` [${it.gradeAwal}]` : '';
         const est = (it.coliEstafet !== null && it.coliEstafet !== undefined) ? ` (Estafet fisik: ${it.coliEstafet})` : '';
-        return `• *${it.komoditas}*: ${it.coli} ${it.kemasan}${est} | Kotor ${it.bruto} kg (-${it.potongan} kg) = *Bersih ${it.netto} kg*`;
+        return `• *${it.komoditas}${gTxt}*: ${it.coli} ${it.kemasan}${est} | Kotor ${it.bruto} kg (-${it.potongan} kg) = *Bersih ${it.netto} kg*`;
       });
       const totNetto = items.reduce((a, b) => a + Number(b.netto || 0), 0);
       return [
@@ -8664,7 +8719,7 @@ const SVG_ICO = {
         .filter(x => String(x.id || '').startsWith(base) && /^[A-Z]$/.test(String(x.id).slice(base.length)))
         .sort((a, b) => String(a.id).localeCompare(String(b.id)))
         .map(x => ({
-          id: x.id, komoditas: x.komoditas, coli: x.coli, kemasan: x.kemasan,
+          id: x.id, komoditas: x.komoditas, gradeAwal: x.gradeAwal || '', coli: x.coli, kemasan: x.kemasan,
           bruto: Number(x.bruto || 0), potongan: Number(x.potongan || 0), netto: Number(x.beratAwal || 0),
           coliEstafet: x.id === m.id ? m.coliEstafet : null
         }));
@@ -8680,15 +8735,17 @@ const SVG_ICO = {
       const totBruto = items.reduce((a, b) => a + Number(b.bruto || 0), 0);
       const totPot = items.reduce((a, b) => a + Number(b.potongan || 0), 0);
       const totNetto = items.reduce((a, b) => a + Number(b.netto || 0), 0);
-      const rowsHtml = items.map(it => `
+      const rowsHtml = items.map(it => {
+        const gLbl = (it.gradeAwal && it.gradeAwal !== 'Campur (Belum Sortir)') ? ` · <span style="color:#1E3A8A;font-weight:700;">${escHtml(it.gradeAwal)}</span>` : '';
+        return `
         <tr>
-          <td><b>${escHtml(it.komoditas)}</b>${isMulti ? ` <span style="font-size:10px;color:#64748b;">(${escHtml(it.id)})</span>` : ''}</td>
+          <td><b>${escHtml(it.komoditas)}</b>${gLbl}${isMulti ? ` <span style="font-size:10px;color:#64748b;">(${escHtml(it.id)})</span>` : ''}</td>
           <td>${it.coli} ${escHtml(it.kemasan)}${it.coliEstafet !== null && it.coliEstafet !== undefined ? ` (Estafet fisik: ${it.coliEstafet})` : ''}</td>
           <td style="text-align:right;">${it.bruto} kg</td>
           <td style="text-align:right;">-${it.potongan} kg</td>
           <td style="text-align:right; font-weight:800;">${it.netto} kg</td>
         </tr>
-      `).join('');
+      `; }).join('');
       const totRowHtml = isMulti ? `
         <tr class="tot-row">
           <td colspan="2">TOTAL MUATAN TRUK (${items.length} JENIS)</td>
@@ -10055,6 +10112,9 @@ const SVG_ICO = {
         emKomSel.insertAdjacentHTML('afterbegin', `<option value="${escHtml(m.komoditas)}" selected>${escHtml(m.komoditas)} (Nama Lama)</option>`);
       }
       emKomSel.value = m.komoditas || '';
+      if (document.getElementById('emGradeAwal')) {
+        document.getElementById('emGradeAwal').value = (m.gradeAwal && m.gradeAwal !== '') ? m.gradeAwal : 'Campur (Belum Sortir)';
+      }
       document.getElementById('emKemasan').value = m.kemasan || 'Karung';
       document.getElementById('emBruto').value = m.bruto || 0;
       document.getElementById('emColi').value = m.coli || 0;
@@ -10132,6 +10192,7 @@ const SVG_ICO = {
         asalPetani: document.getElementById('emAsal').value.trim(),
         tujuanAwal: tujuanAwal,
         komoditas: document.getElementById('emKomoditas').value,
+        gradeAwal: document.getElementById('emGradeAwal')?.value || 'Campur (Belum Sortir)',
         kemasan: document.getElementById('emKemasan').value,
         bruto: Number(document.getElementById('emBruto').value),
         coli: Number(document.getElementById('emColi').value),
