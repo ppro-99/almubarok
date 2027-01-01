@@ -6942,22 +6942,30 @@ const SVG_ICO = {
       if (!box) return;
       const m = cachedMuatanMap[document.getElementById('kIdMuatan').value];
       if (!m) { box.classList.add('hidden'); return; }
+
+      const sibs = getTripSiblings_(m);
+      const isMulti = sibs.length > 1;
+      const baseId = getTripBaseId_(m.id);
+      const totBerat = isMulti ? Number(sibs.reduce((a, x) => a + Number(x.netto || 0), 0).toFixed(1)) : Number(m.beratAwal || 0);
+      const totBeli = isMulti ? Math.round(sibs.reduce((a, x) => a + Number(x.totalBeli || 0), 0)) : Number(m.totalBeli || 0);
+      const totJual = isMulti ? Math.round(sibs.reduce((a, x) => a + Number((cachedMuatanMap[x.id]?.totalJual) || 0), 0)) : Number(m.totalJual || 0);
+
       const isKeluar = keuDirection === 'KELUAR';
       const showBeli = currentUser && ['OWNER', 'ADMIN'].includes(currentUser.role);
-      const saranNom = isKeluar ? (showBeli ? Number(m.totalBeli || 0) : 0) : Number(m.totalJual || 0);
+      const saranNom = isKeluar ? (showBeli ? totBeli : 0) : totJual;
       const infoNilai = isKeluar
-        ? (showBeli ? 'Nilai Beli: <b>' + (m.totalBeli > 0 ? formatRp(m.totalBeli) : 'Belum Ditetapkan') + '</b>' : 'Pembayaran ke Pemasok')
-        : 'Nilai Jual: <b>' + (m.totalJual > 0 ? formatRp(m.totalJual) : 'Belum Final') + '</b>';
+        ? (showBeli ? 'Nilai Beli (1 Nota): <b>' + (totBeli > 0 ? formatRp(totBeli) : 'Belum Ditetapkan') + '</b>' : 'Pembayaran ke Pemasok')
+        : 'Nilai Jual (1 Nota): <b>' + (totJual > 0 ? formatRp(totJual) : 'Belum Final') + '</b>';
       box.classList.remove('hidden');
       box.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="font-bold text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))} · ${escHtml(m.asal)} → ${escHtml(m.tujuan)}</div>
-            <div class="text-[11px] text-slate-600 num">Kirim ${escHtml(m.tgl)} · Bersih ${m.beratAwal}kg · ${infoNilai}</div>
+            <div class="font-bold text-slate-900">${isMulti ? `${escHtml(baseId)} (${sibs.length} Barang)` : escHtml(formatKomoditasVisual_(m.komoditas))} · ${escHtml(m.asal)} → ${escHtml(m.tujuan)}</div>
+            <div class="text-[11px] text-slate-600 num">Kirim ${escHtml(m.tgl)} · Bersih ${totBerat}kg · ${infoNilai}</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
             ${saranNom > 0 ? `<button type="button" onclick="isiNominalCepat(${saranNom})" class="min-h-[32px] px-2.5 rounded-lg bg-[#1E3A8A] text-white font-bold text-[11px]">Isi ${formatRp(saranNom)}</button>` : ''}
-            <button type="button" onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="min-h-[32px] px-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px]">Cek Kiriman</button>
+            <button type="button" onclick="bukaDetailMuatan('${escHtml(baseId)}')" class="min-h-[32px] px-2.5 rounded-lg bg-white border border-slate-300 text-slate-700 font-bold text-[11px]">Cek Nota</button>
           </div>
         </div>
       `;
@@ -8115,12 +8123,16 @@ const SVG_ICO = {
             <div class="md:hidden space-y-2">
               ${sortedSortir.map(s => {
                 const isVoid = String(s.idSortir || '').startsWith('VOID-');
+                const milikAdmin = currentUser.role === 'ADMIN'
+                  && String(s.inputBy || '').trim().toLowerCase() === String(currentUser.nama || '').trim().toLowerCase()
+                  && (!s.tglMs || (Date.now() - s.tglMs) <= (48 * 3600000));
                 const cUp = String(s.customer || '').trim().toUpperCase();
                 const isStokGudang = cUp === 'GUDANG SENDIRI';
                 const isBsPemRow = cUp === 'BS PEMASOK';
                 const isMgRow = cUp === 'MASUK GUDANG';
+                const isBsRow = String(s.grade || '').toUpperCase().includes('BS');
                 const canEditRow = !isVoid && ['OWNER', 'ADMIN'].includes(currentUser.role);
-                const canVoid = !isVoid && ['OWNER', 'ADMIN'].includes(currentUser.role);
+                const canVoid = !isVoid && (currentUser.role === 'OWNER' || milikAdmin || (currentUser.role === 'ADMIN' && isBsRow));
                 const hrgVal = isMgRow ? Number(s.hargaBeli || 0) : Number(s.harga || 0);
                 const subVal = isMgRow ? Number(s.subtotalBeli || 0) : Number(s.subtotal || 0);
                 const hrgHtml = isStokGudang ? 'Stok Gudang' : (isBsPemRow ? '<span class="badge b-neutral">Rp 0 (BS)</span>' : (hrgVal > 0 ? '@ ' + formatRp(hrgVal) : '<span class="badge b-warn">Harga Menyusul</span>'));
