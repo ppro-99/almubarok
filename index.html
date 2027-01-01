@@ -1346,6 +1346,15 @@
                 <button type="button" data-sf="BELUM_SORTIR" onclick="setSupirKirimanFilter_('BELUM_SORTIR')" class="chip min-h-[40px] px-3.5">Sedang Dikirim</button>
                 <button type="button" data-sf="SIAP" onclick="setSupirKirimanFilter_('SIAP')" class="chip min-h-[40px] px-3.5">Selesai</button>
               </div>
+              <!-- LEGENDA IKON RINGKAS KHUSUS SOPIR -->
+              <div id="supirIconLegend" class="hidden pt-1.5 border-t border-slate-100 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] font-semibold text-slate-600">
+                <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center w-4 h-4 rounded bg-blue-100 text-[#1E40AF] border border-blue-300"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7v-7z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></svg></span>Mobil Kita</span>
+                <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center w-4 h-4 rounded bg-amber-100 text-amber-800 border border-amber-400"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17l-4-4 4-4M3 13h14M17 7l4 4-4 4M21 11H7"/></svg></span>Estafet</span>
+                <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center w-4 h-4 rounded bg-orange-100 text-orange-700 border border-orange-300"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>Ekspedisi</span>
+                <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center w-4 h-4 rounded bg-emerald-100 text-emerald-700 border border-emerald-300"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 10.5L12 4l9 6.5V20H3v-9.5z"/><path d="M12 10v7m-3-3 3 3 3-3"/></svg></span>Masuk Gdg</span>
+                <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center w-4 h-4 rounded bg-indigo-100 text-indigo-700 border border-indigo-300"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 10.5L12 4l9 6.5V20H3v-9.5z"/><path d="M12 17v-7m-3 3 3-3 3 3"/></svg></span>Dari Gdg</span>
+                <span class="inline-flex items-center gap-1"><span class="inline-flex items-center justify-center w-4 h-4 rounded bg-slate-100 text-slate-600 border border-slate-300"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></span>Langsung</span>
+              </div>
               <!-- ARSIP KIRIMAN LAMA (> 50 TRANSAKSI) -->
               <div class="pt-1 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span id="mArsipStatusTxt" class="text-[11px] text-slate-500">Menampilkan 50 kiriman terbaru.</span>
@@ -3026,18 +3035,50 @@
       const tagPending = (meta && meta.statusVerif === 'PENDING_VERIF') ? ' (Menunggu Verif)' : '';
       return teks + tagPending;
     }
-    function getKomoditasDotStyle_(nama) {
+    function getKomoditasSvg_(nama) {
       const s = String(nama || '').toLowerCase();
-      if (/hijau|ijo|paprika|kubis|kol|sawi|bayam|kangkung|brokoli|sayur|timun/.test(s)) return 'background:#16A34A;';
-      if (/putih/.test(s)) return 'background:#F8FAFC;border:1.5px solid #64748B;';
-      if (/kunir|kunyit|jahe|lengkuas|kencur|temulawak|lemon|jeruk|jagung/.test(s)) return 'background:#D97706;';
-      if (/cabe|cabai|rawit|lombok|tomat|merah/.test(s)) return 'background:#DC2626;';
-      return 'background:#1E40AF;';
+      const wrap = (inner) => `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">${inner}</svg>`;
+      const cabeBesar = (fill, stroke) => wrap(
+        `<path d="M16 3.5c1 0 2 .6 2.5 1.7" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>` +
+        `<path d="M16.5 6.2c2 1.6 1.9 5.6-.6 9.6-2.2 3.5-6.4 5.5-10.3 4.8-.6-.1-.8-.8-.3-1.2 2.2-1.8 4.1-4.2 5.4-7.5 1-2.6 2.8-5.1 4.5-5.8.5-.2 1-.1 1.3.1z" fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/>`
+      );
+      const cabeRawit = (fill, stroke) => wrap(
+        `<path d="M15 4c.9-.5 2-.4 2.6.6" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>` +
+        `<path d="M15.4 6.6c2.2 1.2 2.4 4.2.5 7.2-1.8 2.7-4.8 4.5-7.2 4.8-.6.1-1-.5-.7-1 1.2-2 2.2-4.2 2.8-6.8.5-2.2 1.8-4 3.4-4.4.4-.1.9 0 1.2.2z" fill="${fill}" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>`
+      );
+      const cabeKeriting = () => wrap(
+        `<path d="M17 3.5c1 .2 1.8.8 2 1.8" stroke="#15803D" stroke-width="2" stroke-linecap="round"/>` +
+        `<path d="M17 6.2c1.2 1.4.4 3.5-1.2 5-1.3 1.2-1.5 2.4-.5 3.6.9 1.1.2 3-1.8 4.2-2.2 1.3-5.2 1.8-7.8 1.2-.5-.1-.6-.8-.1-1.1 2-1.2 4.1-2.3 5-4 .8-1.5-.2-2.8.8-4.5 1-1.7 3-3.6 4.4-4.5.5-.3 1-.2 1.2.1z" fill="#B91C1C" stroke="#7F1D1D" stroke-width="1.3" stroke-linejoin="round"/>`
+      );
+      const bulat = (fill, stroke) => wrap(
+        `<circle cx="12" cy="13.5" r="6.5" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>` +
+        `<path d="M12 7V4.5M9.5 6.5L12 7.5l2.5-1" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`
+      );
+
+      if (/keriting/.test(s)) return cabeKeriting();
+      if (/rawit/.test(s)) return /putih/.test(s) ? cabeRawit('#F8FAFC', '#64748B') : cabeRawit('#EA580C', '#9A3412');
+      if (/cabe|cabai|lombok/.test(s)) return /hijau|ijo/.test(s) ? cabeBesar('#16A34A', '#14532D') : cabeBesar('#DC2626', '#7F1D1D');
+      if (/kunir|kunyit|jahe|lengkuas|kencur|temulawak/.test(s)) {
+        return wrap(
+          `<path d="M5 15.5c0-2.2 1.8-3.5 4-3.5.7-2.2 2.5-3.8 4.8-3.8 1.5 0 2.7.7 3.4 1.8 1.5.2 2.8 1.4 2.8 3 0 1.8-1.4 3.2-3.2 3.2H16c-.6 1.5-2 2.3-3.8 2.3-1.5 0-2.7-.6-3.4-1.5H7.2C5.9 17 5 16.4 5 15.5z" fill="#F59E0B" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round"/>` +
+          `<path d="M10 12.5v2.5M14 11.5v3" stroke="#92400E" stroke-width="1.3" stroke-linecap="round"/>`
+        );
+      }
+      if (/tomat/.test(s)) return bulat('#EF4444', '#991B1B');
+      if (/bawang putih/.test(s)) return bulat('#F8FAFC', '#64748B');
+      if (/bawang|brambang/.test(s)) return bulat('#A855F7', '#6B21A8');
+      if (/kubis|kol|sawi|bayam|kangkung|selada|brokoli|sayur|seledri|daun|timun|paprika/.test(s)) {
+        return wrap(
+          `<path d="M5 19C5 11 10 5 19 5c0 9-5 14-14 14z" fill="#22C55E" stroke="#15803D" stroke-width="1.5" stroke-linejoin="round"/>` +
+          `<path d="M5 19L14 10" stroke="#15803D" stroke-width="1.5" stroke-linecap="round"/>`
+        );
+      }
+      return wrap(`<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5" fill="#DBEAFE" stroke="#1E40AF" stroke-width="1.7" stroke-linejoin="round"/>`);
     }
     function renderKomoditasHtml_(nama, compact = true) {
       const teks = formatKomoditasVisual_(nama, compact);
       if (!teks || teks === '-') return '-';
-      return `<span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full shrink-0" style="${getKomoditasDotStyle_(nama)}"></span><span>${escHtml(teks)}</span></span>`;
+      return `<span class="inline-flex items-center gap-1.5">${getKomoditasSvg_(nama)}<span>${escHtml(teks)}</span></span>`;
     }
     function labelJenisKeu(kode) {
       const m = {
@@ -3065,25 +3106,52 @@
       return 'Sedang Dikirim';
     }
 const SVG_ICO = {
-      gudang: '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 4l9 6.5V20a1 1 0 0 1-1 1h-4v-6H8v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>',
+      gudangMasuk: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M12 10v7m-3-3 3 3 3-3"/></svg>',
+      gudangKeluar: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 4l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M12 17v-7m-3 3 3-3 3 3"/></svg>',
+      langsung: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>',
       truk: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7v-7z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17.5" cy="17.5" r="2"/></svg>',
-      estafet: '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l-4-4 4-4M3 13h14M17 7l4 4-4 4M21 11H7"/></svg>',
-      ekspedisi: '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>'
+      estafet: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l-4-4 4-4M3 13h14M17 7l4 4-4 4M21 11H7"/></svg>',
+      ekspedisi: '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>'
     };
+    function iconChip_(svg, cls, label) {
+      return `<span title="${escHtml(label)}" aria-label="${escHtml(label)}" class="inline-flex items-center justify-center w-[22px] h-[22px] rounded-md border shrink-0 ${cls}">${svg}</span>`;
+    }
     function badgeAlurMuatan_(m) {
       const t = String((m && m.tipeAlur) || 'LANGSUNG').toUpperCase();
-      if (t === 'PEMASOK_GUDANG') return `<span class="badge b-ok">${SVG_ICO.gudang}<span>Masuk Gudang</span></span>`;
-      if (t === 'GUDANG_CUSTOMER') return '<span class="badge b-info">Dari Gudang</span>';
-      return '<span class="badge b-neutral">Langsung</span>';
+      const iconOnly = true;
+      if (t === 'PEMASOK_GUDANG') {
+        return iconOnly
+          ? iconChip_(SVG_ICO.gudangMasuk, 'bg-emerald-100 text-emerald-700 border-emerald-300', 'Masuk Gudang')
+          : `<span class="badge b-ok">${SVG_ICO.gudangMasuk}<span>Masuk Gudang</span></span>`;
+      }
+      if (t === 'GUDANG_CUSTOMER') {
+        return iconOnly
+          ? iconChip_(SVG_ICO.gudangKeluar, 'bg-indigo-100 text-indigo-700 border-indigo-300', 'Dari Gudang')
+          : `<span class="badge bg-indigo-50 text-indigo-700 border-indigo-300">${SVG_ICO.gudangKeluar}<span>Dari Gudang</span></span>`;
+      }
+      return iconOnly
+        ? iconChip_(SVG_ICO.langsung, 'bg-slate-100 text-slate-600 border-slate-300', 'Kirim Langsung')
+        : `<span class="badge b-neutral">${SVG_ICO.langsung}<span>Langsung</span></span>`;
     }
     function badgeJalurMuatan_(m) {
       if (!m) return '';
       const t = String(m.tipeAlur || 'LANGSUNG').toUpperCase();
       const st = String(m.status || '');
       if (t === 'PEMASOK_GUDANG') return '';
-      if (m.infoEkspedisi || st.includes('EKSPEDISI')) return `<span class="badge b-info">${SVG_ICO.ekspedisi}<span>Ekspedisi</span></span>`;
-      if (st.includes('OTW') || m.penerimaEstafet) return `<span class="badge b-estafet">${SVG_ICO.estafet}<span>Estafet</span></span>`;
-      return `<span class="badge b-neutral">${SVG_ICO.truk}<span>Mobil Kita</span></span>`;
+      const iconOnly = true;
+      if (m.infoEkspedisi || st.includes('EKSPEDISI')) {
+        return iconOnly
+          ? iconChip_(SVG_ICO.ekspedisi, 'bg-orange-100 text-orange-700 border-orange-300', 'Via Ekspedisi')
+          : `<span class="badge bg-orange-50 text-orange-700 border-orange-300">${SVG_ICO.ekspedisi}<span>Ekspedisi</span></span>`;
+      }
+      if (st.includes('OTW') || m.penerimaEstafet) {
+        return iconOnly
+          ? iconChip_(SVG_ICO.estafet, 'bg-amber-100 text-amber-800 border-amber-400', 'Estafet / Pindah Mobil')
+          : `<span class="badge b-estafet">${SVG_ICO.estafet}<span>Estafet</span></span>`;
+      }
+      return iconOnly
+        ? iconChip_(SVG_ICO.truk, 'bg-blue-100 text-[#1E40AF] border-blue-300', 'Mobil Kita')
+        : `<span class="badge b-info">${SVG_ICO.truk}<span>Mobil Kita</span></span>`;
     }
     function renderTujuanRouteHtml_(m, compact = false) {
       const list = Array.isArray(m && m.pembeliList) ? m.pembeliList : [];
@@ -4060,6 +4128,7 @@ const SVG_ICO = {
       document.getElementById('btnBackStaffEstafet')?.classList.toggle('hidden', isSupir);
 
       document.getElementById('supirFilterBar')?.classList.add('hidden');
+      document.getElementById('supirIconLegend')?.classList.toggle('hidden', !isSupir);
       const mFilSel = document.getElementById('mFilterSelect');
       if (mFilSel) {
         mFilSel.classList.remove('hidden');
