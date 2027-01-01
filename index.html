@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="Al-Mubarok">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
   <style>
@@ -759,93 +759,35 @@
     .doc-paper .ttd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; text-align: center; font-size: 11px; }
     .doc-paper .ttd-line { margin-top: 44px; border-top: 1px solid #475569; padding-top: 4px; font-weight: 700; }
     .doc-paper .foot, .doc-paper .footer { margin-top: 14px; padding-top: 8px; border-top: 1px dashed #CBD5E1; font-size: 10px; color: #64748B; display: flex; justify-content: space-between; gap: 8px; }
-    /* Loading Screen Minimalis ala Chrome Dino (Logo Truk AM + Bismillah Melintas) */
-    .dino-stage {
+    /* Loading Screen Clean Enterprise (Ringan & Cepat) */
+    .loader-logo-pulse {
+      animation: loaderPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes loaderPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .82; transform: scale(.97); }
+    }
+    .loader-bar-track {
       position: relative;
-      width: 100%;
-      max-width: 300px;
+      width: 180px;
+      height: 5px;
       margin: 0 auto;
-      padding-top: 42px;
-      padding-bottom: 14px;
+      border-radius: 9999px;
+      background: #DCE6F3;
       overflow: hidden;
-      background: transparent;
     }
-    /* Kaligrafi Bismillah Tebal & Elegan Senada Tema Navy */
-    .bismillah-marquee {
+    .loader-bar-fill {
       position: absolute;
       top: 0;
-      left: 0;
-      right: 0;
-      height: 40px;
-      overflow: hidden;
-      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
-      mask-image: linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+      bottom: 0;
+      width: 44%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #193066 0%, #1E40AF 75%, #DC2626 100%);
+      animation: loaderSlide 1.15s cubic-bezier(.4, 0, .2, 1) infinite;
     }
-    .bismillah-pass {
-      display: inline-block;
-      white-space: nowrap;
-      font-family: 'Amiri', 'Traditional Arabic', serif;
-      font-weight: 700;
-      font-size: 23px;
-      line-height: 38px;
-      letter-spacing: 0 !important;
-      color: #193066;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 6px rgba(25, 48, 102, 0.16);
-      direction: rtl;
-      animation: bismillahGlide 5.6s linear infinite;
-    }
-    @keyframes bismillahGlide {
-      0%   { transform: translateX(135%); opacity: 0; }
-      12%  { opacity: 0.9; }
-      88%  { opacity: 0.9; }
-      100% { transform: translateX(-135%); opacity: 0; }
-    }
-    /* Logo Truk AM Bergerak Halus di Atas Garis Jalan */
-    .dino-truck-wrap {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: center;
-      margin-bottom: -4px;
-      animation: dinoBounce 0.38s ease-in-out infinite alternate;
-    }
-    .dino-truck-logo {
-      width: 162px;
-      height: auto;
-      display: block;
-      user-select: none;
-    }
-    @keyframes dinoBounce {
-      0%   { transform: translateY(0px) rotate(0deg); }
-      100% { transform: translateY(-2px) rotate(-0.4deg); }
-    }
-    .dino-wheel {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: dinoWheelSpin 0.42s linear infinite;
-    }
-    @keyframes dinoWheelSpin {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
-    }
-    /* Garis Jalan Tipis + Kerikil Minimalis Berjalan ala Chrome Dino */
-    .dino-ground-track {
-      position: relative;
-      width: 100%;
-      height: 14px;
-      overflow: hidden;
-    }
-    .dino-ground-svg {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 200%;
-      height: 14px;
-      animation: dinoRoadScroll 0.85s linear infinite;
-    }
-    @keyframes dinoRoadScroll {
-      from { transform: translateX(0); }
-      to   { transform: translateX(-50%); }
+    @keyframes loaderSlide {
+      0%   { left: -46%; }
+      100% { left: 102%; }
     }
     #globalLoader.hidden,
     #globalLoader.hidden * { animation-play-state: paused !important; }
@@ -904,59 +846,13 @@
     Koneksi internet terputus. Data yang Anda ketik tetap aman di layar — tunggu sinyal kembali sebelum menekan Simpan.
   </div>
 
-  <!-- GLOBAL LOADER OVERLAY (MINIMALIS ALA CHROME DINO + LOGO TRUK AM) -->
-  <div id="globalLoader" class="hidden fixed inset-0 z-[100] bg-white/95 backdrop-blur-[2px] flex items-center justify-center p-6">
-    <div class="max-w-xs w-full text-center space-y-3">
-      <div class="dino-stage">
-        <!-- Kaligrafi Tipis Melintas di Atas -->
-        <div class="bismillah-marquee">
-          <span class="bismillah-pass">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</span>
-        </div>
+  <!-- GLOBAL LOADER OVERLAY (CLEAN ENTERPRISE) -->
+  <div id="globalLoader" class="hidden fixed inset-0 z-[100] bg-white/95 flex items-center justify-center p-6">
+    <div class="max-w-xs w-full text-center space-y-4">
+      <img id="loaderBrandImg" src="./logo.png?v=3" onerror="this.onerror=null;this.src='./apple-touch-icon.png?v=2'" alt="AL-MUBAROK" class="loader-logo-pulse h-20 w-auto max-w-[190px] object-contain mx-auto select-none">
 
-        <!-- Truk Ikon Siluet Simple + Logo AM di Bak (Inline SVG) -->
-        <div class="dino-truck-wrap">
-          <svg class="dino-truck-logo" viewBox="0 0 220 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Truk AL-MUBAROK">
-            <!-- Sasis & Kabin Padat Sudut Bulat -->
-            <path d="M24 72 H138 V27 Q138 22 143 22 H167 Q175 22 180 29 L193 48 Q202 51 202 60 V75 Q202 81 196 81 H30 Q24 81 24 75 Z" fill="#193066"/>
-
-            <!-- Kaca Kabin Putih -->
-            <path d="M148 30 H166 Q170 30 173 34 L183 48 Q184 50 181 50 H148 Q146 50 146 48 V32 Q146 30 148 30 Z" fill="#FFFFFF"/>
-
-            <!-- Bak Putih Bergaris Tebal Bulat -->
-            <rect x="16" y="10" width="116" height="58" rx="8" fill="#FFFFFF" stroke="#193066" stroke-width="4.5"/>
-
-            <!-- Logo Baru UD. AL MUBAROK CABE (Tanpa Background) di Tengah Bak -->
-            <image id="loaderTruckLogoImg" href="./logo.png?v=3" x="19" y="12" width="110" height="54" preserveAspectRatio="xMidYMid meet" />
-
-            <!-- Lengkungan & Roda Belakang (Berputar) -->
-            <circle cx="60" cy="80" r="16.5" fill="#FFFFFF"/>
-            <g class="dino-wheel">
-              <circle cx="60" cy="80" r="12.5" fill="#193066"/>
-              <circle cx="60" cy="80" r="5.5" fill="#FFFFFF"/>
-              <line x1="60" y1="74.5" x2="60" y2="85.5" stroke="#193066" stroke-width="1.6"/>
-              <line x1="54.5" y1="80" x2="65.5" y2="80" stroke="#193066" stroke-width="1.6"/>
-            </g>
-
-            <!-- Lengkungan & Roda Depan (Berputar) -->
-            <circle cx="166" cy="80" r="16.5" fill="#FFFFFF"/>
-            <g class="dino-wheel">
-              <circle cx="166" cy="80" r="12.5" fill="#193066"/>
-              <circle cx="166" cy="80" r="5.5" fill="#FFFFFF"/>
-              <line x1="166" y1="74.5" x2="166" y2="85.5" stroke="#193066" stroke-width="1.6"/>
-              <line x1="160.5" y1="80" x2="171.5" y2="80" stroke="#193066" stroke-width="1.6"/>
-            </g>
-          </svg>
-        </div>
-
-        <!-- Garis Jalan Simple ala Chrome Dino (Berulang Mulus) -->
-        <div class="dino-ground-track">
-          <svg class="dino-ground-svg" viewBox="0 0 600 14" preserveAspectRatio="none" fill="none">
-            <!-- Garis permukaan jalan tipis -->
-            <path d="M0 4 H82 L88 2 L94 4 H210 L215 3 L220 4 H300 H382 L388 2 L394 4 H510 L515 3 L520 4 H600" stroke="#193066" stroke-width="1.6" stroke-linecap="round"/>
-            <!-- Titik & strip jalan kecil di bawah garis (persis tekstur Dino) -->
-            <path d="M18 9 H32 M64 11 H70 M115 9 H138 M168 11 H176 M235 9 H255 M280 11 H288 M318 9 H332 M364 11 H370 M415 9 H438 M468 11 H476 M535 9 H555 M580 11 H588" stroke="#64748B" stroke-width="1.4" stroke-linecap="round"/>
-          </svg>
-        </div>
+      <div class="loader-bar-track">
+        <div class="loader-bar-fill"></div>
       </div>
 
       <div>
@@ -966,7 +862,7 @@
 
       <div id="loaderSlowWrap" class="hidden pt-3 border-t border-slate-200 space-y-2 text-left">
         <div class="text-[11px] text-amber-900 font-semibold leading-snug">Koneksi terlihat lambat. Jika terlalu lama, tutup jendela ini — data form Anda tidak akan hilang.</div>
-        <button type="button" onclick="cancelStuckLoader_()" class="w-full min-h-[40px] px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold">Tutup & Coba Lagi</button>
+        <button type="button" onclick="cancelStuckLoader_()" class="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold">Tutup & Coba Lagi</button>
       </div>
     </div>
   </div>
@@ -2949,11 +2845,8 @@
         img.onerror = function() { this.onerror = null; this.src = './apple-touch-icon.png?v=2'; };
         el.replaceChildren(img);
       });
-      const truckLogo = document.getElementById('loaderTruckLogoImg');
-      if (truckLogo) {
-        truckLogo.setAttribute('href', logoSrc);
-        truckLogo.setAttributeNS('http://www.w3.org/1999/xlink', 'href', logoSrc);
-      }
+      const loaderLogo = document.getElementById('loaderBrandImg');
+      if (loaderLogo) loaderLogo.src = logoSrc;
     }
 
     function renderActiveViewIfDirty_() {
