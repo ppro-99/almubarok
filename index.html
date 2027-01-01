@@ -2428,6 +2428,10 @@
       </div>
 
       <div class="p-3.5 overflow-y-auto space-y-2.5 text-xs">
+        <div id="pbsItemWrap" class="hidden p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+          <label for="pbsItemSelect" class="block font-bold text-[#1E3A8A] mb-1">Pilih Barang dalam Nota yang Ada BS</label>
+          <select id="pbsItemSelect" onchange="bukaModalPotBs(this.value)" class="w-full border border-blue-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs"></select>
+        </div>
         <div id="pbsInfoBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1"></div>
 
         <!-- LANGKAH 1: TOTAL BERAT BS -->
@@ -9879,12 +9883,33 @@ const SVG_ICO = {
       hitungPotBs();
     }
 
-    function bukaModalPotBs() {
-      if (!currentUser || !['OWNER', 'ADMIN'].includes(currentUser.role) || !lastDetailMuatan) return;
+    function bukaModalPotBs(targetItemId = '') {
+      if (!currentUser || !['OWNER', 'ADMIN'].includes(currentUser.role) || !lastDetailNota) return;
       const isOwner = currentUser.role === 'OWNER';
-      const m = lastDetailMuatan.muatan;
+      const allItems = lastDetailNota.items || [];
+      if (!allItems.length) return;
+      let m = targetItemId ? allItems.find(x => x.id === targetItemId) : null;
+      if (!m) {
+        m = allItems.find(x => Number(x.susutKg || 0) > 0.05 || (Number(x.netto || 0) - Number(x.tersortir || 0)) > 0.05) || allItems[0];
+      }
+      lastDetailMuatan = Object.assign({}, lastDetailNota, { muatan: m });
+
+      const itemWrap = document.getElementById('pbsItemWrap');
+      const itemSel = document.getElementById('pbsItemSelect');
+      if (itemWrap && itemSel) {
+        const isMulti = allItems.length > 1;
+        itemWrap.classList.toggle('hidden', !isMulti);
+        if (isMulti) {
+          itemSel.innerHTML = allItems.map((x, idx) => {
+            const gLbl = (x.gradeAwal && x.gradeAwal !== 'Campur (Belum Sortir)') ? ` (${x.gradeAwal})` : '';
+            const sisaX = x.tersortir > 0 ? Math.max(0, Number(x.susutKg || 0)) : Math.max(0, Number(x.netto || 0));
+            return `<option value="${escHtml(x.id)}" ${x.id === m.id ? 'selected' : ''}>${idx + 1}. ${escHtml(formatKomoditasVisual_(x.komoditas))}${escHtml(gLbl)} · Bersih ${x.netto}kg (Sisa/Susut ${sisaX.toFixed(1)}kg)</option>`;
+          }).join('');
+        }
+      }
+
       const isGudangAsal = String(m.asal || '').trim().toUpperCase() === 'GUDANG SENDIRI';
-      const activeSortir = (lastDetailMuatan.sortirList || []).filter(s => !String(s.idSortir).startsWith('VOID-'));
+      const activeSortir = (lastDetailNota.sortirList || []).filter(s => !String(s.idSortir).startsWith('VOID-') && (!s.idMuatan || s.idMuatan === m.id));
       const sisaBelumSortir = m.tersortir > 0
         ? Math.max(0, Number(Number(m.susutKg || 0).toFixed(1)))
         : Math.max(0, Number(Number(m.netto || 0).toFixed(1)));
@@ -9900,7 +9925,7 @@ const SVG_ICO = {
       });
       // Sengaja tidak memasukkan m.tujuan ke daftar Customer karena m.tujuan adalah catatan rute/kota awal
 
-      const existingPot = (lastDetailMuatan.potonganBsList || []).filter(p => !String(p.status || '').includes('BATAL'));
+      const existingPot = (lastDetailNota.potonganBsList || []).filter(p => !String(p.status || '').includes('BATAL') && (!p.idMuatan || p.idMuatan === m.id));
       const existingBsCust = activeSortir.filter(s => String(s.grade || '').toUpperCase().includes('BS'));
       const totalBsTercatat = existingPot.length + existingBsCust.length;
       const existingHtml = totalBsTercatat > 0 ? `
