@@ -4399,8 +4399,8 @@ const SVG_ICO = {
     }
 
     function renderAllViews() {
-      // Update badge antrean di sidebar, bottom nav, & banner Estafet kontekstual
-      const nEstafetAll = (appData.estafetList || []).length;
+      // Update badge antrean per Nomor Induk Surat Jalan (1 truk multi-produk = 1 notif)
+      const nEstafetAll = new Set((appData.estafetList || []).map(x => getTripBaseId_(x.id))).size;
       setBadgeCount_('bdg-estafet', nEstafetAll);
       const estBan = document.getElementById('muatanEstafetBanner');
       if (estBan) {
@@ -4409,10 +4409,16 @@ const SVG_ICO = {
         if (txt) txt.innerText = nEstafetAll;
       }
       document.getElementById('btnQuickEstafet')?.classList.toggle('hidden', nEstafetAll <= 0);
-      setBadgeCount_('bdg-sortir', (appData.pendingHargaList || []).length);
-      const nBeliAll = (appData.pendingBeliPutusList || []).length + (appData.pendingBeliList || []).length + (appData.pendingMasukGudangList || []).length;
-      setBadgeCount_('bdg-keu', nBeliAll);
-      setBadgeCount_('bdg-sortir-all', (appData.pendingHargaList || []).length + nBeliAll);
+      const setPendJual = new Set((appData.pendingHargaList || []).map(x => getTripBaseId_(x.idMuatan)));
+      const setPendBeli = new Set([
+        ...(appData.pendingBeliPutusList || []).map(x => getTripBaseId_(x.idMuatan)),
+        ...(appData.pendingBeliList || []).map(x => getTripBaseId_(x.idMuatan)),
+        ...(appData.pendingMasukGudangList || []).map(x => getTripBaseId_(x.idMuatan))
+      ]);
+      const setSortirAll = new Set([...setPendJual, ...setPendBeli]);
+      setBadgeCount_('bdg-sortir', setPendJual.size);
+      setBadgeCount_('bdg-keu', setPendBeli.size);
+      setBadgeCount_('bdg-sortir-all', setSortirAll.size);
       setBadgeCount_('bdg-audit', (appData.redFlags || []).length);
 
       // Populate autocomplete mitra
@@ -6319,7 +6325,7 @@ const SVG_ICO = {
       row.innerHTML = `
         <div class="row-item-wrap ${isMultiNota ? '' : 'hidden'}">
           <label class="block text-[11px] font-bold text-[#1E3A8A] mb-1">Pilih Barang dalam Nota <span class="req-star">*</span></label>
-          <select onchange="resetReqId('sortir')" class="row-item-id w-full border border-blue-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs">${itemOptsHtml}</select>
+          <select onchange="hitungTotalSortirPreview(); resetReqId('sortir')" class="row-item-id w-full border border-blue-300 px-2.5 py-2 rounded-xl bg-white font-bold text-xs">${itemOptsHtml}</select>
         </div>
         <div class="flex gap-2 items-end">
           <div class="flex-1">
@@ -6391,6 +6397,31 @@ const SVG_ICO = {
           const gLbl = (x.gradeAwal && x.gradeAwal !== 'Campur (Belum Sortir)') ? ` (${x.gradeAwal})` : '';
           return `<option value="${escHtml(x.id)}">${i + 1}. ${escHtml(formatKomoditasVisual_(x.komoditas))}${escHtml(gLbl)} — ${x.netto} kg</option>`;
         }).join('');
+
+        // Jika form masih kosong & Nota punya >1 varian, otomatis siapkan 1 baris per varian yang masih punya sisa
+        const cont = document.getElementById('sortirRowsContainer');
+        const hasAnyBerat = [...cont.querySelectorAll('.row-berat')].some(el => Number(el.value || 0) > 0);
+        if (isMultiNota && !hasAnyBerat) {
+          const pendingSibs = sibs.filter(x => Number(x.netto || 0) - Number((cachedMuatanMap[x.id]?.tersortir) || 0) > 0.05);
+          const toSeed = pendingSibs.length ? pendingSibs : sibs;
+          cont.innerHTML = '';
+          toSeed.forEach(x => {
+            tambahBarisSortir(isMG ? 'MASUK GUDANG' : (Array.isArray(m.pembeliList) && m.pembeliList.length === 1 ? m.pembeliList[0] : ''));
+            const lastRow = cont.lastElementChild;
+            if (!lastRow) return;
+            const iSel = lastRow.querySelector('.row-item-id');
+            if (iSel) iSel.value = x.id;
+            const gSel = lastRow.querySelector('.row-grade');
+            if (gSel && x.gradeAwal && x.gradeAwal !== 'Campur (Belum Sortir)' && [...gSel.options].some(o => o.value === x.gradeAwal)) {
+              gSel.value = x.gradeAwal;
+            }
+            const hInp = lastRow.querySelector('.row-harga');
+            const mSub = cachedMuatanMap[x.id] || m;
+            const ac = isMG ? Number(mSub.hargaBeliAcuan || 0) : Number(mSub.hargaJualAcuan || 0);
+            if (hInp && ac > 0) hInp.value = Math.round(ac).toLocaleString('id-ID');
+          });
+        }
+
         document.querySelectorAll('#sortirRowsContainer .sortir-row').forEach(r => {
           const iWrap = r.querySelector('.row-item-wrap');
           const iSel = r.querySelector('.row-item-id');
@@ -6439,33 +6470,69 @@ const SVG_ICO = {
       const m = cachedMuatanMap[document.getElementById('sIdMuatan').value];
       const box = document.getElementById('sMuatanInfo');
       if (!m) { box.classList.add('hidden'); return; }
+
+      const sibs = getTripSiblings_(m);
+      const isMulti = sibs.length > 1;
+      const baseId = getTripBaseId_(m.id);
+      const inputByItem = {};
       let inputNow = 0;
-      document.querySelectorAll('#sortirRowsContainer .row-berat').forEach(el => { inputNow += Number(el.value || 0); });
-      const sisa = Number((Number(m.beratAwal || 0) - Number(m.tersortir || 0) - inputNow).toFixed(1));
-      const totalAkanSortir = Number(m.tersortir || 0) + inputNow;
-      const pct = m.beratAwal > 0 ? Math.min(100, Math.max(0, Math.round((totalAkanSortir / m.beratAwal) * 100))) : 0;
-      const barColor = sisa < 0 ? 'bg-red-600' : (pct >= 95 ? 'bg-blue-600' : (pct > 0 ? 'bg-slate-600' : 'bg-sky-500'));
-      const boxTone = sisa < 0 ? 'bg-red-50 border-red-300' : (pct >= 95 ? 'bg-blue-50 border-blue-300' : 'bg-slate-50 border-slate-200');
+
+      document.querySelectorAll('#sortirRowsContainer .sortir-row').forEach(r => {
+        const b = Number(r.querySelector('.row-berat')?.value || 0);
+        const itemId = r.querySelector('.row-item-id')?.value || m.id;
+        inputNow += b;
+        inputByItem[itemId] = (inputByItem[itemId] || 0) + b;
+      });
+
+      const totBeratAwal = Number(sibs.reduce((a, x) => a + Number(x.netto || 0), 0).toFixed(1));
+      const totBruto = Number(sibs.reduce((a, x) => a + Number(x.bruto || 0), 0).toFixed(1));
+      const totColi = sibs.reduce((a, x) => a + Number(x.coli || 0), 0);
+      const totSortirLalu = Number(sibs.reduce((a, x) => a + Number((cachedMuatanMap[x.id]?.tersortir) || 0), 0).toFixed(1));
+      const totalAkanSortir = Number((totSortirLalu + inputNow).toFixed(1));
+      const sisa = Number((totBeratAwal - totalAkanSortir).toFixed(1));
+      const pct = totBeratAwal > 0 ? Math.min(100, Math.max(0, Math.round((totalAkanSortir / totBeratAwal) * 100))) : 0;
+
+      let adaItemLebih = false;
+      const perItemHtml = isMulti ? `
+        <div class="pt-1.5 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          ${sibs.map((x, idx) => {
+            const lalu = Number((cachedMuatanMap[x.id]?.tersortir) || 0);
+            const baru = Number(inputByItem[x.id] || 0);
+            const sisaX = Number((Number(x.netto || 0) - lalu - baru).toFixed(1));
+            if (sisaX < -0.05) adaItemLebih = true;
+            const gLbl = (x.gradeAwal && x.gradeAwal !== 'Campur (Belum Sortir)') ? ` (${x.gradeAwal})` : '';
+            return `
+              <div class="flex justify-between items-center gap-1.5 px-2 py-1 rounded-lg border text-[11px] num ${sisaX < -0.05 ? 'bg-red-100/80 border-red-300 text-red-900' : 'bg-white/80 border-slate-200 text-slate-800'}">
+                <span class="font-bold truncate">${idx + 1}. ${escHtml(formatKomoditasVisual_(x.komoditas))}${escHtml(gLbl)}</span>
+                <span class="shrink-0 font-extrabold ${sisaX < -0.05 ? 'text-red-700' : (sisaX <= 0.1 ? 'text-emerald-700' : 'text-[#1E3A8A]')}">${(lalu + baru).toFixed(1)}/${x.netto}kg</span>
+              </div>`;
+          }).join('')}
+        </div>` : '';
+
+      const isOver = sisa < -0.05 || adaItemLebih;
+      const barColor = isOver ? 'bg-red-600' : (pct >= 95 ? 'bg-blue-600' : (pct > 0 ? 'bg-slate-600' : 'bg-sky-500'));
+      const boxTone = isOver ? 'bg-red-50 border-red-300' : (pct >= 95 ? 'bg-blue-50 border-blue-300' : 'bg-slate-50 border-slate-200');
       box.className = `mt-2 border rounded-xl p-2.5 text-xs text-slate-900 space-y-1.5 ${boxTone}`;
       box.innerHTML = `
         <div class="flex justify-between items-start gap-2">
           <div>
-            <div class="font-extrabold text-slate-900">${escHtml(formatKomoditasVisual_(m.komoditas))} · ${escHtml(m.asal)} → ${escHtml(m.tujuan)}</div>
-            <div class="text-[11px] text-slate-600 num">Kirim <b>${escHtml(m.tgl)}</b> · ${m.coli} ${escHtml(m.kemasan)} · Kotor ${m.bruto} kg</div>
+            <div class="font-extrabold text-slate-900">${isMulti ? `${baseId} (${sibs.length} Barang)` : escHtml(formatKomoditasVisual_(m.komoditas))} · ${escHtml(m.asal)} → ${escHtml(m.tujuan)}</div>
+            <div class="text-[11px] text-slate-600 num">Kirim <b>${escHtml(m.tgl)}</b> · ${totColi} wadah · Kotor ${totBruto} kg</div>
           </div>
-          ${m.foto && String(m.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(m.foto)}" data-title="Nota Berangkat · ${escHtml(m.id)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info shrink-0 cursor-pointer">Foto Nota</button>` : ''}
+          ${m.foto && String(m.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(m.foto)}" data-title="Nota Berangkat · ${escHtml(baseId)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info shrink-0 cursor-pointer">Foto Nota</button>` : ''}
         </div>
         <div class="prog-track"><div class="prog-fill ${barColor}" style="width:${pct}%"></div></div>
         <div class="flex flex-wrap justify-between gap-2 text-[11.5px] num">
-          <span>Bersih <b>${m.beratAwal} kg</b> · Sortir <b>${totalAkanSortir.toFixed(1)} kg</b> (${pct}%)</span>
-          <span class="font-extrabold ${sisa < 0 ? 'text-red-700' : 'text-[#1E3A8A]'}">${sisa < 0 ? 'Kelebihan ' + Math.abs(sisa) + ' kg' : 'Sisa ' + sisa + ' kg'}</span>
+          <span>Total Bersih <b>${totBeratAwal} kg</b> · Sortir <b>${totalAkanSortir} kg</b> (${pct}%)</span>
+          <span class="font-extrabold ${isOver ? 'text-red-700' : 'text-[#1E3A8A]'}">${sisa < -0.05 ? 'Kelebihan ' + Math.abs(sisa) + ' kg' : (adaItemLebih ? 'Ada varian melebihi berat awal' : 'Sisa ' + sisa + ' kg')}</span>
         </div>
+        ${perItemHtml}
       `;
 
       const autoBsWrap = document.getElementById('sAutoBsWrap');
       const autoBsTitle = document.getElementById('sAutoBsTitle');
       if (autoBsWrap && autoBsTitle) {
-        const showBs = inputNow > 0 && sisa > 0.5;
+        const showBs = inputNow > 0 && sisa > 0.5 && !isOver;
         autoBsWrap.classList.toggle('hidden', !showBs);
         if (showBs) {
           autoBsTitle.innerText = `Tersisa ${sisa} kg belum terbagi.`;
@@ -7387,15 +7454,19 @@ const SVG_ICO = {
         items.push({ idMuatan: rowIdMuatan, namaCustomer: custValid, grade: grade, berat: berat, harga: isMG ? 0 : hargaAngka, hargaBeli: isMG ? hargaAngka : 0 });
       }
 
-      // Validasi logika neraca berat: total sortir seluruh barang tidak boleh melebihi total Berat Bersih 1 Nota
+      // Validasi neraca berat per varian agar tidak ada 1 varian yang melampaui berat bersihnya sendiri
       if (m) {
         const sibs = getTripSiblings_(m);
-        const totNettoNota = sibs.reduce((a, x) => a + Number(x.netto || 0), 0);
-        const totSortirNota = sibs.reduce((a, x) => a + Number((cachedMuatanMap[x.id]?.tersortir) || 0), 0);
-        const totalAkanSortir = Number((totSortirNota + totalBerat).toFixed(2));
-        if (totalAkanSortir > totNettoNota + 0.05) {
-          const lebih = Number((totalAkanSortir - totNettoNota).toFixed(1));
-          return showToast('error', `Total berat sortir (${totalAkanSortir} kg) melebihi Total Bersih Nota (${totNettoNota.toFixed(1)} kg) sebesar ${lebih} kg.`);
+        const sumPerId = {};
+        items.forEach(it => { sumPerId[it.idMuatan] = (sumPerId[it.idMuatan] || 0) + Number(it.berat || 0); });
+        for (let s = 0; s < sibs.length; s++) {
+          const x = sibs[s];
+          const lalu = Number((cachedMuatanMap[x.id]?.tersortir) || 0);
+          const baru = Number(sumPerId[x.id] || 0);
+          if (lalu + baru > Number(x.netto || 0) + 0.05) {
+            const lebih = Number((lalu + baru - Number(x.netto || 0)).toFixed(1));
+            return showToast('error', `${formatKomoditasVisual_(x.komoditas)} (${x.id}): Total sortir (${(lalu + baru).toFixed(1)} kg) melebihi Berat Bersih (${x.netto} kg) sebesar ${lebih} kg.`);
+          }
         }
       }
       if (!fotoBase64) return showToast('warn', 'Foto nota sortir wajib diunggah pada langkah 3 sebelum menyimpan.');
@@ -7863,13 +7934,10 @@ const SVG_ICO = {
             ? `${hdr.baseId} · ${hdr.itemCount} Barang (${hdr.totalNetto} kg)`
             : `${hdr.baseId} · ${formatKomoditasVisual_(firstItem.komoditas, false)}${singleGrade}`;
 
-          // Tombol tindakan cepat tingkat Nota
+          // Tombol tindakan cepat tingkat Nota (Sortir/BS ada di Tab Sortir, Bayar ada di Tab Bayar — nol duplikasi)
           const quickBtns = [];
           if (String(hdr.status).includes('OTW')) {
             quickBtns.push(`<button type="button" onclick="openShortcut('ESTAFET','${escHtml(firstItem.id)}')" class="min-h-[40px] px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Terima Pindah Mobil</button>`);
-          }
-          if (!isSupirView && !String(hdr.status).includes('OTW') && (sisaNota > 0 || !res.sortirList.length)) {
-            quickBtns.push(`<button type="button" onclick="openShortcut('SORTIR','${escHtml(firstItem.id)}')" class="min-h-[40px] px-3 rounded-xl bg-[#1E40AF] hover:bg-[#1E3A8A] text-white text-xs font-bold">${isMasukGdg ? '+ Akui Grade & Harga Beli' : '+ Catat Sortir'}</button>`);
           }
           if (!isSupirView && sum && sum.adaPendingJual) {
             const firstPendJual = (res.sortirList || []).find(s => !String(s.idSortir).startsWith('VOID-') && !['GUDANG SENDIRI', 'BS PEMASOK', 'MASUK GUDANG'].includes(String(s.customer || '').trim().toUpperCase()) && Number(s.harga || 0) <= 0);
@@ -7881,11 +7949,7 @@ const SVG_ICO = {
             const targetBeliId = firstPendBp ? firstPendBp.id : (firstPendBeli ? firstPendBeli.idSortir : '');
             quickBtns.push(`<button type="button" onclick="openShortcut('PENDING_BELI','${escHtml(targetBeliId)}')" class="min-h-[40px] px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-bold">${firstPendBp ? 'Isi Harga Nota Beli' : 'Isi Harga Beli'}</button>`);
           }
-          if (!isSupirView && !isMasukGdg && !String(hdr.status).includes('OTW')) {
-            quickBtns.push(`<button type="button" onclick="bukaModalPotBs()" class="min-h-[40px] px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">Bagi / Potong BS</button>`);
-          }
           if (!isSupirView) {
-            quickBtns.push(`<button type="button" onclick="openShortcut('BAYAR','${escHtml(firstItem.id)}')" class="min-h-[40px] px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">+ Catat Bayar</button>`);
             if (hdr.isMulti) {
               quickBtns.push(`<button type="button" onclick="bukaModalEditNotaHeader_()" class="min-h-[40px] px-3 rounded-xl bg-white border border-slate-300 hover:border-[#1E3A8A] text-[#1E3A8A] text-xs font-bold">Status Pembelian</button>`);
             } else {
@@ -8106,9 +8170,9 @@ const SVG_ICO = {
                 <div class="text-[11px] font-bold text-slate-600 flex items-center gap-1.5"><span>Pembelian Pemasok</span>${hdr.basisBeli === 'BELI_PUTUS' ? '<span class="badge bg-indigo-100 text-indigo-800 border-indigo-300">Akui Nota Beli</span>' : ''}</div>
                 <div class="text-base font-extrabold text-slate-900 num">${sum.totalBeli > 0 ? formatRp(Math.max(0, sum.totalBeli - Number(sum.totalPotonganBs || 0))) : (isGudangAsal ? 'Stok Gudang' : 'Belum Ada Harga')}</div>
                 ${sum.adaPendingBeli ? '<div class="text-[10px] text-amber-800 font-bold">Sebagian harga beli belum ditetapkan</div>' : ''}
-                ${!isGudangAsal && !hdr.isMulti && firstItem.totalBeli > 0 ? `
+                ${!isGudangAsal && sum.totalBeli > 0 ? `
                   <div class="mt-1 flex flex-wrap gap-x-3">
-                    <button type="button" data-id="${escHtml(firstItem.id)}" data-info="${escHtml(hdr.asal)} · ${formatRp(firstItem.totalBeli)}" onclick="bukaModalKoreksi('RESET_BELI', this.dataset)" class="text-[11px] font-bold text-red-700 underline">Reset Harga Beli</button>
+                    <button type="button" data-id="${escHtml(hdr.baseId)}" data-info="${escHtml(hdr.asal)} · ${formatRp(sum.totalBeli)}" onclick="bukaModalKoreksi('RESET_BELI', this.dataset)" class="text-[11px] font-bold text-red-700 underline">Reset Harga Beli</button>
                   </div>` : ''}
               </div>
               ${isOwnerView ? `
@@ -10653,10 +10717,13 @@ const SVG_ICO = {
       });
     }
 
+    let editMuatanIsMulti = false;
+
     function bukaModalEditMuatan(targetId = '') {
       if (!lastDetailNota || !currentUser || !['OWNER', 'ADMIN'].includes(currentUser.role)) return;
       const m = (targetId && lastDetailNota.items.find(x => x.id === targetId)) || lastDetailNota.items[0];
       if (!m) return;
+      editMuatanIsMulti = !!(lastDetailNota.header && lastDetailNota.header.isMulti);
       const hasSortir = (lastDetailNota.sortirList || []).some(s => s.idMuatan === m.id && !String(s.idSortir).startsWith('VOID-'));
       const hasLink = hasSortir || (lastDetailNota.potonganBsList || []).some(p => p.idMuatan === m.id && !String(p.status || '').includes('BATAL'));
       const tipeCur = m.tipeAlur || 'LANGSUNG';
@@ -10664,7 +10731,7 @@ const SVG_ICO = {
       document.getElementById('emIdMuatan').value = m.id;
       document.getElementById('emSubId').innerText = `${m.id} · ${tipeCur === 'PEMASOK_GUDANG' ? 'Pemasok → Gudang' : (tipeCur === 'GUDANG_CUSTOMER' ? 'Gudang → Pembeli' : 'Pemasok → Pembeli')}`;
       document.getElementById('emUbahAlur').value = tipeCur;
-      document.getElementById('emAlurWrap').classList.toggle('hidden', hasLink);
+      document.getElementById('emAlurWrap').classList.toggle('hidden', hasLink || editMuatanIsMulti);
       document.getElementById('emAsal').value = m.asal || '';
       document.getElementById('emTujuan').value = m.tujuan || '';
       const emKomSel = document.getElementById('emKomoditas');
@@ -10677,9 +10744,10 @@ const SVG_ICO = {
         document.getElementById('emGradeAwal').value = (m.gradeAwal && m.gradeAwal !== '') ? m.gradeAwal : 'Campur (Belum Sortir)';
       }
       const emBasis = document.getElementById('emBasisBeli');
+      const beliLocked = Number(m.totalBeli || 0) > 0;
       if (emBasis) {
         emBasis.value = m.basisBeli === 'BELI_PUTUS' ? 'BELI_PUTUS' : 'IKUT_BONGKAR';
-        emBasis.disabled = Number(m.totalBeli || 0) > 0;
+        emBasis.disabled = beliLocked;
       }
       document.getElementById('emKemasan').value = m.kemasan || 'Karung';
       document.getElementById('emBruto').value = m.bruto || 0;
@@ -10696,14 +10764,12 @@ const SVG_ICO = {
       document.getElementById('emEkspWrap').classList.toggle('hidden', jVal !== 'EKSPEDISI');
 
       const lockEl = document.getElementById('emLockBanner');
-      if (hasLink) {
-        lockEl.classList.remove('hidden');
-        lockEl.innerText = hasSortir
-          ? 'Kiriman sudah disortir. Anda tetap bisa mengubah Komoditas/Varietas, Tujuan/Pembeli, Info Ekspedisi, & Harga Acuan. Untuk hapus atau pindah alur, batalkan sortir terkait dulu.'
-          : 'Kiriman sudah memiliki catatan BS/Pembayaran. Untuk menghapus atau pindah alur, batalkan catatan terkait terlebih dahulu.';
-      } else {
-        lockEl.classList.add('hidden');
-      }
+      const lockNotes = [];
+      if (editMuatanIsMulti) lockNotes.push('Nota multi-barang: perubahan Pemasok, Tujuan, Ekspedisi, & Status Pembelian dilakukan lewat tombol "Status Pembelian" di Rincian Nota agar seluruh barang tetap seragam.');
+      if (!editMuatanIsMulti && beliLocked) lockNotes.push('Status Pembelian terkunci karena harga beli sudah ditetapkan (Reset Harga Beli dulu jika ingin mengubah).');
+      if (hasLink) lockNotes.push(hasSortir ? 'Barang ini sudah disortir — berat & wadah terkunci; Anda tetap bisa mengubah Komoditas, Grade Awal, & Harga Acuan.' : 'Barang ini sudah memiliki catatan BS/Pembayaran.');
+      lockEl.classList.toggle('hidden', !lockNotes.length);
+      if (lockNotes.length) lockEl.innerText = lockNotes.join(' ');
 
       ['emAsal', 'emBruto', 'emKemasan', 'emColi', 'emPot', 'emJalur'].forEach(id => {
         document.getElementById(id).disabled = hasSortir;
@@ -10720,11 +10786,11 @@ const SVG_ICO = {
       const al = document.getElementById('emUbahAlur')?.value || 'LANGSUNG';
       const isPG = al === 'PEMASOK_GUDANG';
       const isGC = al === 'GUDANG_CUSTOMER';
-      document.getElementById('emJalurBlock')?.classList.toggle('hidden', isPG);
-      document.getElementById('emTujuanWrap')?.classList.toggle('hidden', isPG);
+      document.getElementById('emJalurBlock')?.classList.toggle('hidden', isPG || editMuatanIsMulti);
+      document.getElementById('emTujuanWrap')?.classList.toggle('hidden', isPG || editMuatanIsMulti);
       document.getElementById('emHargaJualCol')?.classList.toggle('hidden', isPG);
-      document.getElementById('emBasisBeliWrap')?.classList.toggle('hidden', isGC);
-      document.getElementById('emAsal').closest('div')?.classList.toggle('hidden', isGC);
+      document.getElementById('emBasisBeliWrap')?.classList.toggle('hidden', isGC || editMuatanIsMulti);
+      document.getElementById('emAsal').closest('div')?.classList.toggle('hidden', isGC || editMuatanIsMulti);
       document.getElementById('emHargaBeli').closest('div')?.classList.toggle('hidden', isGC);
       const tInp = document.getElementById('emTujuan');
       if (!isPG && tInp && tInp.value.trim().toUpperCase() === 'GUDANG SENDIRI') tInp.value = '';
