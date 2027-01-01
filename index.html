@@ -6389,8 +6389,8 @@ const SVG_ICO = {
           </div>
           <input type="text" list="dbMitraOptions" value="${escHtml(defaultCustomer)}" ${isMG ? 'readonly' : ''} oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Pembeli (Nama + Wilayah)" class="row-cust w-full border border-slate-300 px-3 py-2 rounded-xl ${isMG ? 'hidden bg-slate-100 font-bold text-slate-700' : 'bg-white'}">
           <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-btn-retur ${isMG ? 'hidden' : ''} px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[10.5px] font-bold text-[#1E3A8A]">Retur Gudang</button>
-            <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='BS PEMASOK'; r.querySelector('.row-grade').value='BS'; r.querySelector('.row-harga').value=''; r.querySelector('.row-menyusul').checked=false; r.querySelector('.row-harga').disabled=true; hitungTotalSortirPreview(); resetReqId('sortir')" class="px-2 py-0.5 rounded-md bg-white border border-red-200 text-[10.5px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
+            <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-btn-retur ${isMG ? 'hidden' : ''} px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[10.5px] font-bold text-[#1E3A8A]">Retur Gudang</button>
+            <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='BS PEMASOK'; r.querySelector('.row-grade').value='BS'; r.querySelector('.row-harga').value=''; r.querySelector('.row-harga').disabled=true; hitungTotalSortirPreview(); resetReqId('sortir')" class="px-2 py-0.5 rounded-md bg-white border border-red-200 text-[10.5px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
           </div>
         </div>
         <div class="lg:col-span-2">
@@ -6412,16 +6412,13 @@ const SVG_ICO = {
           <div class="flex justify-between items-center lg:hidden">
             <label class="row-hrg-lbl text-[11px] font-bold text-slate-700">${isMG ? 'Harga Beli / Kg' : 'Harga Jual / Kg'}</label>
           </div>
-          <div class="flex items-center gap-1.5">
-            <input type="text" inputmode="numeric" oninput="formatInputRibuan(this); hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Rp / Kg" class="row-harga flex-1 min-w-0 border border-slate-300 px-2.5 py-2 rounded-xl bg-white disabled:bg-slate-100 disabled:text-slate-400 num font-bold">
-            <label class="inline-flex items-center gap-1 text-[10.5px] font-bold text-amber-800 cursor-pointer shrink-0"><input type="checkbox" onchange="const h=this.closest('.sortir-row').querySelector('.row-harga'); h.disabled=this.checked; if(this.checked)h.value=''; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-menyusul w-3.5 h-3.5 accent-amber-600">Susul</label>
-          </div>
+          <input type="text" inputmode="numeric" oninput="formatInputRibuan(this); hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Kosong = Menyusul" class="row-harga w-full border border-slate-300 px-2.5 py-2 rounded-xl bg-white disabled:bg-slate-100 disabled:text-slate-400 num font-bold">
           <div class="row-sub-preview flex justify-between items-center text-[10.5px] text-slate-500 num">
             <span>Subtotal</span><b>-</b>
           </div>
         </div>
-        <div class="hidden lg:flex lg:col-span-1 justify-end pt-0.5">
-          <button type="button" onclick="hapusBarisSortir(this)" class="min-h-[42px] px-2.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl text-xs font-extrabold">Hapus</button>
+        <div class="hidden lg:flex lg:col-span-1 justify-end">
+          <button type="button" onclick="hapusBarisSortir(this)" class="min-h-[44px] px-2.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl text-xs font-extrabold">Hapus</button>
         </div>
       `;
       container.appendChild(row);
@@ -7511,17 +7508,13 @@ const SVG_ICO = {
         const cUp = cust.toUpperCase();
         const isGudang = cUp === 'GUDANG SENDIRI';
         const isBsPem = cUp === 'BS PEMASOK';
-        const isMenyusul = !!rows[i].querySelector('.row-menyusul')?.checked;
         const rawHarga = String(rows[i].querySelector('.row-harga').value || '').trim();
-        const hargaAngka = (isGudang || isBsPem || isMenyusul) ? 0 : parseRibuan(rawHarga);
+        const hargaAngka = (isGudang || isBsPem) ? 0 : parseRibuan(rawHarga);
 
         if (!cust) return showToast('warn', `Baris ke-${i + 1}: Nama pembeli belum diisi.`);
         const custValid = (isMG || isGudang || isBsPem) ? cust : await resolveMitraGuard_(cust, `Pembeli (Baris ${i + 1})`, rows[i].querySelector('.row-cust'));
         if (!custValid) return;
         if (isNaN(berat) || berat <= 0) return showToast('warn', `Baris ke-${i + 1} (${custValid}): Berat wajib > 0 kg.`);
-        if (!isGudang && !isBsPem && !isMenyusul && hargaAngka <= 0) {
-          return showToast('warn', `Baris ke-${i + 1}: Harga per Kg masih kosong. Isi angkanya atau centang "Menyusul".`);
-        }
         const rowIdMuatan = rows[i].querySelector('.row-item-id')?.value || idMuatan;
         totalBerat += berat;
         totalRp += Math.round(berat * hargaAngka);
