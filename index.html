@@ -4538,22 +4538,28 @@ const SVG_ICO = {
       `).join('') : '<div class="text-slate-500 text-center py-3">Stok gudang kosong.</div>';
       document.getElementById('dashStokBox').innerHTML = stokHtml;
 
-      // 6 Muatan Terbaru
-      const recent = (appData.muatanList || []).slice(0, 6);
-      document.getElementById('dashRecentMuatan').innerHTML = recent.length ? recent.map(m => `
+      // 6 Surat Jalan Terbaru (Dikelompokkan per Nomor Induk)
+      const recentGroups = groupMuatanByTrip_(appData.muatanList || []).slice(0, 6);
+      document.getElementById('dashRecentMuatan').innerHTML = recentGroups.length ? recentGroups.map(g => {
+        const m = g.first;
+        const headKom = g.isMulti
+          ? `<span class="badge b-info num">${g.items.length} Barang</span>`
+          : `<span class="text-xs font-semibold text-[#1E40AF]">${renderKomoditasHtml_(m.komoditas)}${g.gradeTag_(m)}</span>`;
+        return `
         <button type="button" onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="w-full text-left px-4 py-3 hover:bg-slate-50 flex items-center justify-between gap-3 transition">
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-extrabold text-xs text-slate-900">${escHtml(m.id)}</span>
-              <span class="text-xs font-semibold text-[#1E40AF]">${renderKomoditasHtml_(m.komoditas)}</span>
-              ${badgeStatusMuatan(m.status, m.flag)}
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-extrabold text-xs text-slate-900">${escHtml(g.baseId)}</span>
+              ${headKom}
+              ${badgeStatusMuatan(g.prioItem.status, g.prioItem.flag)}
             </div>
-            <div class="text-xs text-slate-700 truncate mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(m, true)}</div>
-            <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(m.tgl)} · Bersih <b>${m.beratAwal} kg</b> · Sortir <b>${m.tersortir} kg</b>${m.infoEkspedisi ? ` · <span class="text-[#1E3A8A] font-semibold">${escHtml(m.infoEkspedisi)}</span>` : ''}</div>
+            <div class="text-xs text-slate-700 truncate mt-0.5">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(g.routeObj, true)}</div>
+            <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(m.tgl)} · Bersih <b>${g.totBerat} kg</b> · Sortir <b>${g.totSortir} kg</b>${m.infoEkspedisi ? ` · <span class="text-[#1E3A8A] font-semibold">${escHtml(m.infoEkspedisi)}</span>` : ''}</div>
           </div>
           <span class="text-xs font-bold text-[#1E3A8A] shrink-0">Rincian →</span>
         </button>
-      `).join('') : '<div class="p-6 text-center text-xs text-slate-500">Belum ada catatan muatan.</div>';
+      `;
+      }).join('') : '<div class="p-6 text-center text-xs text-slate-500">Belum ada catatan muatan.</div>';
     }
 
     // ==========================================
@@ -4633,6 +4639,39 @@ const SVG_ICO = {
     function getTripBaseId_(id) {
       const m = String(id || '').match(/^(MT-\d{8}-\d+)[A-Z]$/);
       return m ? m[1] : String(id || '');
+    }
+
+    function groupMuatanByTrip_(list) {
+      const groups = [];
+      const gMap = {};
+      (list || []).forEach(m => {
+        const baseId = getTripBaseId_(m.id);
+        if (!gMap[baseId]) { gMap[baseId] = { baseId, items: [] }; groups.push(gMap[baseId]); }
+        gMap[baseId].items.push(m);
+      });
+      const rank_ = (x) => {
+        if (String(x.flag).includes('RED')) return 5;
+        if (String(x.status).includes('OTW')) return 4;
+        if (Number(x.tersortir || 0) <= 0 && x.tipeAlur !== 'PEMASOK_GUDANG') return 3;
+        if (String(x.status).includes('PENDING')) return 2;
+        return 1;
+      };
+      return groups.map(g => {
+        const items = g.items.slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+        const first = items[0];
+        const prioItem = items.slice().sort((a, b) => rank_(b) - rank_(a))[0];
+        const allPembeli = [...new Set(items.flatMap(x => x.pembeliList || []))].sort((a, b) => a.localeCompare(b, 'id', { sensitivity: 'base' }));
+        return {
+          baseId: g.baseId, items, first, isMulti: items.length > 1, prioItem,
+          totBerat: Number(items.reduce((a, x) => a + Number(x.beratAwal || 0), 0).toFixed(1)),
+          totBruto: Number(items.reduce((a, x) => a + Number(x.bruto || 0), 0).toFixed(1)),
+          totColi: items.reduce((a, x) => a + Number(x.coli || 0), 0),
+          totSortir: Number(items.reduce((a, x) => a + Number(x.tersortir || 0), 0).toFixed(1)),
+          routeObj: Object.assign({}, first, { pembeliList: allPembeli }),
+          hasRed: items.some(x => String(x.flag).includes('RED')),
+          gradeTag_: (x) => (x.gradeAwal && x.gradeAwal !== 'Campur (Belum Sortir)') ? ` · ${escHtml(x.gradeAwal)}` : ''
+        };
+      });
     }
 
     function renderMuatanList() {
@@ -4781,28 +4820,48 @@ const SVG_ICO = {
     // ==========================================
     function renderPendingHargaJual() {
       const list = appData.pendingHargaList || [];
-      document.getElementById('listPendingHarga').innerHTML = list.length ? list.map(p => `
-        <div class="card p-4 border-l-4 border-l-amber-500 space-y-2.5">
-          <div class="flex justify-between items-start gap-2">
+      if (!list.length) {
+        document.getElementById('listPendingHarga').innerHTML = '<div class="md:col-span-2 card p-6 text-center text-xs font-semibold text-blue-800">Semua barang tersortir sudah memiliki harga jual.</div>';
+        return;
+      }
+      const grp = [];
+      const gMap = {};
+      list.forEach(p => {
+        const key = `${getTripBaseId_(p.idMuatan)}|${String(p.customer || '').toLowerCase()}`;
+        if (!gMap[key]) { gMap[key] = { baseId: getTripBaseId_(p.idMuatan), customer: p.customer, asal: p.asal, tglKirim: p.tglKirim, firstId: p.idMuatan, items: [] }; grp.push(gMap[key]); }
+        gMap[key].items.push(p);
+      });
+      document.getElementById('listPendingHarga').innerHTML = grp.map(g => `
+        <div class="card p-3.5 border-l-4 border-l-amber-500 space-y-2.5">
+          <div class="flex justify-between items-start gap-2 pb-2 border-b border-slate-100">
             <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900">${escHtml(p.customer)}</div>
-              <div class="text-xs font-semibold text-[#1E40AF]">${renderKomoditasHtml_(p.komoditas)} · ${escHtml(p.grade)} · <b class="num text-slate-900">${p.berat} Kg</b></div>
-              <div class="text-[11px] text-slate-600 mt-0.5 num">Pemasok: <b>${escHtml(p.asal || '-')}</b> · Kirim: <b>${escHtml(p.tglKirim || '-')}</b> · Sortir: ${escHtml(p.tgl)}</div>
+              <div class="font-extrabold text-sm text-slate-900">${escHtml(g.customer)} ${g.items.length > 1 ? `<span class="badge b-warn num ml-1">${g.items.length} item</span>` : ''}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5 num">Pemasok: <b>${escHtml(g.asal || '-')}</b> · Kirim: <b>${escHtml(g.tglKirim || '-')}</b></div>
             </div>
-            <button type="button" onclick="bukaDetailMuatan('${escHtml(p.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A] shrink-0">${escHtml(p.idMuatan)}</button>
+            <button type="button" onclick="bukaDetailMuatan('${escHtml(g.firstId)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A] shrink-0">${escHtml(g.baseId)}</button>
           </div>
-          <div class="flex gap-2 items-center">
-            <input type="text" inputmode="numeric" value="${p.hargaJualAcuan > 0 ? Math.round(p.hargaJualAcuan).toLocaleString('id-ID') : ''}" data-sortir-id="${escHtml(p.idSortir)}" data-muatan-pending="${escHtml(p.idMuatan)}" oninput="formatInputRibuan(this); previewInlineFromInput(this, ${Number(p.berat || 0)})" onkeydown="if(event.key==='Enter'){ const b=this.closest('.card').querySelector('.btn-kunci-inline'); if(b) b.click(); }" placeholder="Contoh: 32.000" class="inp-harga-inline flex-1 border border-slate-300 px-3 py-2 rounded-xl num font-bold bg-white">
-            <button type="button" data-id="${escHtml(p.idSortir)}" data-berat="${Number(p.berat || 0)}" data-cust="${escHtml(p.customer)}" onclick="submitUpdateHargaFromBtn(this)" class="btn-kunci-inline min-h-[44px] px-4 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-bold text-xs shrink-0">Tetapkan</button>
+          <div class="space-y-2.5">
+            ${g.items.map(p => `
+              <div class="beli-row-item space-y-1.5 ${g.items.length > 1 ? 'p-2.5 rounded-xl bg-slate-50 border border-slate-200' : ''}">
+                <div class="flex justify-between items-center gap-2 text-xs">
+                  <span class="font-bold text-[#1E40AF]">${renderKomoditasHtml_(p.komoditas)} · ${escHtml(p.grade)}</span>
+                  <b class="num text-slate-900 shrink-0">${p.berat} Kg</b>
+                </div>
+                <div class="flex gap-2 items-center">
+                  <input type="text" inputmode="numeric" value="${p.hargaJualAcuan > 0 ? Math.round(p.hargaJualAcuan).toLocaleString('id-ID') : ''}" data-sortir-id="${escHtml(p.idSortir)}" data-muatan-pending="${escHtml(p.idMuatan)}" oninput="formatInputRibuan(this); previewInlineFromInput(this, ${Number(p.berat || 0)})" onkeydown="if(event.key==='Enter'){ const b=(this.closest('.beli-row-item')||this.closest('.card')).querySelector('.btn-kunci-inline'); if(b) b.click(); }" placeholder="Harga Jual / Kg" class="inp-harga-inline flex-1 border border-slate-300 px-3 py-2 rounded-xl num font-bold bg-white">
+                  <button type="button" data-id="${escHtml(p.idSortir)}" data-berat="${Number(p.berat || 0)}" data-cust="${escHtml(p.customer)}" onclick="submitUpdateHargaFromBtn(this)" class="btn-kunci-inline min-h-[42px] px-3.5 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-bold text-xs shrink-0">Tetapkan</button>
+                </div>
+                <div class="prev-subtotal-inline text-[11px] text-slate-500 num">Ketik harga jual/Kg lalu Enter atau Tetapkan.</div>
+              </div>
+            `).join('')}
           </div>
-          <div class="prev-subtotal-inline text-xs text-slate-600 num">Ketik harga jual per Kg (angka saja), lalu tekan Enter atau ketuk Tetapkan.</div>
         </div>
-      `).join('') : '<div class="md:col-span-2 card p-6 text-center text-xs font-semibold text-blue-800">Semua barang tersortir sudah memiliki harga jual.</div>';
+      `).join('');
     }
 
     function previewInlineFromInput(inp, berat) {
-      const card = inp.closest('.card');
-      const el = card ? card.querySelector('.prev-subtotal-inline') : null;
+      const box = inp.closest('.beli-row-item') || inp.closest('.card');
+      const el = box ? box.querySelector('.prev-subtotal-inline') : null;
       if (!el) return;
       const h = parseRibuan(inp.value);
       el.innerHTML = h > 0 ? `Perkiraan total: <b class="text-[#1E3A8A]">${formatRp(Math.round(Number(berat) * h))}</b>` : 'Ketik harga per Kg (angka saja) untuk melihat perkiraan total.';
@@ -4811,34 +4870,45 @@ const SVG_ICO = {
     function renderSortirRiwayat() {
       const q = (document.getElementById('sSearch').value || '').trim().toLowerCase();
       const filtered = (appData.muatanList || [])
-        .filter(m => !q || `${m.id} ${m.komoditas} ${m.asal} ${m.tujuan}`.toLowerCase().includes(q))
-        .sort((a, b) => {
-          const prio = (x) => (String(x.flag).includes('RED') ? 3 : 0) + (Number(x.tersortir || 0) > 0 && Number(x.susutPersen || 0) > 0 ? 2 : 0) + (!String(x.status).includes('OTW') ? 1 : 0);
-          return prio(b) - prio(a);
-        });
-      const slice = filtered.slice((pager.sortir - 1) * PAGE_SIZE, pager.sortir * PAGE_SIZE);
-      document.getElementById('sListContainer').innerHTML = slice.length ? slice.map(m => {
-        const isOtw = String(m.status).includes('OTW');
+        .filter(m => !q || `${m.id} ${m.komoditas} ${m.gradeAwal || ''} ${m.asal} ${m.tujuan}`.toLowerCase().includes(q));
+      const grouped = groupMuatanByTrip_(filtered).sort((a, b) => {
+        const prio = (g) => (g.hasRed ? 3 : 0) + (g.totSortir > 0 && g.totBerat > g.totSortir ? 2 : 0) + (!String(g.prioItem.status).includes('OTW') ? 1 : 0);
+        return prio(b) - prio(a);
+      });
+      const slice = grouped.slice((pager.sortir - 1) * PAGE_SIZE, pager.sortir * PAGE_SIZE);
+      document.getElementById('sListContainer').innerHTML = slice.length ? slice.map(g => {
+        const m = g.first;
+        const isOtw = String(g.prioItem.status).includes('OTW');
         const isMg = m.tipeAlur === 'PEMASOK_GUDANG';
-        const isRed = String(m.flag).includes('RED');
-        const sisaKg = Number((Number(m.beratAwal || 0) - Number(m.tersortir || 0)).toFixed(1));
+        const sisaKg = Number((g.totBerat - g.totSortir).toFixed(1));
+        const susutPct = g.totBerat > 0 && g.totSortir > 0 ? Number(((sisaKg / g.totBerat) * 100).toFixed(1)) : 0;
+        const subBtns = g.isMulti ? `
+          <div class="flex flex-wrap gap-1.5">
+            ${g.items.map(it => {
+              const suf = it.id.slice(g.baseId.length);
+              return `<button type="button" onclick="bukaDetailMuatan('${escHtml(it.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-blue-50 border border-slate-200 text-[11px] font-bold text-slate-800"><span class="text-[#1E40AF]">[${escHtml(suf)}]</span>${renderKomoditasHtml_(it.komoditas)}${g.gradeTag_(it)} <span class="text-slate-500 num">${it.beratAwal}kg</span></button>`;
+            }).join('')}
+          </div>` : '';
         const aksiKanan = isMg
-          ? (Number(m.tersortir || 0) <= 0 ? `<button type="button" onclick="openShortcut('SORTIR','${escHtml(m.id)}')" class="flex-1 min-h-[44px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Akui Grade & Harga →</button>` : '')
+          ? (g.totSortir <= 0 ? `<button type="button" onclick="openShortcut('SORTIR','${escHtml(m.id)}')" class="flex-1 min-h-[44px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Akui Grade & Harga →</button>` : '')
           : (!isOtw ? `<button type="button" onclick="bukaDetailMuatan('${escHtml(m.id)}', true)" class="flex-1 min-h-[44px] px-3 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-extrabold">Atur Bagi BS →</button>` : '');
         return `
-        <div class="card p-3.5 space-y-3 ${isRed ? 'border-red-300 bg-red-50/35' : ''}">
+        <div class="card p-3.5 space-y-2.5 ${g.hasRed ? 'border-red-300 bg-red-50/35' : ''}">
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900 truncate">${renderKomoditasHtml_(m.komoditas)} · <span class="text-[#1E40AF] text-xs num">${escHtml(m.id)}</span></div>
-              <div class="text-xs text-slate-600 truncate">${escHtml(m.asal)} → <b>${escHtml(m.tujuan)}</b></div>
+              <div class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5 flex-wrap">
+                ${g.isMulti ? `<span>${escHtml(g.baseId)}</span><span class="badge b-info num">${g.items.length} Barang</span>` : `${renderKomoditasHtml_(m.komoditas)} · <span class="text-[#1E40AF] text-xs num">${escHtml(g.baseId)}</span>`}
+              </div>
+              <div class="text-xs text-slate-600 truncate">${escHtml(m.asal)} → ${renderTujuanRouteHtml_(g.routeObj, true)}</div>
               <div class="text-[11px] text-slate-500 num mt-0.5">${escHtml(m.tgl)}</div>
             </div>
-            ${badgeStatusMuatan(m.status, m.flag)}
+            ${badgeStatusMuatan(g.prioItem.status, g.prioItem.flag)}
           </div>
+          ${subBtns}
           <div class="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-center num">
-            <div><div class="text-[10px] text-slate-500 font-bold">BERSIH</div><div class="font-extrabold text-xs">${m.beratAwal} kg</div></div>
-            <div><div class="text-[10px] text-slate-500 font-bold">${isMg ? 'DIAKUI' : 'TERSORTIR'}</div><div class="font-extrabold text-xs text-[#1E40AF]">${m.tersortir} kg</div></div>
-            <div><div class="text-[10px] text-slate-500 font-bold">SISA / SUSUT</div><div class="font-extrabold text-xs ${isRed ? 'text-red-700' : 'text-slate-900'}">${m.susutPersen}% <span class="text-[10px] font-normal">(${sisaKg}kg)</span></div></div>
+            <div><div class="text-[10px] text-slate-500 font-bold">BERSIH</div><div class="font-extrabold text-xs">${g.totBerat} kg</div></div>
+            <div><div class="text-[10px] text-slate-500 font-bold">${isMg ? 'DIAKUI' : 'TERSORTIR'}</div><div class="font-extrabold text-xs text-[#1E40AF]">${g.totSortir} kg</div></div>
+            <div><div class="text-[10px] text-slate-500 font-bold">SISA / SUSUT</div><div class="font-extrabold text-xs ${g.hasRed ? 'text-red-700' : 'text-slate-900'}">${susutPct}% <span class="text-[10px] font-normal">(${sisaKg}kg)</span></div></div>
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="bukaDetailMuatan('${escHtml(m.id)}')" class="flex-1 min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold">Rincian</button>
@@ -4847,7 +4917,7 @@ const SVG_ICO = {
         </div>
         `;
       }).join('') : `<div class="md:col-span-2 card p-6 text-center text-xs text-slate-500 space-y-2"><div>${q ? 'Tidak ada kiriman yang cocok dengan pencarian.' : 'Belum ada data kiriman.'}</div>${q ? '<button type="button" onclick="document.getElementById(\'sSearch\').value=\'\'; pager.sortir=1; renderSortirRiwayat()" class="min-h-[40px] px-4 rounded-xl bg-blue-50 border border-blue-200 text-[#1E3A8A] text-xs font-bold">Reset Pencarian</button>' : ''}</div>`;
-      renderPager_('sPager', pager.sortir, filtered.length, 'goSortirPage');
+      renderPager_('sPager', pager.sortir, grouped.length, 'goSortirPage');
     }
 
     // ==========================================
@@ -4857,67 +4927,124 @@ const SVG_ICO = {
       const bpList = appData.pendingBeliPutusList || [];
       const list = appData.pendingBeliList || [];
       const mgList = appData.pendingMasukGudangList || [];
-      const bpHtml = bpList.length ? `
-        <div class="md:col-span-2 font-extrabold text-xs text-[#1E3A8A] uppercase tracking-wide">Beli Putus — Timbang Petani (${bpList.length} siap terbit Nota Pemasok)</div>
-        ${bpList.map(bp => `
-          <div class="card p-4 border-l-4 border-l-indigo-600 bg-indigo-50/25 space-y-2.5">
-            <div class="flex justify-between items-start gap-2">
+      const groupByBase_ = (arr) => {
+        const out = [], map = {};
+        arr.forEach(x => {
+          const baseId = getTripBaseId_(x.idMuatan);
+          if (!map[baseId]) { map[baseId] = { baseId, first: x, items: [] }; out.push(map[baseId]); }
+          map[baseId].items.push(x);
+        });
+        return out;
+      };
+
+      const bpGroups = groupByBase_(bpList);
+      const bpHtml = bpGroups.length ? `
+        <div class="md:col-span-2 font-extrabold text-xs text-[#1E3A8A] uppercase tracking-wide">Beli Putus — Timbang Petani (${bpGroups.length} Surat Jalan)</div>
+        ${bpGroups.map(g => {
+          const f = g.first;
+          const totKg = Number(g.items.reduce((a, x) => a + Number(x.netto || 0), 0).toFixed(1));
+          return `
+          <div class="card p-3.5 border-l-4 border-l-indigo-600 bg-indigo-50/20 space-y-2.5">
+            <div class="flex justify-between items-start gap-2 pb-2 border-b border-indigo-100">
               <div class="min-w-0">
-                <div class="font-extrabold text-sm text-slate-900">${escHtml(bp.supplier)} <span class="badge bg-indigo-100 text-indigo-800 border-indigo-300 ml-1">Beli Putus</span></div>
-                <div class="text-xs font-semibold text-[#1E40AF]">${renderKomoditasHtml_(bp.komoditas)}${bp.gradeAwal && bp.gradeAwal !== 'Campur (Belum Sortir)' ? ' · ' + escHtml(bp.gradeAwal) : ''} · <b class="num text-slate-900">${bp.netto} Kg</b></div>
-                <div class="text-[11px] text-slate-600 mt-0.5 num">Tujuan: <b>${escHtml(bp.tujuan)}</b> · Kirim: ${escHtml(bp.tgl)}</div>
+                <div class="font-extrabold text-sm text-slate-900">${escHtml(f.supplier)} <span class="badge bg-indigo-100 text-indigo-800 border-indigo-300 ml-1">Beli Putus</span></div>
+                <div class="text-[11px] text-slate-600 mt-0.5 num">Tujuan: <b>${escHtml(f.tujuan)}</b> · Total <b>${totKg} kg</b> · ${escHtml(f.tgl)}</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="bukaDetailMuatan('${escHtml(bp.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A]">${escHtml(bp.idMuatan)}</button>
-                ${bp.foto && String(bp.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(bp.foto)}" data-title="Nota Timbang Petani · ${escHtml(bp.idMuatan)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info cursor-pointer">Nota</button>` : ''}
+                <button type="button" onclick="bukaDetailMuatan('${escHtml(f.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A]">${escHtml(g.baseId)}</button>
+                ${f.foto && String(f.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(f.foto)}" data-title="Nota Timbang Petani · ${escHtml(g.baseId)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info cursor-pointer">Nota</button>` : ''}
               </div>
             </div>
-            <div class="flex gap-2 items-center">
-              <input type="text" inputmode="numeric" value="${bp.hargaBeliAcuan > 0 ? Math.round(bp.hargaBeliAcuan).toLocaleString('id-ID') : ''}" data-beli-id="${escHtml(bp.idMuatan)}" oninput="formatInputRibuan(this); previewInlineFromInput(this, ${Number(bp.netto || 0)})" onkeydown="if(event.key==='Enter'){ const btn=this.closest('.card').querySelector('.btn-kunci-inline'); if(btn) btn.click(); }" placeholder="Harga Beli Putus / Kg" class="inp-harga-inline flex-1 border border-slate-300 px-3 py-2 rounded-xl num font-bold bg-white">
-              <button type="button" data-id="${escHtml(bp.idMuatan)}" data-berat="${Number(bp.netto || 0)}" data-sup="${escHtml(bp.supplier)}" data-grade="${escHtml(bp.gradeAwal || '')}" onclick="submitHargaBeliPutusBtn_(this)" class="btn-kunci-inline min-h-[44px] px-4 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-bold text-xs shrink-0">Tetapkan</button>
+            <div class="space-y-2">
+              ${g.items.map(bp => {
+                const suf = bp.idMuatan.slice(g.baseId.length);
+                return `
+                <div class="beli-row-item space-y-1.5 ${g.items.length > 1 ? 'p-2.5 rounded-xl bg-white border border-indigo-200/80' : ''}">
+                  <div class="flex justify-between items-center gap-2 text-xs">
+                    <span class="font-bold text-[#1E40AF]">${suf ? `[${escHtml(suf)}] ` : ''}${renderKomoditasHtml_(bp.komoditas)}${bp.gradeAwal && bp.gradeAwal !== 'Campur (Belum Sortir)' ? ' · ' + escHtml(bp.gradeAwal) : ''}</span>
+                    <b class="num text-slate-900 shrink-0">${bp.netto} Kg</b>
+                  </div>
+                  <div class="flex gap-2 items-center">
+                    <input type="text" inputmode="numeric" value="${bp.hargaBeliAcuan > 0 ? Math.round(bp.hargaBeliAcuan).toLocaleString('id-ID') : ''}" data-beli-id="${escHtml(bp.idMuatan)}" oninput="formatInputRibuan(this); previewInlineFromInput(this, ${Number(bp.netto || 0)})" onkeydown="if(event.key==='Enter'){ const btn=(this.closest('.beli-row-item')||this.closest('.card')).querySelector('.btn-kunci-inline'); if(btn) btn.click(); }" placeholder="Harga Beli Putus / Kg" class="inp-harga-inline flex-1 border border-slate-300 px-3 py-2 rounded-xl num font-bold bg-white">
+                    <button type="button" data-id="${escHtml(bp.idMuatan)}" data-berat="${Number(bp.netto || 0)}" data-sup="${escHtml(bp.supplier)}" data-grade="${escHtml(bp.gradeAwal || '')}" onclick="submitHargaBeliPutusBtn_(this)" class="btn-kunci-inline min-h-[42px] px-3.5 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-bold text-xs shrink-0">Tetapkan</button>
+                  </div>
+                  <div class="prev-subtotal-inline text-[11px] text-slate-500 num">Sesuai timbang petani (${bp.netto} kg).</div>
+                </div>`;
+              }).join('')}
             </div>
-            <div class="prev-subtotal-inline text-xs text-slate-600 num">Sesuai berat timbang petani (${bp.netto} kg). Susut di pembeli tidak mengurangi nota petani.</div>
-          </div>
-        `).join('')}
-        ${list.length ? '<div class="md:col-span-2 pt-3 border-t border-slate-200 font-extrabold text-xs text-slate-700 uppercase tracking-wide">Ikut Hasil Bongkar — Per Grade (' + list.length + ')</div>' : ''}
+          </div>`;
+        }).join('')}
+        ${list.length ? '<div class="md:col-span-2 pt-3 border-t border-slate-200 font-extrabold text-xs text-slate-700 uppercase tracking-wide">Ikut Hasil Bongkar — Per Surat Jalan</div>' : ''}
       ` : '';
-      document.getElementById('listPendingBeli').innerHTML = bpHtml + (list.length ? list.map(b => `
-        <div class="card p-4 border-l-4 border-l-[#1E3A8A] space-y-2.5">
-          <div class="flex justify-between items-start gap-2">
+
+      const bGroups = groupByBase_(list);
+      const bHtml = bGroups.length ? bGroups.map(g => {
+        const f = g.first;
+        const totKg = Number(g.items.reduce((a, x) => a + Number(x.berat || 0), 0).toFixed(1));
+        return `
+        <div class="card p-3.5 border-l-4 border-l-[#1E3A8A] space-y-2.5">
+          <div class="flex justify-between items-start gap-2 pb-2 border-b border-slate-100">
             <div class="min-w-0">
-              <div class="font-extrabold text-sm text-slate-900">${escHtml(b.supplier)} ${b.tipeAlur === 'PEMASOK_GUDANG' ? '<span class="badge b-ok ml-1">Masuk Gudang</span>' : '<span class="badge b-neutral ml-1">Langsung</span>'}</div>
-              <div class="text-xs font-semibold text-[#1E40AF]">${renderKomoditasHtml_(b.komoditas)} · ${escHtml(b.grade)} · <b class="num text-slate-900">${b.berat} Kg</b></div>
-              <div class="text-[11px] text-slate-600 mt-0.5 num">${b.tipeAlur === 'PEMASOK_GUDANG' ? 'Stok Gudang (Per Grade)' : `Pembeli: <b>${escHtml(b.customer)}</b>`} · Sortir: ${escHtml(b.tgl)}</div>
+              <div class="font-extrabold text-sm text-slate-900">${escHtml(f.supplier)} ${f.tipeAlur === 'PEMASOK_GUDANG' ? '<span class="badge b-ok ml-1">Masuk Gudang</span>' : '<span class="badge b-neutral ml-1">Langsung</span>'}</div>
+              <div class="text-[11px] text-slate-600 mt-0.5 num">Total <b>${totKg} kg</b> (${g.items.length} baris) · Sortir: ${escHtml(f.tgl)}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="bukaDetailMuatan('${escHtml(b.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A]">${escHtml(b.idMuatan)}</button>
-              ${b.foto && String(b.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(b.foto)}" data-title="Nota · ${escHtml(b.idMuatan)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info cursor-pointer">Nota</button>` : ''}
+              <button type="button" onclick="bukaDetailMuatan('${escHtml(f.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A]">${escHtml(g.baseId)}</button>
+              ${f.foto && String(f.foto).startsWith('http') ? `<button type="button" data-url="${escHtml(f.foto)}" data-title="Nota · ${escHtml(g.baseId)}" onclick="bukaPopupFoto(this.dataset.url, this.dataset.title)" class="badge b-info cursor-pointer">Nota</button>` : ''}
             </div>
           </div>
-          <div class="flex flex-wrap gap-2 items-center">
-            <input type="text" inputmode="numeric" value="${b.hargaBeliAcuan > 0 ? Math.round(b.hargaBeliAcuan).toLocaleString('id-ID') : ''}" data-beli-id="${escHtml(b.idSortir)}" oninput="formatInputRibuan(this); previewInlineFromInput(this, ${Number(b.berat || 0)})" onkeydown="if(event.key==='Enter'){ const btn=this.closest('.card').querySelector('.btn-kunci-inline'); if(btn) btn.click(); }" placeholder="Harga Beli / Kg" class="inp-harga-inline flex-1 min-w-[130px] border border-slate-300 px-3 py-2 rounded-xl num font-bold bg-white">
-            <button type="button" data-id="${escHtml(b.idSortir)}" data-berat="${Number(b.berat || 0)}" data-sup="${escHtml(b.supplier)}" data-grade="${escHtml(b.grade)}" onclick="submitHargaBeliSortirBtn(this, false)" class="btn-kunci-inline min-h-[44px] px-3.5 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-bold text-xs shrink-0">Tetapkan</button>
-            <button type="button" data-id="${escHtml(b.idSortir)}" data-berat="${Number(b.berat || 0)}" data-sup="${escHtml(b.supplier)}" data-grade="${escHtml(b.grade)}" onclick="submitHargaBeliSortirBtn(this, true)" class="min-h-[44px] px-3 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl font-bold text-xs shrink-0">Rp 0 (BS)</button>
+          <div class="space-y-2">
+            ${g.items.map(b => {
+              const suf = b.idMuatan.slice(g.baseId.length);
+              return `
+              <div class="beli-row-item space-y-1.5 ${g.items.length > 1 ? 'p-2.5 rounded-xl bg-slate-50 border border-slate-200' : ''}">
+                <div class="flex justify-between items-center gap-2 text-xs">
+                  <span class="font-bold text-[#1E40AF]">${suf ? `[${escHtml(suf)}] ` : ''}${renderKomoditasHtml_(b.komoditas)} · ${escHtml(b.grade)}</span>
+                  <b class="num text-slate-900 shrink-0">${b.berat} Kg</b>
+                </div>
+                <div class="text-[10.5px] text-slate-500">${b.tipeAlur === 'PEMASOK_GUDANG' ? 'Stok Gudang' : 'Pembeli: <b>' + escHtml(b.customer) + '</b>'}</div>
+                <div class="flex flex-wrap gap-1.5 items-center">
+                  <input type="text" inputmode="numeric" value="${b.hargaBeliAcuan > 0 ? Math.round(b.hargaBeliAcuan).toLocaleString('id-ID') : ''}" data-beli-id="${escHtml(b.idSortir)}" oninput="formatInputRibuan(this); previewInlineFromInput(this, ${Number(b.berat || 0)})" onkeydown="if(event.key==='Enter'){ const btn=(this.closest('.beli-row-item')||this.closest('.card')).querySelector('.btn-kunci-inline'); if(btn) btn.click(); }" placeholder="Harga Beli / Kg" class="inp-harga-inline flex-1 min-w-[120px] border border-slate-300 px-3 py-2 rounded-xl num font-bold bg-white">
+                  <button type="button" data-id="${escHtml(b.idSortir)}" data-berat="${Number(b.berat || 0)}" data-sup="${escHtml(b.supplier)}" data-grade="${escHtml(b.grade)}" onclick="submitHargaBeliSortirBtn(this, false)" class="btn-kunci-inline min-h-[42px] px-3 bg-[#1E3A8A] hover:bg-[#172554] text-white rounded-xl font-bold text-xs shrink-0">Tetapkan</button>
+                  <button type="button" data-id="${escHtml(b.idSortir)}" data-berat="${Number(b.berat || 0)}" data-sup="${escHtml(b.supplier)}" data-grade="${escHtml(b.grade)}" onclick="submitHargaBeliSortirBtn(this, true)" class="min-h-[42px] px-2.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 rounded-xl font-bold text-xs shrink-0">Rp 0 (BS)</button>
+                </div>
+                <div class="prev-subtotal-inline text-[11px] text-slate-500 num">Ketik harga beli/Kg lalu Tetapkan, atau Rp 0 (BS).</div>
+              </div>`;
+            }).join('')}
           </div>
-          <div class="prev-subtotal-inline text-xs text-slate-600 num">Ketik harga beli/Kg lalu klik Tetapkan, atau klik Rp 0 (BS) jika ditanggung pemasok.</div>
-        </div>
-      `).join('') : ((bpList.length || mgList.length) ? '' : '<div class="md:col-span-2 card p-6 text-center text-xs font-semibold text-blue-800">Semua barang sudah memiliki harga beli pemasok.</div>'));
+        </div>`;
+      }).join('') : ((bpList.length || mgList.length) ? '' : '<div class="md:col-span-2 card p-6 text-center text-xs font-semibold text-blue-800">Semua barang sudah memiliki harga beli pemasok.</div>');
 
-      if (mgList.length) {
-        document.getElementById('listPendingBeli').innerHTML += `
-          <div class="md:col-span-2 pt-3 border-t border-slate-200 font-extrabold text-xs text-emerald-800 uppercase tracking-wide">Masuk Gudang Belum Diakui Grade & Harga Beli (${mgList.length})</div>
-          ${mgList.map(g => `
-            <div class="card p-4 border-l-4 border-l-emerald-600 flex justify-between items-center gap-2.5">
+      const mgGroups = groupByBase_(mgList);
+      const mgHtml = mgGroups.length ? `
+        <div class="md:col-span-2 pt-3 border-t border-slate-200 font-extrabold text-xs text-emerald-800 uppercase tracking-wide">Masuk Gudang Belum Diakui Grade & Harga Beli (${mgGroups.length} Surat Jalan)</div>
+        ${mgGroups.map(g => {
+          const f = g.first;
+          const totKg = Number(g.items.reduce((a, x) => a + Number(x.netto || 0), 0).toFixed(1));
+          return `
+          <div class="card p-3.5 border-l-4 border-l-emerald-600 space-y-2">
+            <div class="flex justify-between items-start gap-2">
               <div class="min-w-0">
-                <div class="font-extrabold text-sm text-slate-900">${escHtml(g.pemasok)}</div>
-                <div class="text-xs font-semibold text-emerald-800">${renderKomoditasHtml_(g.komoditas)} · Acuan <b class="num text-slate-900">${g.netto} Kg</b></div>
-                <div class="text-[11px] text-slate-500 num">${escHtml(g.idMuatan)} · ${escHtml(g.tgl)}${g.hargaBeliAcuan > 0 ? ' · Acuan ' + formatRp(g.hargaBeliAcuan) + '/kg' : ''}</div>
+                <div class="font-extrabold text-sm text-slate-900">${escHtml(f.pemasok)} ${g.items.length > 1 ? `<span class="badge b-ok num ml-1">${g.items.length} Barang</span>` : ''}</div>
+                <div class="text-[11px] text-slate-500 num">${escHtml(g.baseId)} · ${escHtml(f.tgl)} · Total <b>${totKg} Kg</b></div>
               </div>
-              <button type="button" onclick="openShortcut('SORTIR','${escHtml(g.idMuatan)}')" class="min-h-[42px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0">Akui Grade & Harga →</button>
+              <button type="button" onclick="bukaDetailMuatan('${escHtml(f.idMuatan)}')" class="min-h-[34px] px-2.5 rounded-lg bg-slate-100 text-xs font-bold text-[#1E3A8A] shrink-0">Rincian</button>
             </div>
-          `).join('')}
-        `;
-      }
+            <div class="space-y-1.5">
+              ${g.items.map(it => {
+                const suf = it.idMuatan.slice(g.baseId.length);
+                return `
+                <div class="flex justify-between items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                  <span class="font-bold text-emerald-900 truncate">${suf ? `[${escHtml(suf)}] ` : ''}${renderKomoditasHtml_(it.komoditas)} · <b class="num text-slate-900">${it.netto} Kg</b></span>
+                  <button type="button" onclick="openShortcut('SORTIR','${escHtml(it.idMuatan)}')" class="min-h-[36px] px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shrink-0">Akui →</button>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      ` : '';
+
+      document.getElementById('listPendingBeli').innerHTML = bpHtml + bHtml + mgHtml;
     }
 
     async function submitHargaBeliPutusBtn_(btn) {
@@ -4927,7 +5054,7 @@ const SVG_ICO = {
       const berat = Number(btn.dataset.berat || 0);
       const sup = btn.dataset.sup || '-';
       const grade = btn.dataset.grade || '';
-      const inp = btn.closest('.card')?.querySelector('.inp-harga-inline');
+      const inp = (btn.closest('.beli-row-item') || btn.closest('.card'))?.querySelector('.inp-harga-inline');
       const hargaBeli = parseRibuan(inp ? inp.value : '');
       if (hargaBeli <= 0) return showToast('warn', 'Harga beli putus per Kg wajib lebih dari Rp 0.');
 
@@ -4970,7 +5097,7 @@ const SVG_ICO = {
       const berat = Number(btn.dataset.berat || 0);
       const sup = btn.dataset.sup || '-';
       const grade = btn.dataset.grade || '-';
-      const inp = btn.closest('.card')?.querySelector('.inp-harga-inline');
+      const inp = (btn.closest('.beli-row-item') || btn.closest('.card'))?.querySelector('.inp-harga-inline');
       const hargaBeli = isNolBs ? 0 : parseRibuan(inp ? inp.value : '');
       if (!isNolBs && hargaBeli <= 0) return showToast('warn', 'Harga beli per Kg wajib lebih dari Rp 0, atau klik tombol Rp 0 (BS).');
 
@@ -7141,7 +7268,7 @@ const SVG_ICO = {
       if (activeSubmitLocks[lockKey]) return;
       const berat = Number(btn.dataset.berat || 0);
       const customer = btn.dataset.cust || '-';
-      const card = btn.closest('.card');
+      const card = btn.closest('.beli-row-item') || btn.closest('.card');
       const inp = card ? card.querySelector('.inp-harga-inline') : null;
       const hargaBaru = parseRibuan(inp ? inp.value : '');
       if (hargaBaru <= 0) return showToast('warn', 'Harga jual per Kg wajib lebih dari Rp 0. Ketik angka harga lalu klik Tetapkan.');
@@ -7523,8 +7650,25 @@ const SVG_ICO = {
           const isMasukGdg = m.tipeAlur === 'PEMASOK_GUDANG';
           const isGudangAsal = m.tipeAlur === 'GUDANG_CUSTOMER' || String(m.asal).trim().toUpperCase() === 'GUDANG SENDIRI';
           const sisaBelumSortir = Number((Number(m.netto || 0) - Number(m.tersortir || 0)).toFixed(1));
+          const tripSibs = getTripSiblings_(m);
+          const tripBaseId = getTripBaseId_(m.id);
           const gAwalTitle = (m.gradeAwal && m.gradeAwal !== 'Campur (Belum Sortir)') ? ` · ${m.gradeAwal}` : '';
           document.getElementById('detailMuatanTitle').innerText = `${m.id} · ${formatKomoditasVisual_(m.komoditas, false)}${gAwalTitle}`;
+          const tripSwitcherHtml = tripSibs.length > 1 ? `
+            <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
+              <div class="flex justify-between items-center text-[11px] font-extrabold text-[#1E3A8A]">
+                <span>1 Surat Jalan: ${escHtml(tripBaseId)} (${tripSibs.length} Barang)</span>
+                <span class="num">Total Truk: ${tripSibs.reduce((a, x) => a + Number(x.netto || 0), 0).toFixed(1)} kg</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${tripSibs.map(x => {
+                  const isAct = x.id === m.id;
+                  const suf = x.id.slice(tripBaseId.length);
+                  const gLbl = (x.gradeAwal && x.gradeAwal !== 'Campur (Belum Sortir)') ? ` · ${escHtml(x.gradeAwal)}` : '';
+                  return `<button type="button" onclick="bukaDetailMuatan('${escHtml(x.id)}')" class="min-h-[36px] px-2.5 rounded-lg text-[11px] font-bold border transition ${isAct ? 'bg-[#1E3A8A] text-white border-[#0F2057]' : 'bg-white text-slate-800 border-slate-300 hover:border-[#1E3A8A]'}">[${escHtml(suf)}] ${escHtml(formatKomoditasVisual_(x.komoditas))}${gLbl} (${x.netto}kg)</button>`;
+                }).join('')}
+              </div>
+            </div>` : '';
 
           // Tombol tindakan cepat kontekstual (ringkas & seragam)
           const quickBtns = [];
@@ -7793,6 +7937,7 @@ const SVG_ICO = {
           const activeKeuCount = (res.keuList || []).filter(k => !String(k.status || '').includes('BATAL')).length;
 
           document.getElementById('detailMuatanBody').innerHTML = `
+            ${tripSwitcherHtml}
             <!-- RINGKASAN ATAS (SELALU TAMPIL) -->
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-200">
               <div class="min-w-0">
@@ -8881,12 +9026,15 @@ const SVG_ICO = {
       const match = String(m.id || '').match(/^(MT-\d{8}-\d+)[A-Z]$/);
       if (!match) return [m];
       const base = match[1];
-      const sibs = (appData.muatanList || [])
+      const poolMap = {};
+      [...(appData.muatanList || []), ...(arsipMuatanList || [])].forEach(x => { if (x && x.id) poolMap[x.id] = x; });
+      const sibs = Object.values(poolMap)
         .filter(x => String(x.id || '').startsWith(base) && /^[A-Z]$/.test(String(x.id).slice(base.length)))
         .sort((a, b) => String(a.id).localeCompare(String(b.id)))
         .map(x => ({
           id: x.id, komoditas: x.komoditas, gradeAwal: x.gradeAwal || '', coli: x.coli, kemasan: x.kemasan,
           bruto: Number(x.bruto || 0), potongan: Number(x.potongan || 0), netto: Number(x.beratAwal || 0),
+          hargaBeli: Number(x.hargaBeli || 0), totalBeli: Number(x.totalBeli || 0), basisBeli: x.basisBeli || 'IKUT_BONGKAR',
           coliEstafet: x.id === m.id ? m.coliEstafet : null
         }));
       return sibs.length ? sibs : [m];
@@ -9102,10 +9250,16 @@ const SVG_ICO = {
         })
         .join('');
       const isBeliPutusNota = m.basisBeli === 'BELI_PUTUS';
-      const adaPendingBeliNota = !isBeliPutusNota && (lastDetailMuatan.sortirList || []).some(s => !String(s.idSortir).startsWith('VOID-') && s.statusHargaBeli === 'PENDING');
+      const bpSibs = isBeliPutusNota ? getTripSiblings_(m) : [m];
+      const isMultiBpNota = isBeliPutusNota && bpSibs.length > 1;
+      const noNotaBeli = isMultiBpNota ? getTripBaseId_(m.id) : m.id;
+      const totalBeliGabung = isMultiBpNota ? bpSibs.reduce((a, x) => a + Number(x.totalBeli || 0), 0) : m.totalBeli;
+      const adaPendingBeliNota = isMultiBpNota
+        ? bpSibs.some(x => Number(x.totalBeli || 0) <= 0)
+        : (!isBeliPutusNota && (lastDetailMuatan.sortirList || []).some(s => !String(s.idSortir).startsWith('VOID-') && s.statusHargaBeli === 'PENDING'));
       const gAwalNota = (m.gradeAwal && m.gradeAwal !== 'Campur (Belum Sortir)') ? ` · ${m.gradeAwal}` : '';
-      const bersihHak = m.totalBeli - ongkir - potBs;
-      const kop = buildKopDocHtml_('NOTA PEMBELIAN PEMASOK', `No. Nota: <b>BL-${escHtml(m.id)}</b><br>Tgl Kirim: <b>${escHtml(m.tgl)}</b>`);
+      const bersihHak = totalBeliGabung - ongkir - potBs;
+      const kop = buildKopDocHtml_('NOTA PEMBELIAN PEMASOK', `No. Nota: <b>BL-${escHtml(noNotaBeli)}</b><br>Tgl Kirim: <b>${escHtml(m.tgl)}</b>`);
       const body = `
         ${kop}
         <div class="box" style="margin-bottom:12px;">
@@ -9128,15 +9282,17 @@ const SVG_ICO = {
                   </tr>
                 `).join('');
               }
-              return `
+              return bpSibs.map(it => {
+                const gTxt = (it.gradeAwal && it.gradeAwal !== 'Campur (Belum Sortir)') ? ` · ${escHtml(it.gradeAwal)}` : '';
+                return `
                 <tr>
-                  <td><b>${escHtml(m.komoditas)}</b>${gAwalNota ? escHtml(gAwalNota) : ''}</td>
-                  <td>${isBeliPutusNota ? 'Beli Putus (Timbang Petani) · ' : ''}Kotor ${m.bruto} kg · ${m.coli} ${escHtml(m.kemasan)} · Potong -${m.potongan} kg</td>
-                  <td style="text-align:right; font-weight:700;">${m.netto} kg</td>
-                  <td style="text-align:right;">${formatRp(m.hargaBeli)}</td>
-                  <td style="text-align:right; font-weight:700;">${formatRp(m.totalBeli)}</td>
-                </tr>
-              `;
+                  <td><b>${escHtml(it.komoditas)}</b>${gTxt}</td>
+                  <td>${isBeliPutusNota ? 'Beli Putus (Timbang Petani) · ' : ''}Kotor ${it.bruto} kg · ${it.coli} ${escHtml(it.kemasan)} · Potong -${it.potongan} kg</td>
+                  <td style="text-align:right; font-weight:700;">${it.netto} kg</td>
+                  <td style="text-align:right;">${it.hargaBeli > 0 ? formatRp(it.hargaBeli) : 'Menyusul'}</td>
+                  <td style="text-align:right; font-weight:700;">${it.totalBeli > 0 ? formatRp(it.totalBeli) : '-'}</td>
+                </tr>`;
+              }).join('');
             })()}
             ${ongkir > 0 ? `<tr><td colspan="4">Potongan Talangan Ongkos Kirim</td><td style="text-align:right; color:#b91c1c; font-weight:700;">-${formatRp(ongkir)}</td></tr>` : ''}
             ${potBsRows}
@@ -9157,7 +9313,10 @@ const SVG_ICO = {
       );
       const waDetailLines = beliRowsWa.length
         ? beliRowsWa.map(s => `• ${m.komoditas} ${s.grade}: ${s.berat} kg × ${s.statusHargaBeli === 'NOL_BS' ? 'Rp 0 (BS)' : formatRp(s.hargaBeli)} = ${formatRp(s.subtotalBeli)}`)
-        : [`• ${m.komoditas}${gAwalNota}: ${m.netto} kg × ${formatRp(m.hargaBeli)} = ${formatRp(m.totalBeli)}`];
+        : bpSibs.map(it => {
+            const gTxt = (it.gradeAwal && it.gradeAwal !== 'Campur (Belum Sortir)') ? ` (${it.gradeAwal})` : '';
+            return `• ${it.komoditas}${gTxt}: ${it.netto} kg × ${it.hargaBeli > 0 ? formatRp(it.hargaBeli) : 'Menyusul'} = ${it.totalBeli > 0 ? formatRp(it.totalBeli) : '-'}`;
+          });
       const waLines = [
         `*NOTA PEMBELIAN — ${companyProfile.nama}*`,
         `No. Nota: *BL-${m.id}*`,
