@@ -1029,11 +1029,7 @@
         </div>
       </nav>
 
-      <div class="p-3 border-t border-slate-100 space-y-1.5">
-        <button type="button" onclick="refreshManual()" class="w-full min-h-[38px] bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold">Muat Ulang</button>
-        <button type="button" onclick="confirmLogout()" class="w-full min-h-[38px] bg-white hover:bg-red-50 text-red-700 border border-red-200 rounded-xl text-xs font-bold">Keluar Akun</button>
-      </div>
-    </aside>
+      </aside>
 
     <!-- MAIN CONTENT AREA -->
     <div class="flex-1 lg:ml-64 flex flex-col min-w-0 pb-24 lg:pb-8">
@@ -1065,15 +1061,27 @@
       </header>
 
       <!-- DESKTOP TOP HEADER BAR -->
-      <div class="hidden lg:flex items-center justify-between bg-white border-b border-slate-200 px-6 py-3.5 sticky top-0 z-20">
-        <div>
-          <h2 id="desktopPageTitle" class="text-lg font-extrabold text-slate-900">Ringkasan Operasional</h2>
-          <p id="desktopPageSub" class="text-xs text-slate-600">Pantau antrean tugas harian, posisi saldo mitra, dan muatan terbaru</p>
+      <div class="hidden lg:flex items-center justify-between bg-white border-b border-slate-200 px-6 py-3.5 sticky top-0 z-20 gap-4">
+        <div class="min-w-0">
+          <h2 id="desktopPageTitle" class="text-lg font-extrabold text-slate-900 truncate">Ringkasan Operasional</h2>
+          <p id="desktopPageSub" class="text-xs text-slate-600 truncate">Pantau antrean tugas harian, posisi saldo mitra, dan muatan terbaru</p>
         </div>
-        <div id="desktopQuickActions" class="flex items-center gap-2">
-          <button type="button" onclick="jumpToForm('Muatan','BARU')" class="min-h-[38px] px-3.5 rounded-xl bg-[#1E3A8A] hover:bg-[#172554] text-white text-xs font-bold shadow-sm">+ Muat Barang</button>
-          <button type="button" onclick="jumpToForm('Sortir','INPUT')" class="min-h-[38px] px-3.5 rounded-xl bg-[#475569] hover:bg-[#334155] text-white text-xs font-bold shadow-sm">+ Catat Sortir</button>
-          <button type="button" onclick="jumpToForm('Keuangan','CATAT')" class="min-h-[38px] px-3.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-bold shadow-sm">+ Catat Uang</button>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div id="desktopQuickActions" class="flex items-center gap-2">
+            <button type="button" onclick="jumpToForm('Muatan','BARU')" class="min-h-[38px] px-3.5 rounded-xl bg-white hover:bg-blue-50 text-[#132550] border border-blue-200 text-xs font-extrabold shadow-sm">+ Muat Barang</button>
+            <button type="button" onclick="jumpToForm('Sortir','INPUT')" class="min-h-[38px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">+ Catat Sortir</button>
+            <button type="button" onclick="jumpToForm('Keuangan','CATAT')" class="min-h-[38px] px-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 border border-amber-300 text-xs font-extrabold shadow-sm">+ Catat Uang</button>
+          </div>
+          <div class="flex items-center gap-1.5 pl-2.5 border-l border-white/25">
+            <button type="button" onclick="refreshManual()" title="Muat Ulang Data" class="min-h-[38px] px-3 rounded-xl mob-hdr-refresh text-xs font-extrabold inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.6 15A7.5 7.5 0 0 0 18.4 15M18.4 9A7.5 7.5 0 0 0 5.6 9"/></svg>
+              <span>Muat Ulang</span>
+            </button>
+            <button type="button" onclick="confirmLogout()" title="Keluar Akun" class="min-h-[38px] px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
+              <span>Keluar</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -6358,6 +6366,33 @@ const SVG_ICO = {
       return !!(m && m.tipeAlur === 'PEMASOK_GUDANG');
     }
 
+    function toggleBsPemasokRow_(btn) {
+      const r = btn.closest('.sortir-row');
+      if (!r) return;
+      const cInp = r.querySelector('.row-cust');
+      const gSel = r.querySelector('.row-grade');
+      const hInp = r.querySelector('.row-harga');
+      const isMG = isSelectedSortirMasukGudang_();
+      const sedangAktif = String(cInp.value || '').trim().toUpperCase() === 'BS PEMASOK';
+
+      if (sedangAktif) {
+        cInp.value = isMG ? 'MASUK GUDANG' : '';
+        if (isMG) cInp.classList.add('hidden');
+        hInp.disabled = false;
+        btn.className = 'row-btn-bs px-2 py-0.5 rounded-md bg-white border border-red-200 text-[10.5px] font-bold text-red-700';
+        btn.innerText = 'BS Pemasok (Rp 0)';
+      } else {
+        cInp.value = 'BS PEMASOK';
+        if (gSel) gSel.value = 'BS';
+        hInp.value = '';
+        hInp.disabled = true;
+        btn.className = 'row-btn-bs px-2 py-0.5 rounded-md bg-red-600 border border-red-700 text-[10.5px] font-extrabold text-white';
+        btn.innerText = 'BS Pemasok Aktif · Batal';
+      }
+      hitungTotalSortirPreview();
+      resetReqId('sortir');
+    }
+
     function tambahBarisSortir(defaultCustomer = '') {
       const container = document.getElementById('sortirRowsContainer');
       if (!container) return;
@@ -6390,7 +6425,7 @@ const SVG_ICO = {
           <input type="text" list="dbMitraOptions" value="${escHtml(defaultCustomer)}" ${isMG ? 'readonly' : ''} oninput="hitungTotalSortirPreview(); resetReqId('sortir')" placeholder="Pembeli (Nama + Wilayah)" class="row-cust w-full border border-slate-300 px-3 py-2 rounded-xl ${isMG ? 'hidden bg-slate-100 font-bold text-slate-700' : 'bg-white'}">
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='GUDANG SENDIRI'; r.querySelector('.row-harga').value=''; r.querySelector('.row-harga').disabled=false; hitungTotalSortirPreview(); resetReqId('sortir')" class="row-btn-retur ${isMG ? 'hidden' : ''} px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-[10.5px] font-bold text-[#1E3A8A]">Retur Gudang</button>
-            <button type="button" onclick="const r=this.closest('.sortir-row'); r.querySelector('.row-cust').value='BS PEMASOK'; r.querySelector('.row-grade').value='BS'; r.querySelector('.row-harga').value=''; r.querySelector('.row-harga').disabled=true; hitungTotalSortirPreview(); resetReqId('sortir')" class="px-2 py-0.5 rounded-md bg-white border border-red-200 text-[10.5px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
+            <button type="button" onclick="toggleBsPemasokRow_(this)" class="row-btn-bs px-2 py-0.5 rounded-md bg-white border border-red-200 text-[10.5px] font-bold text-red-700">BS Pemasok (Rp 0)</button>
           </div>
         </div>
         <div class="lg:col-span-2">
@@ -6619,6 +6654,8 @@ const SVG_ICO = {
         const prevEl = r.querySelector('.row-sub-preview');
         if (cust === 'GUDANG SENDIRI') {
           if (prevEl) prevEl.innerHTML = `<span>Masuk Stok Gudang</span><b class="text-[#1E40AF]">${berat > 0 ? berat + ' kg' : '-'}</b>`;
+        } else if (cust === 'BS PEMASOK') {
+          if (prevEl) prevEl.innerHTML = `<span class="text-red-700 font-bold">BS Pemasok (Tidak Dibayar)</span><b class="text-red-700">Rp 0</b>`;
         } else if (berat > 0 && harga > 0) {
           const sub = Math.round(berat * harga);
           totalRp += sub;
